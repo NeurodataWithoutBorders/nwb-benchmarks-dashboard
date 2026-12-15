@@ -67,7 +67,8 @@ describe("main.ts boot", () => {
   });
 
   it("draws every figure with Plotly, unlettered outside the manuscript view", () => {
-    expect(lastPlot(el("rankings-plot"))?.data.filter((trace) => trace.type === "heatmap")).toHaveLength(4);
+    // The manuscript's four panels, and repeated (preloaded) PyNWB file reads.
+    expect(lastPlot(el("rankings-plot"))?.data.filter((trace) => trace.type === "heatmap")).toHaveLength(5);
     expect(lastPlot(el("traffic-plot"))?.config.modeBarButtonsToRemove).toEqual(["toImage", "sendChartToCloud"]);
     for (const id of ["rankings", "traffic", "versions", "incremental"]) {
       expect(el(`${id}-note`).hidden).toBe(true);

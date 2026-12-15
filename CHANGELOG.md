@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+#### 🚀 Enhancement
+
+- Repeated (preloaded) PyNWB file reads get their own method-rankings heatmap, and the traffic figure's preload setting now covers PyNWB file opening ([#PR](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/PR))
+
 ## 0.2.0
 
 #### 🚀 Enhancement

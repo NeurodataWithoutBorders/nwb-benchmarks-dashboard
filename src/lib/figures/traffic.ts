@@ -5,7 +5,7 @@
 
 import { MODALITY_ORDER, type Modality } from "../benchmarkNames";
 import type { Dataset, Row } from "../filters";
-import { FILE_OPEN_ORDER, PYNWB_READ_ORDER, isByteMetric, orderMethods } from "../methods";
+import { FILE_OPEN_ORDER, PYNWB_READ_ORDER, asRepeatedReads, isByteMetric, orderMethods } from "../methods";
 import { groupBy, summarize, type Summary } from "../stats";
 
 export const DEFAULT_NETWORK_METRIC = "total_transfer_in_bytes";
@@ -23,6 +23,7 @@ export type FileOpenFamily = "backend" | "pynwb";
 
 export interface FileOpenTraffic {
   family: FileOpenFamily;
+  preloaded: boolean;
   title: string;
   metric: string;
   methods: string[];
@@ -55,14 +56,17 @@ export function fileOpenTraffic(
   dataset: Dataset,
   family: FileOpenFamily,
   metric = DEFAULT_NETWORK_METRIC,
+  preloaded = false,
 ): FileOpenTraffic {
   const order = family === "pynwb" ? PYNWB_READ_ORDER : FILE_OPEN_ORDER;
-  const runtimeRows = dataset
-    .rows("time_remote_file_reading")
-    .filter((row) => order.includes(row.clean) && row.modality !== null);
-  const networkRows = dataset
-    .rows("network_tracking_remote_file_reading")
-    .filter((row) => order.includes(row.clean) && row.variable === metric);
+  const reads = (type: string): Row[] =>
+    asRepeatedReads(dataset.rows(type).filter((row) => row.isPreloaded === preloaded));
+  const runtimeRows = reads("time_remote_file_reading").filter(
+    (row) => order.includes(row.clean) && row.modality !== null,
+  );
+  const networkRows = reads("network_tracking_remote_file_reading").filter(
+    (row) => order.includes(row.clean) && row.variable === metric,
+  );
   const points = pair(runtimeRows, networkRows, (row) => [row.clean, row.modality])
     .filter(({ runtime, network }) => runtime.mean > 0 && network.mean > 0)
     .map(({ key, runtime, network }) => ({
@@ -72,9 +76,11 @@ export function fileOpenTraffic(
       runtime,
       network,
     }));
+  const title = family === "pynwb" ? "Remote File Opening - PyNWB" : "Remote File Opening";
   return {
     family,
-    title: family === "pynwb" ? "Remote File Opening - PyNWB" : "Remote File Opening",
+    preloaded,
+    title: preloaded ? `${title} - Preloaded` : title,
     metric,
     methods: order.filter((method) => points.some((point) => point.method === method)),
     points,
