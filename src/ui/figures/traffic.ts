@@ -248,11 +248,15 @@ function zeroTrafficInset(
   });
 }
 
+/** Stands in for the slicing panels when only file opening is shown. */
+const NO_SLICING: SlicingTraffic = { preloaded: false, metric: "", methods: [], panels: [], throughputRates: [] };
+
 export function trafficFigure(
   fileOpen: FileOpenTraffic[],
-  slicing: SlicingTraffic,
+  slicingOrNone: SlicingTraffic | null,
   { width, theme, letters }: FigureOptions,
 ): FigureSpec {
+  const slicing = slicingOrNone ?? NO_SLICING;
   const titles = [...fileOpen.map((figure) => figure.title), ...slicing.panels.map((panel) => panel.modality)];
   const methods = new Set([...fileOpen.flatMap((figure) => figure.methods), ...slicing.methods].map(methodLabel));
   const fileOpenModalities = Object.keys(MODALITY_MARKERS);
@@ -423,7 +427,8 @@ export interface TrafficRow {
   metric: string;
 }
 
-export function trafficRows(fileOpen: FileOpenTraffic[], slicing: SlicingTraffic): TrafficRow[] {
+export function trafficRows(fileOpen: FileOpenTraffic[], slicingOrNone: SlicingTraffic | null): TrafficRow[] {
+  const slicing = slicingOrNone ?? NO_SLICING;
   const slicingTitle = `Remote slicing - ${slicing.preloaded ? "preloaded" : "not preloaded"}`;
   return [
     ...fileOpen.flatMap((figure) =>

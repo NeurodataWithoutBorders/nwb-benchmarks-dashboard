@@ -7,6 +7,7 @@ import { h } from "@brain-bbqs/ui";
 import { RESULTS_REPOSITORY } from "../lib/bundle";
 import type { Column } from "../lib/csv";
 import { latestRunDate, type Database } from "../lib/database";
+import { familyFromSearch, familySearch, isFamilyView, showsFamily, type FamilyView } from "../lib/families";
 import { incrementalSlicing } from "../lib/figures/incremental";
 import { methodRankings } from "../lib/figures/rankings";
 import { DEFAULT_NETWORK_METRIC, fileOpenTraffic, slicingTraffic } from "../lib/figures/traffic";
@@ -100,6 +101,14 @@ export function createDashboard(
   let dataset: Dataset | null = null;
   /** In the manuscript view each figure draws from its own selection (MANUSCRIPT_FIGURE_SELECTIONS). */
   let manuscript: Map<ManuscriptSelection, Dataset> | null = null;
+  const familyRadios = [els.family.all, els.family.backend, els.family.pynwb];
+
+  /** The Backend / PyNWB switch's choice; the manuscript view shows every panel whatever it says. */
+  function familyView(): FamilyView {
+    if (manuscript) return "all";
+    const value = familyRadios.find((radio) => radio.checked)?.value ?? "all";
+    return isFamilyView(value) ? value : "all";
+  }
 
   fillSelect(
     els.rankings.scale,
@@ -166,7 +175,10 @@ export function createDashboard(
   }
 
   function renderRankingsCard(data: Dataset): void {
-    const panels = methodRankings(data, { preloadedReads: manuscript === null });
+    const view = familyView();
+    const panels = methodRankings(data, { preloadedReads: manuscript === null }).filter((panel) =>
+      showsFamily(view, panel.family),
+    );
     const rows = rankingsRows(panels);
     finish(
       els.rankings,
@@ -181,8 +193,12 @@ export function createDashboard(
   function renderTrafficCard(data: Dataset): void {
     const metric = els.traffic.metric.value;
     const preloaded = els.traffic.preload.value === "true";
-    const fileOpen = [fileOpenTraffic(data, "backend", metric), fileOpenTraffic(data, "pynwb", metric, preloaded)];
-    const slicing = slicingTraffic(data, preloaded, metric);
+    const view = familyView();
+    const fileOpen = [
+      ...(showsFamily(view, "backend") ? [fileOpenTraffic(data, "backend", metric)] : []),
+      ...(showsFamily(view, "pynwb") ? [fileOpenTraffic(data, "pynwb", metric, preloaded)] : []),
+    ];
+    const slicing = showsFamily(view, "pynwb") ? slicingTraffic(data, preloaded, metric) : null;
     finish(
       els.traffic,
       "network-traffic-vs-runtime",
@@ -231,6 +247,9 @@ export function createDashboard(
     );
   }
 
+  /** The cards whose every panel is PyNWB, hidden when only the backend is shown. */
+  const pynwbOnly = new Set<FigureId>(["versions", "incremental"]);
+
   const renderers: [FigureCardElements, (data: Dataset) => void, FigureId][] = [
     [els.rankings, renderRankingsCard, "rankings"],
     [els.traffic, renderTrafficCard, "traffic"],
@@ -241,6 +260,8 @@ export function createDashboard(
   function renderFigure(card: FigureCardElements, render: (data: Dataset) => void, figure: FigureId): void {
     const data = manuscript?.get(MANUSCRIPT_FIGURE_SELECTIONS[figure]) ?? dataset;
     if (!data) return;
+    card.card.hidden = pynwbOnly.has(figure) && !showsFamily(familyView(), "pynwb");
+    if (card.card.hidden) return;
     try {
       render(data);
     } catch (error) {
@@ -275,9 +296,20 @@ export function createDashboard(
       : "Draws each figure as the NWB Benchmarks manuscript does, panels lettered.";
   }
 
+  /** The switch follows the URL, and is held at All in the manuscript view. */
+  function describeFamilySwitch(): void {
+    const view = familyFromSearch(location.search);
+    for (const radio of familyRadios) {
+      radio.checked = radio.value === (manuscript ? "all" : view);
+      radio.disabled = manuscript !== null;
+    }
+    els.family.note.hidden = manuscript === null;
+  }
+
   function renderAll(): void {
     if (!db || !dataset) return;
     describeManuscriptToggle();
+    describeFamilySwitch();
     renderSummary(manuscript?.get("timepoints") ?? dataset);
     for (const renderer of renderers) renderFigure(...renderer);
   }
@@ -317,6 +349,12 @@ export function createDashboard(
     search.setQuery("");
     search.setNotes([MANUSCRIPT_DESCRIPTION, "Type a search to leave them for every record."], true);
     navigate(manuscriptSearch(location.search));
+  }
+
+  for (const radio of familyRadios) {
+    radio.addEventListener("change", () => {
+      if (radio.checked && isFamilyView(radio.value)) navigate(familySearch(radio.value, location.search));
+    });
   }
 
   els.manuscriptToggle.addEventListener("click", () => {

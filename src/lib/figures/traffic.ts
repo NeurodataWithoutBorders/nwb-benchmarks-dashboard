@@ -4,6 +4,7 @@
 // `_plot_slicing_network_runtime_trajectories` panels c to e.
 
 import { MODALITY_ORDER, type Modality } from "../benchmarkNames";
+import type { Family } from "../families";
 import type { Dataset, Row } from "../filters";
 import { FILE_OPEN_ORDER, PYNWB_READ_ORDER, asRepeatedReads, isByteMetric, orderMethods } from "../methods";
 import { groupBy, summarize, type Summary } from "../stats";
@@ -19,7 +20,7 @@ export interface TrafficPoint {
   network: Summary;
 }
 
-export type FileOpenFamily = "backend" | "pynwb";
+export type FileOpenFamily = Family;
 
 export interface FileOpenTraffic {
   family: FileOpenFamily;
