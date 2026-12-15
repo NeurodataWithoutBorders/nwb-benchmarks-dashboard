@@ -24,46 +24,6 @@ describe("with nothing selected", () => {
   });
 });
 
-describe("repeated (preloaded) PyNWB file reads", () => {
-  const meanSeconds = (panelId: string, method: string): number | undefined => {
-    const panel = methodRankings(everything, { preloadedReads: true }).find((candidate) => candidate.id === panelId);
-    return panel?.cells[panel.methods.indexOf(method)][0]?.mean;
-  };
-
-  it("rank as their own panel, after the manuscript's four", () => {
-    expect(methodRankings(everything).map((panel) => panel.id)).not.toContain("remote_file_open_pynwb_preloaded");
-    expect(methodRankings(everything, { preloadedReads: true }).map((panel) => panel.id)).toEqual([
-      "remote_file_open",
-      "remote_file_open_pynwb",
-      "remote_slicing_not_preloaded",
-      "remote_slicing_preloaded",
-      "remote_file_open_pynwb_preloaded",
-    ]);
-  });
-
-  it("sit in the row of the read they repeat, ROS3 included", () => {
-    const first = meanSeconds("remote_file_open_pynwb", "hdf5 pynwb ros3") ?? Number.NaN;
-    const repeated = meanSeconds("remote_file_open_pynwb_preloaded", "hdf5 pynwb ros3") ?? Number.NaN;
-    expect(repeated < first).toBe(true);
-    expect(meanSeconds("remote_file_open_pynwb_preloaded", "lindi pynwb")).toBeUndefined();
-  });
-
-  it("pair with their network traffic when preloaded is chosen", () => {
-    const repeated = fileOpenTraffic(everything, "pynwb", undefined, true);
-    expect(repeated.title).toBe("Remote File Opening - PyNWB - Preloaded");
-    expect(repeated.methods).toEqual([
-      "hdf5 pynwb remfile no cache",
-      "hdf5 pynwb remfile with cache",
-      "hdf5 pynwb fsspec https no cache",
-      "hdf5 pynwb fsspec https with cache",
-      "hdf5 pynwb fsspec s3 no cache",
-      "hdf5 pynwb fsspec s3 with cache",
-      "hdf5 pynwb ros3",
-    ]);
-    expect(fileOpenTraffic(everything, "pynwb").methods).toEqual(PYNWB_READ_ORDER);
-  });
-});
-
 describe("performanceAcrossVersions", () => {
   it("splits slicing by preload state", () => {
     const figure = performanceAcrossVersions(everything, "time_remote_slicing");

@@ -4,7 +4,7 @@
 
 #### 🚀 Enhancement
 
-- A Backend / PyNWB switch filters every figure, and repeated (preloaded) PyNWB file reads get their own rankings heatmap and traffic panel ([#21](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/21))
+- A Backend / PyNWB switch filters every figure, and cached preloaded file reads that started from an empty cache are left out ([#21](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/21))
 
 ## 0.2.0
 

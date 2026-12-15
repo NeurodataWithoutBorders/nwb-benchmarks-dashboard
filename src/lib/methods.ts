@@ -25,20 +25,6 @@ export const FILE_OPEN_ORDER = DEFAULT_BENCHMARK_LABELS.map(([method]) => method
 /** PyNWB file reading and slicing, in the same order. */
 export const PYNWB_READ_ORDER = FILE_OPEN_ORDER.map(toPynwbMethod);
 
-// The preloaded ROS3 read is named "with cache", but ROS3 has no cache option: it repeats the plain ROS3 read.
-const PRELOADED_PAIR_ALIASES = new Map([["hdf5 pynwb ros3 with cache", "hdf5 pynwb ros3"]]);
-
-/** The not-preloaded method a preloaded benchmark repeats, as nwb-benchmarks' `_preload_pair_name` names it. */
-export function preloadPairName(method: string): string {
-  const pair = method.replaceAll(" preloaded", "").split(" ").filter(Boolean).join(" ");
-  return PRELOADED_PAIR_ALIASES.get(pair) ?? pair;
-}
-
-/** Preloaded rows renamed to the method they repeat, so they share its order, label and color. */
-export function asRepeatedReads<T extends { clean: string }>(rows: T[]): T[] {
-  return rows.map((row) => ({ ...row, clean: preloadPairName(row.clean) }));
-}
-
 const LABELS = new Map<string, string>([
   ...DEFAULT_BENCHMARK_LABELS,
   ...DEFAULT_BENCHMARK_LABELS.map(([method, label]): [string, string] => [toPynwbMethod(method), label]),

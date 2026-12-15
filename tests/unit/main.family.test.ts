@@ -29,11 +29,11 @@ describe("main.ts boot with the Backend / PyNWB switch", () => {
   it("switches to PyNWB and back to all, keeping the choice in the address", () => {
     choose("family-pynwb");
     expect(window.location.search).toBe("?test&mock_data&family=pynwb");
-    expect(heatmaps()).toBe(4);
+    expect(heatmaps()).toBe(3);
     expect(el("versions-card").hidden).toBe(false);
     choose("family-all");
     expect(window.location.search).toBe("?test&mock_data");
-    expect(heatmaps()).toBe(5);
+    expect(heatmaps()).toBe(4);
   });
 
   it("is held at all, and disabled, in the manuscript view", () => {

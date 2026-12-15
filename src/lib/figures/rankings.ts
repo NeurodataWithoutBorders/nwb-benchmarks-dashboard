@@ -5,12 +5,13 @@
 import { MODALITY_ORDER, type Modality } from "../benchmarkNames";
 import type { Family } from "../families";
 import type { Dataset, Row } from "../filters";
-import { FILE_OPEN_ORDER, PYNWB_READ_ORDER, asRepeatedReads } from "../methods";
+import { FILE_OPEN_ORDER, PYNWB_READ_ORDER } from "../methods";
 import { groupBy, summarize, type Summary } from "../stats";
 
 export interface HeatmapPanel {
   id: string;
   title: string;
+  /** Which side of the page's Backend / PyNWB switch the panel belongs to. */
   family: Family;
   /** The rows, in the figures' fixed order, whether or not they have data. */
   methods: string[];
@@ -54,24 +55,17 @@ function panel(
   return { id, title, family, methods, modalities: MODALITY_ORDER, cells, fastest, paperMax };
 }
 
-export interface RankingsOptions {
-  /** Adds a panel for repeated (preloaded) PyNWB file reads, which the manuscript's figure does not have. */
-  preloadedReads?: boolean;
-}
-
-export function methodRankings(dataset: Dataset, { preloadedReads = false }: RankingsOptions = {}): HeatmapPanel[] {
+export function methodRankings(dataset: Dataset): HeatmapPanel[] {
   const read = dataset.rows("time_remote_file_reading");
-  const firstReads = read.filter((row) => !row.isPreloaded);
   const slicing = dataset.rows("time_remote_slicing");
   const largest = slicing.filter(
     (row) => PYNWB_READ_ORDER.includes(row.clean) && row.sliceNumber === LARGEST_SLICE_NUMBER,
   );
-  const repeatedReads = asRepeatedReads(read.filter((row) => row.isPreloaded));
   return [
     panel(
       "remote_file_open",
       "Remote File Opening",
-      firstReads.filter((row) => FILE_OPEN_ORDER.includes(row.clean)),
+      read.filter((row) => FILE_OPEN_ORDER.includes(row.clean)),
       FILE_OPEN_ORDER,
       4,
       "backend",
@@ -79,7 +73,7 @@ export function methodRankings(dataset: Dataset, { preloadedReads = false }: Ran
     panel(
       "remote_file_open_pynwb",
       "Remote File Opening - PyNWB",
-      firstReads.filter((row) => PYNWB_READ_ORDER.includes(row.clean)),
+      read.filter((row) => PYNWB_READ_ORDER.includes(row.clean)),
       PYNWB_READ_ORDER,
       200,
     ),
@@ -97,16 +91,5 @@ export function methodRankings(dataset: Dataset, { preloadedReads = false }: Ran
       PYNWB_READ_ORDER,
       10,
     ),
-    ...(preloadedReads
-      ? [
-          panel(
-            "remote_file_open_pynwb_preloaded",
-            "Remote File Opening - PyNWB - Preloaded",
-            repeatedReads.filter((row) => PYNWB_READ_ORDER.includes(row.clean)),
-            PYNWB_READ_ORDER,
-            200,
-          ),
-        ]
-      : []),
   ];
 }

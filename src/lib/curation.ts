@@ -134,6 +134,37 @@ export const EXCLUDED_SAMPLES: ExcludedSample[] = [
   },
 ];
 
+/**
+ * Before nwb-benchmarks 0.5.0 (nwb-benchmarks #234), these preloaded file reads gave the timed read a
+ * new, empty cache instead of the one the setup read filled, so they measured a repeated read rather
+ * than a read from a preloaded cache. `BenchmarkDatabase.get_results` drops their samples from older
+ * environments, and so does the dashboard.
+ */
+export const EMPTY_CACHE_PRELOADED_READS = [
+  ["time_remote_file_reading", "time"],
+  ["network_tracking_remote_file_reading", "track_network"],
+].flatMap(([type, prefix]) =>
+  [
+    ["FsspecHttps", "fsspec_https"],
+    ["FsspecS3", "fsspec_s3"],
+    ["Remfile", "remfile"],
+  ].map(
+    ([stack, operation]) =>
+      `${type}.HDF5PyNWB${stack}PreloadedWithCacheFileReadBenchmark.${prefix}_read_hdf5_pynwb_${operation}_preloaded_with_cache`,
+  ),
+);
+const PRELOADED_CACHE_FIX_VERSION = [0, 5, 0];
+
+/** Whether a sample is one of those reads, from an nwb-benchmarks older than the fix or of unknown version. */
+export function isEmptyCachePreloadedRead(benchmarkName: string, nwbBenchmarksVersion: string | undefined): boolean {
+  if (!EMPTY_CACHE_PRELOADED_READS.includes(benchmarkName)) return false;
+  const release = /^(\d+)\.(\d+)\.(\d+)/.exec(nwbBenchmarksVersion ?? "");
+  if (!release) return true;
+  const version = release.slice(1).map(Number);
+  const index = version.findIndex((part, position) => part !== PRELOADED_CACHE_FIX_VERSION[position]);
+  return index !== -1 && version[index] < PRELOADED_CACHE_FIX_VERSION[index];
+}
+
 const excludedKeys = new Set(
   EXCLUDED_SAMPLES.map((sample) =>
     [sample.machineId, sample.timestamp, sample.benchmarkName, sample.parameterCaseName].join("\u0000"),

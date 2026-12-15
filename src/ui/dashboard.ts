@@ -176,9 +176,7 @@ export function createDashboard(
 
   function renderRankingsCard(data: Dataset): void {
     const view = familyView();
-    const panels = methodRankings(data, { preloadedReads: manuscript === null }).filter((panel) =>
-      showsFamily(view, panel.family),
-    );
+    const panels = methodRankings(data).filter((panel) => showsFamily(view, panel.family));
     const rows = rankingsRows(panels);
     finish(
       els.rankings,
@@ -192,13 +190,13 @@ export function createDashboard(
 
   function renderTrafficCard(data: Dataset): void {
     const metric = els.traffic.metric.value;
-    const preloaded = els.traffic.preload.value === "true";
     const view = familyView();
-    const fileOpen = [
-      ...(showsFamily(view, "backend") ? [fileOpenTraffic(data, "backend", metric)] : []),
-      ...(showsFamily(view, "pynwb") ? [fileOpenTraffic(data, "pynwb", metric, preloaded)] : []),
-    ];
-    const slicing = showsFamily(view, "pynwb") ? slicingTraffic(data, preloaded, metric) : null;
+    const fileOpen = (["backend", "pynwb"] as const)
+      .filter((family) => showsFamily(view, family))
+      .map((family) => fileOpenTraffic(data, family, metric));
+    const slicing = showsFamily(view, "pynwb")
+      ? slicingTraffic(data, els.traffic.preload.value === "true", metric)
+      : null;
     finish(
       els.traffic,
       "network-traffic-vs-runtime",

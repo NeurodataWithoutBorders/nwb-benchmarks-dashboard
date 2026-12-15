@@ -32,33 +32,6 @@ const fileReadClass = (method: string): string => {
 };
 
 /** The slicing benchmark classes, without and with preloading, by the order of PYNWB_READ_ORDER. */
-/**
- * The repeated (preloaded) PyNWB reads nwb-benchmarks records: class, operation and the method each repeats.
- * Only ROS3 reads a file much faster the second time, as in the published results.
- */
-const PRELOADED_READS: [string, string, string][] = [
-  ["HDF5PyNWBRemfilePreloadedNoCache", "hdf5_pynwb_remfile_preloaded_no_cache", "hdf5 pynwb remfile no cache"],
-  ["HDF5PyNWBRemfilePreloadedWithCache", "hdf5_pynwb_remfile_preloaded_with_cache", "hdf5 pynwb remfile with cache"],
-  [
-    "HDF5PyNWBFsspecHttpsPreloadedNoCache",
-    "hdf5_pynwb_fsspec_https_preloaded_no_cache",
-    "hdf5 pynwb fsspec https no cache",
-  ],
-  [
-    "HDF5PyNWBFsspecHttpsPreloadedWithCache",
-    "hdf5_pynwb_fsspec_https_preloaded_with_cache",
-    "hdf5 pynwb fsspec https with cache",
-  ],
-  ["HDF5PyNWBFsspecS3PreloadedNoCache", "hdf5_pynwb_fsspec_s3_preloaded_no_cache", "hdf5 pynwb fsspec s3 no cache"],
-  [
-    "HDF5PyNWBFsspecS3PreloadedWithCache",
-    "hdf5_pynwb_fsspec_s3_preloaded_with_cache",
-    "hdf5 pynwb fsspec s3 with cache",
-  ],
-  ["HDF5PyNWBRos3Preloaded", "hdf5_pynwb_ros3_preloaded_with_cache", "hdf5 pynwb ros3"],
-];
-const REPEATED_ROS3_FACTOR = 0.2;
-
 const SLICE_CLASSES: [string, string][] = [
   ["HDF5PyNWBRemfileNoCache", "HDF5PyNWBRemfilePreloadedNoCache"],
   ["HDF5PyNWBRemfileWithCache", "HDF5PyNWBRemfilePreloadedWithCache"],
@@ -198,15 +171,10 @@ export function synthesizeMockBundle(): Bundle {
     for (let round = 0; round < 2; round++) {
       const reading: Record<string, Record<string, unknown>> = {};
       const network: Record<string, Record<string, unknown>> = {};
-      const addRead = (
-        method: string,
-        seconds: number,
-        throughput: number,
-        benchmarkClass = fileReadClass(method),
-        operation = method.replaceAll(" ", "_"),
-      ): void => {
-        const timeName = `time_remote_file_reading.${benchmarkClass}.time_read_${operation}`;
-        const networkName = `network_tracking_remote_file_reading.${benchmarkClass}.track_network_read_${operation}`;
+      const addRead = (method: string, seconds: number, throughput: number): void => {
+        const operation = method.replaceAll(" ", "_");
+        const timeName = `time_remote_file_reading.${fileReadClass(method)}.time_read_${operation}`;
+        const networkName = `network_tracking_remote_file_reading.${fileReadClass(method)}.track_network_read_${operation}`;
         reading[timeName] = {};
         network[networkName] = {};
         for (const modality of MODALITIES) {
@@ -218,11 +186,6 @@ export function synthesizeMockBundle(): Bundle {
       };
       FILE_OPEN_ORDER.forEach((method, index) => addRead(method, OPEN_SECONDS[index], THROUGHPUT[index]));
       PYNWB_READ_ORDER.forEach((method, index) => addRead(method, PYNWB_SECONDS[index], THROUGHPUT[index]));
-      for (const [prefix, operation, repeats] of PRELOADED_READS) {
-        const index = PYNWB_READ_ORDER.indexOf(repeats);
-        const factor = repeats.includes("ros3") ? REPEATED_ROS3_FACTOR : 1;
-        addRead(repeats, PYNWB_SECONDS[index] * factor, THROUGHPUT[index], `${prefix}FileReadBenchmark`, operation);
-      }
       addRun(environmentIndex, reading);
       addRun(environmentIndex, network);
 

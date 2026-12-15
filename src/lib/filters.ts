@@ -11,6 +11,7 @@ import {
   PACKAGES_OF_INTEREST,
   PAPER_EXCLUDE_OLDER,
   PAPER_REFERENCE_TIMEPOINT,
+  isEmptyCachePreloadedRead,
   isExcludedSample,
 } from "./curation";
 import { environmentLabel, machineLabel, type Database, type Run, type Sample } from "./database";
@@ -218,7 +219,11 @@ export class Dataset {
       if (!kept.has(sample.run)) return false;
       if (
         state.applyExclusions &&
-        isExcludedSample(sample.run.machineId, sample.run.timestamp, sample.benchmarkName, sample.parameterCaseName)
+        (isExcludedSample(sample.run.machineId, sample.run.timestamp, sample.benchmarkName, sample.parameterCaseName) ||
+          isEmptyCachePreloadedRead(
+            sample.benchmarkName,
+            db.environments.get(sample.run.environmentId)?.packages["nwb-benchmarks"],
+          ))
       ) {
         excluded++;
         return false;

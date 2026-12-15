@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  EMPTY_CACHE_PRELOADED_READS,
+  isEmptyCachePreloadedRead,
   ENVIRONMENT_TIMEPOINTS,
   EQUIVALENT_ENVIRONMENT_IDS,
   EXCLUDED_SAMPLES,
@@ -9,6 +11,32 @@ import {
 } from "../../src/lib/curation";
 
 describe("curation", () => {
+  const remfile = EMPTY_CACHE_PRELOADED_READS.find((name) => name.includes("Remfile") && name.startsWith("time")) ?? "";
+
+  it.each([
+    ["0.3.1 (pypi_0)", true],
+    [undefined, true],
+    ["0.4.9", true],
+    ["0.5.0 (pypi_0)", false],
+    ["0.10.0", false],
+    ["1.0.0", false],
+  ])("treats a cached preloaded read from nwb-benchmarks %s as empty-cache: %s", (version, empty) => {
+    expect(isEmptyCachePreloadedRead(remfile, version)).toBe(empty);
+  });
+
+  it("names six reads, and leaves every other benchmark alone", () => {
+    expect(EMPTY_CACHE_PRELOADED_READS).toHaveLength(6);
+    expect(remfile).toBe(
+      "time_remote_file_reading.HDF5PyNWBRemfilePreloadedWithCacheFileReadBenchmark.time_read_hdf5_pynwb_remfile_preloaded_with_cache",
+    );
+    expect(
+      isEmptyCachePreloadedRead(
+        "time_remote_file_reading.HDF5PyNWBRos3PreloadedFileReadBenchmark.time_read_hdf5_pynwb_ros3_preloaded_with_cache",
+        "0.3.1",
+      ),
+    ).toBe(false);
+  });
+
   it("maps environments to their timepoints both ways", () => {
     for (const [date, id] of Object.entries(ENVIRONMENT_TIMEPOINTS)) expect(TIMEPOINT_BY_ENVIRONMENT[id]).toBe(date);
   });
