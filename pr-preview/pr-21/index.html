@@ -10,8 +10,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NWB Benchmarks Dashboard</title>
     <link rel="icon" type="image/png" href="./assets/nwb-benchmarks-logo-DrWpPRVA.png" />
-    <script type="module" crossorigin src="./assets/index-BomozDGC.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CI3CNOWF.css">
+    <script type="module" crossorigin src="./assets/index-nM6Q3nL0.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-m6cjJmcO.css">
   </head>
   <body>
     <main>
@@ -185,12 +185,24 @@
             <ul id="search-suggestions" class="search-suggestions" role="listbox" aria-label="Suggestions" hidden></ul>
           </div>
         </form>
+        <div class="family-switch">
+          <span id="family-label" class="family-label">Results</span>
+          <div class="radio-toggle" role="radiogroup" aria-labelledby="family-label">
+            <input type="radio" id="family-all" name="family" value="all" checked />
+            <label for="family-all">All</label>
+            <input type="radio" id="family-backend" name="family" value="backend" />
+            <label for="family-backend" title="h5py and zarr-python opening a file">Backend</label>
+            <input type="radio" id="family-pynwb" name="family" value="pynwb" />
+            <label for="family-pynwb" title="PyNWB reading and slicing a file">PyNWB</label>
+          </div>
+          <p id="family-note" class="family-note" hidden>The manuscript view shows every panel.</p>
+        </div>
         <section class="card figure-card" id="rankings-card" aria-labelledby="rankings-title">
           <div class="card-heading">
             <h2 id="rankings-title">The fastest method for each task</h2>
           </div>
           <p class="figure-lead">
-            Mean runtime of each method for each modality, for four remote-access tasks; a star marks the fastest method
+            Mean runtime of each method for each modality, for each remote-access task; a star marks the fastest method
             of each modality.
           </p>
           <div class="figure-controls">
