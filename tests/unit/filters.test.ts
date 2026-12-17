@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  ENVIRONMENT_TIMEPOINTS,
-  EXCLUDED_SAMPLES,
-  LBL_MAC_MACHINE_IDS,
-  isEmptyCachePreloadedRead,
-} from "../../src/lib/curation";
+import { ENVIRONMENT_TIMEPOINTS, EXCLUDED_SAMPLES, LBL_MAC_MACHINE_IDS } from "../../src/lib/curation";
 import { readDatabase } from "../../src/lib/database";
 import {
   ALL_DATA,
@@ -76,18 +71,11 @@ describe("applyFilters", () => {
   it("drops the curated samples unless asked not to", () => {
     const excluded = EXCLUDED_SAMPLES.filter((sample) => db.runs.some((run) => run.timestamp === sample.timestamp));
     expect(excluded.length).toBeGreaterThan(0);
-    const emptyCache = db.samples.filter((sample) =>
-      isEmptyCachePreloadedRead(
-        sample.benchmarkName,
-        db.environments.get(sample.run.environmentId)?.packages["nwb-benchmarks"],
-      ),
-    ).length;
-    expect(emptyCache).toBeGreaterThan(0);
     const kept = applyFilters(db, { ...ALL_DATA, applyExclusions: false });
     const dropped = applyFilters(db, ALL_DATA);
-    expect(dropped.excluded).toBe(excluded.length + emptyCache);
-    expect(kept.samples.length - dropped.samples.length).toBe(excluded.length + emptyCache);
-    expect(datasetTotals(dropped).excluded).toBe(excluded.length + emptyCache);
+    expect(dropped.excluded).toBe(excluded.length);
+    expect(kept.samples.length - dropped.samples.length).toBe(excluded.length);
+    expect(datasetTotals(dropped).excluded).toBe(excluded.length);
     expect(datasetTotals(kept).excluded).toBe(0);
   });
 

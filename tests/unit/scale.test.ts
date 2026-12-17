@@ -13,6 +13,7 @@ describe("niceTicks", () => {
     expect(niceDomain(0.3, 9.2, 5)).toEqual([0, 10]);
     expect(niceDomain(0, 0)).toEqual([0, 1]);
     expect(niceDomain(5, 5)).toEqual([0, 5.5]);
+    expect(niceDomain(-5, -5)).toEqual([-5, 1]);
   });
 });
 
@@ -23,6 +24,11 @@ describe("linearScale", () => {
     expect(scale(5)).toBe(50);
     expect(scale.log).toBe(false);
     expect(scale.ticks.length).toBeGreaterThan(2);
+  });
+
+  it("maps a single-value domain to the start of the range", () => {
+    expect(linearScale([3, 3], [0, 100])(3)).toBe(0);
+    expect(logScale([10, 10], [0, 100])(10)).toBe(0);
   });
 });
 
