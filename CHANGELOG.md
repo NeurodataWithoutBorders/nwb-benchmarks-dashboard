@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+#### 🚀 Enhancement
+
+- A header button and the record, machine and environment counts link to the raw results on GitHub, down to the one file a selection narrows to ([#22](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/22))
+
 ## 0.3.0
 
 #### 🚀 Enhancement
