@@ -144,6 +144,27 @@ describe("the search box", () => {
     expect(list.hidden).toBe(true);
   });
 
+  it("lets a note or the tip be selected, staying open without the focus until a press outside", () => {
+    view.setNotes(['No machine matches "nobody".'], false);
+    type("machine:nobody");
+    const note = list.querySelector(".search-note") as HTMLElement;
+    const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    note.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(false);
+    input.dispatchEvent(new Event("blur"));
+    expect(list.hidden).toBe(false);
+    form.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    expect(list.hidden).toBe(false);
+    document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    expect(list.hidden).toBe(true);
+    type("o");
+    const option = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    list.querySelector("[role=option]")?.dispatchEvent(option);
+    expect(option.defaultPrevented).toBe(true);
+    input.dispatchEvent(new Event("blur"));
+    expect(list.hidden).toBe(true);
+  });
+
   it("grows to the lines a long search wraps onto, and back", () => {
     let lines = 3;
     Object.defineProperty(input, "scrollHeight", { get: () => lines * 24, configurable: true });

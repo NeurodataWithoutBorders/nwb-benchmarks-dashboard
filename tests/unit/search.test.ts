@@ -135,6 +135,26 @@ describe("compiling a search", () => {
     expect(compiled.state).toEqual(compileQuery(query.split(" ")[0], index).state);
   });
 
+  it.each([
+    ["pynwb:>=3.1.3", ["3.1.3", "4.2.0"]],
+    ["pynwb:>3.1.3", ["4.2.0"]],
+    ["pynwb:<3.1.3", ["2.7.1.", "3.1.2"]],
+    ["pynwb:<=3.1.2", ["2.7.1.", "3.1.2"]],
+    ["pynwb:=3.1", []],
+    ["pynwb:=3.1.3", ["3.1.3"]],
+    ["pynwb:>=4,3.1.2", ["3.1.2", "4.2.0"]],
+    ["pynwb:>=soon", []],
+  ])("compares versions in %s", (query, versions) => {
+    const all = (index.get("pynwb") ?? []).map((value) => value.id);
+    const compiled = compileQuery(query, index);
+    expect([...compiled.state.selected.pynwb].sort()).toEqual(versions.filter((version) => all.includes(version)));
+    expect(compiled.problems.length).toBe(compiled.state.selected.pynwb.length === 0 ? 1 : 0);
+  });
+
+  it("leaves a comparison on a facet that has no versions as text to match", () => {
+    expect(compileQuery("machine:>=3", index).problems).toEqual(['No machine matches ">=3".']);
+  });
+
   it("reports values that match nothing, and keys it does not know", () => {
     expect(compileQuery("machine:nobody", index).problems).toEqual(['No machine matches "nobody".']);
     expect(compileQuery("pynwbb:2026", index).problems).toEqual([
@@ -264,6 +284,18 @@ describe("suggestions given the rest of the search", () => {
     expect(narrowed.suggestions.map((suggestion) => suggestion.text)).toEqual([
       'machine:ackermann,"LightAirship (87fee77)"',
     ]);
+  });
+
+  it("offers the versions a comparison could name, with the records each would find", () => {
+    const [group] = offered("pynwb:>=");
+    const versions = (index.get("pynwb") ?? []).filter((value) => /^\d/.test(value.id));
+    expect(group.suggestions.map((suggestion) => suggestion.text).sort()).toEqual(
+      versions.map((value) => `pynwb:>=${value.label}`).sort(),
+    );
+    for (const suggestion of group.suggestions) {
+      expect(matchingRuns(db, compileQuery(suggestion.text, index).state).length).toBe(suggestion.count);
+    }
+    expect(offered("pynwb:>=4")[0].suggestions.every((suggestion) => suggestion.value.startsWith(">=4"))).toBe(true);
   });
 
   it("keeps offering both exclusions settings", () => {

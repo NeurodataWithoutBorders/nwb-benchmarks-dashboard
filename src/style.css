@@ -478,6 +478,8 @@
 }
 
 .search-note {
+  user-select: text;
+  cursor: text;
   margin: 0 0 0.25rem;
   padding: 0.5rem 0.75rem;
   border-radius: 9px;
@@ -487,6 +489,8 @@
 }
 
 .search-tip {
+  user-select: text;
+  cursor: text;
   margin-top: 6px;
   padding: 0.5rem 0.75rem 0.25rem;
   font-size: 0.82em !important;

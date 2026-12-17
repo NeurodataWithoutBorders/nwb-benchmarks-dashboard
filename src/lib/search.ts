@@ -14,6 +14,7 @@ import {
   type FacetDefinition,
   type FilterState,
 } from "./filters";
+import { compareVersions } from "./versions";
 
 /** One term of a search, and where it sits in the search's text. */
 export interface Term {
@@ -179,6 +180,37 @@ export function buildSearchIndex(db: Database): SearchIndex {
   return index;
 }
 
+const COMPARISON = /^(>=|<=|>|<|=)\s*(.*)$/;
+const IS_VERSION = /^\s*v?\d/;
+
+/** The comparison a typed value opens with, and the version after it, which may be yet to type. */
+function readComparison(typed: string): { operator: string; version: string } | null {
+  const match = COMPARISON.exec(typed.trim());
+  return match && { operator: match[1], version: match[2] };
+}
+
+function compares(operator: string, difference: number): boolean {
+  if (operator === ">") return difference > 0;
+  if (operator === ">=") return difference >= 0;
+  if (operator === "<") return difference < 0;
+  if (operator === "<=") return difference <= 0;
+  return difference === 0;
+}
+
+/**
+ * Whether a typed value picks a value of a facet: as valueMatches has it, or, for a facet of versions,
+ * by a comparison such as >=3.1, which no value that is not a version (unknown, not installed) meets.
+ */
+export function facetValueMatches(typed: string, value: SearchValue, versioned: boolean): boolean {
+  const comparison = versioned ? readComparison(typed) : null;
+  if (!comparison) return valueMatches(typed, value);
+  return (
+    IS_VERSION.test(comparison.version) &&
+    IS_VERSION.test(value.id) &&
+    compares(comparison.operator, compareVersions(value.id, comparison.version))
+  );
+}
+
 /** Whether a typed value picks a facet value: by its label, or by the start of its ID. */
 export function valueMatches(typed: string, value: SearchValue): boolean {
   const wanted = normalize(typed);
@@ -236,7 +268,7 @@ function narrowFacet(facet: FacetDefinition, values: string[], index: SearchInde
   const options = index.get(facet.key) ?? [];
   const chosen = new Set<string>();
   for (const value of values) {
-    const matches = options.filter((option) => valueMatches(value, option));
+    const matches = options.filter((option) => facetValueMatches(value, option, facet.versioned === true));
     if (matches.length === 0) problems.add(`No ${facet.label.toLowerCase()} matches "${value}".`);
     for (const match of matches) chosen.add(match.id);
   }
@@ -365,8 +397,32 @@ export function scopedIndex(db: Database, query: string, index: SearchIndex): Se
 
 /** The values a term could take: those matching what is typed after its last comma, but those it picks already. */
 function valueSuggestions(filter: SearchFilter, typed: string, chosen: string[], index: SearchIndex): Suggestion[] {
-  const isChosen = (value: SearchValue): boolean => chosen.some((each) => valueMatches(each, value));
-  return (index.get(filter.key) ?? [])
+  const versioned = FACET_BY_KEY.get(filter.key)?.versioned === true;
+  const values = index.get(filter.key) ?? [];
+  const comparison = versioned ? readComparison(typed) : null;
+  if (comparison) {
+    // Each version the comparison could name, with how many records it would then find.
+    const { operator, version } = comparison;
+    return values
+      .filter((value) => IS_VERSION.test(value.id) && value.label.startsWith(version))
+      .slice(0, MAX_VALUE_SUGGESTIONS)
+      .map((value) => {
+        const bound = `${operator}${value.label}`;
+        const count = values
+          .filter((each) => facetValueMatches(bound, each, true))
+          .reduce((sum, each) => sum + each.count, 0);
+        return {
+          text: formatTerm(filter.key, [...chosen, bound]),
+          key: filter.key,
+          value: bound,
+          hint: String(count),
+          count,
+          complete: true,
+        };
+      });
+  }
+  const isChosen = (value: SearchValue): boolean => chosen.some((each) => facetValueMatches(each, value, versioned));
+  return values
     .filter((value) => (!typed || valueMatches(typed, value)) && !isChosen(value))
     .slice(0, MAX_VALUE_SUGGESTIONS)
     .map((value) => ({

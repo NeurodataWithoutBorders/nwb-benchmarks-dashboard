@@ -35,6 +35,8 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
   let suggestions: Suggestion[] = [];
   let active = -1;
   let timer: number | undefined;
+  /** Whether the list's text is being selected, which takes the focus from the input. */
+  let reading = false;
 
   /** Grows the box to the lines the search wraps onto, and back. */
   function fit(): void {
@@ -155,11 +157,26 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
     reportSoon();
     openSuggestions();
   });
-  input.addEventListener("focus", openSuggestions);
+  input.addEventListener("focus", () => {
+    reading = false;
+    openSuggestions();
+  });
   input.addEventListener("click", openSuggestions);
-  input.addEventListener("blur", closeSuggestions);
+  input.addEventListener("blur", () => {
+    if (!reading) closeSuggestions();
+  });
   // Keeps focus in the input when the list (an option, or its scroll bar) is pressed, so it stays open.
-  list.addEventListener("mousedown", (event) => event.preventDefault());
+  // A note or the tip is text to select and copy instead: the press goes through, and the list stays
+  // open without the focus until something outside the search is pressed.
+  list.addEventListener("mousedown", (event) => {
+    if (event.target instanceof Element && event.target.closest(".search-note, .search-tip")) reading = true;
+    else event.preventDefault();
+  });
+  document.addEventListener("mousedown", (event) => {
+    if (!reading || (event.target instanceof Node && form.contains(event.target))) return;
+    reading = false;
+    closeSuggestions();
+  });
   input.addEventListener("keyup", (event) => {
     // The caret may have moved to another term.
     if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key) && !list.hidden) openSuggestions();
