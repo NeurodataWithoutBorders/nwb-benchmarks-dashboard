@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+#### 🚀 Enhancement
+
+- The word "results" in the subtitle links to the nwb-benchmarks-results repository holding the raw records ([#PR](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/PR))
+
 ## 0.3.0
 
 #### 🚀 Enhancement

@@ -151,6 +151,12 @@
   max-width: 40rem;
 }
 
+.subtitle-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* The manuscript toggle, and the tooltip that says what it does, shown on hover or keyboard focus. */
 .header-control {
   display: flex;
