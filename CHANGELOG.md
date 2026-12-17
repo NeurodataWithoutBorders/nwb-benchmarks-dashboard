@@ -1,10 +1,16 @@
 # Changelog
 
-## 0.3.1
+## 0.4.1
 
 #### 🐛 Bug Fix
 
 - The search suggests only values that still find records, takes several values of a key as `machine:a,b`, and no longer offers a key twice ([#23](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/23))
+
+## 0.4.0
+
+#### 🚀 Enhancement
+
+- A header button and the record, machine and environment counts link to the raw results on GitHub, down to the one file a selection narrows to ([#22](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/22))
 
 ## 0.3.0
 
