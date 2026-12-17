@@ -33,7 +33,8 @@ export function totalSourceLink(total: LinkedTotal, runs: readonly Run[]): Sourc
     const ids = new Set(runs.map((run) => run.machineId));
     if (ids.size === 1) {
       const [id] = ids;
-      if (id !== "unknown") return { url: resultsFileUrl(`machines/machine-${id}.json`), title: "This machine on GitHub" };
+      if (id !== "unknown")
+        return { url: resultsFileUrl(`machines/machine-${id}.json`), title: "This machine on GitHub" };
     }
     return { url: resultsFolderUrl("machines"), title: "All machines on GitHub" };
   }
