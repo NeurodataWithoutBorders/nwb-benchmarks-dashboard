@@ -4,7 +4,7 @@
 
 #### 🚀 Enhancement
 
-- The word "results" in the subtitle links to the nwb-benchmarks-results repository holding the raw records ([#PR](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/PR))
+- The word "results" in the subtitle links to the nwb-benchmarks-results repository holding the raw records ([#22](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/22))
 
 ## 0.3.0
 
