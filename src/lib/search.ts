@@ -3,7 +3,13 @@
 // value of each facet, so a key is given once, any of several values joined by commas, as in
 // machine:a,b; different keys must all match. Nothing here touches the DOM.
 
-import { EXCLUDED_SAMPLES, PACKAGES_OF_INTEREST } from "./curation";
+import {
+  EXCLUDED_SAMPLES,
+  LBL_MAC_MACHINE_IDS,
+  PACKAGES_OF_INTEREST,
+  PAPER_EXCLUDE_OLDER,
+  PAPER_REFERENCE_TIMEPOINT,
+} from "./curation";
 import type { Database } from "./database";
 import {
   ALL_DATA,
@@ -255,6 +261,17 @@ export function dateRange(value: string): { from: string | null; to: string | nu
       return { from: first, to: last };
   }
 }
+
+/** The search that selects what the manuscript's single-environment figures draw: the LBNL Mac under
+ * each of its machine IDs, results since the paper's cutoff, in its reference environment. */
+export const MANUSCRIPT_QUERY = [
+  formatTerm(
+    "machine",
+    LBL_MAC_MACHINE_IDS.map((id) => id.slice(0, 7)),
+  ),
+  `${DATE_KEY}:>=${PAPER_EXCLUDE_OLDER}`,
+  formatTerm("environment", PAPER_REFERENCE_TIMEPOINT),
+].join(" ");
 
 export interface CompiledQuery {
   state: FilterState;

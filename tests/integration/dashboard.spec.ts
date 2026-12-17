@@ -28,7 +28,7 @@ test.describe("the dashboard", () => {
       await expect(page.locator(`#${id}-plot.js-plotly-plot .main-svg`).first()).toBeVisible();
     }
     await expect(page.locator("#rankings-plot")).toContainText("Remote File Opening");
-    // Panels are lettered in the manuscript view only.
+    // Panels are lettered for the manuscript's search only.
     await expect(page.locator("#rankings-plot")).not.toContainText("a)");
   });
 
@@ -73,7 +73,8 @@ test.describe("the dashboard", () => {
     await expect(page.locator("#versions-note")).toContainText("single software environment");
     await page.locator("#search-input").fill("");
     await page.locator("#search-input").press("Enter");
-    await expect(page.locator("#versions-note")).toBeHidden();
+    // The mock environments are none of the paper's dated ones, so the comparison draws the search's.
+    await expect(page.locator("#versions-note")).toContainText("None of the paper's dated environments");
     await expect(page).toHaveURL(/\?test&mock_data$/);
   });
 
@@ -111,12 +112,16 @@ test.describe("the dashboard", () => {
     await expect(tooltip).toBeHidden();
     await toggle.hover();
     await expect(tooltip).toBeVisible();
-    await expect(tooltip).toHaveText("Draws each figure as the NWB Benchmarks manuscript does, panels lettered.");
+    await expect(tooltip).toHaveText("Searches for the records the NWB Benchmarks manuscript draws its figures from.");
     await toggle.click();
-    await expect(page).toHaveURL(/\?manuscript$/);
+    await expect(page).toHaveURL(/\?q=machine%3A87fee77.*environment%3A2026-10-07$/);
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await expect(tooltip).toHaveText("Each figure is drawn as the manuscript draws it, panels lettered.");
-    await expect(page.locator("#search-input")).toHaveAttribute("placeholder", /^Showing the manuscript's figures/);
+    await expect(tooltip).toHaveText(
+      "The search selects the records the manuscript draws its figures from, panels lettered.",
+    );
+    await expect(page.locator("#search-input")).toHaveValue(
+      "machine:87fee77,a853f2f,16b244c date:>=2025-11-01 environment:2026-10-07",
+    );
     await expect(page.locator("#rankings-plot")).toContainText("a)");
     await expect(page.locator("#versions-plot")).toContainText("2024-06-30");
 
@@ -125,6 +130,11 @@ test.describe("the dashboard", () => {
     await expect(page).toHaveURL(/\?q=pynwb%3A3$/);
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("#rankings-plot")).not.toContainText("a)");
+
+    // The old link leads to the same search.
+    await page.goto("/?manuscript");
+    await expect(page).toHaveURL(/\?q=machine%3A87fee77.*environment%3A2026-10-07$/);
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
   });
 
   test("draws the results kept from the last visit, and says so when newer ones cannot be checked for", async ({

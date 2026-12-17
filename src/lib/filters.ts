@@ -1,7 +1,7 @@
 // Which runs the figures draw from. nwb-benchmarks' `generate_figures` fixes one selection (the
 // LBNL Mac, results since 2025-11-01, one or all of the paper's environments); here every piece of
-// run metadata is a facet the search (search.ts) can narrow, and the paper's selections are the
-// manuscript view.
+// run metadata is a facet the search (search.ts) can narrow, and the paper's selection is one such
+// search.
 
 import type { Modality } from "./benchmarkNames";
 import {
@@ -143,21 +143,42 @@ export const MANUSCRIPT_SELECTIONS: Record<ManuscriptSelection, FilterState> = {
 
 export type FigureId = "rankings" | "traffic" | "versions" | "incremental";
 
-/** Which selection each figure takes in the manuscript view, as the Python pipeline draws them: the
- * single-environment figures for the reference environment, the comparison across environments (and the
- * incremental slicing figure, which only the later environments ran) for all the dated ones. */
-export const MANUSCRIPT_FIGURE_SELECTIONS: Record<FigureId, ManuscriptSelection> = {
-  rankings: "reference",
-  traffic: "reference",
-  versions: "timepoints",
-  incremental: "timepoints",
-};
+/** Which environments a figure that compares them draws from: the paper's dated ones, whichever
+ * environment the search names, or the search's own. */
+export type EnvironmentChoice = "dated" | "searched";
+
+export function isEnvironmentChoice(value: string): value is EnvironmentChoice {
+  return value === "dated" || value === "searched";
+}
+
+/** A selection with its environments replaced by the paper's dated ones. The manuscript's search names
+ * its reference environment alone, and its comparisons across environments are this of it. */
+export function withDatedEnvironments(state: FilterState): FilterState {
+  return { ...state, selected: { ...state.selected, environment: Object.values(ENVIRONMENT_TIMEPOINTS) } };
+}
+
+function sameValues(a: readonly string[], b: readonly string[]): boolean {
+  const sorted = [...b].sort();
+  return a.length === b.length && [...a].sort().every((value, index) => value === sorted[index]);
+}
+
+/** Whether two filter states select the same runs and samples, however their values are ordered. */
+export function sameSelection(a: FilterState, b: FilterState): boolean {
+  const keys = Object.keys(a.selected);
+  return (
+    a.from === b.from &&
+    a.to === b.to &&
+    a.applyExclusions === b.applyExclusions &&
+    sameValues(a.text, b.text) &&
+    sameValues(keys, Object.keys(b.selected)) &&
+    keys.every((key) => sameValues(a.selected[key], b.selected[key]))
+  );
+}
 
 export const MANUSCRIPT_DESCRIPTION =
-  `The manuscript's selections: the LBNL Mac, results since ${PAPER_EXCLUDE_OLDER}, ` +
-  `the ${PAPER_REFERENCE_TIMEPOINT} environment for the method rankings and network traffic, ` +
-  `and the ${Object.keys(ENVIRONMENT_TIMEPOINTS).length} dated environments for the comparison across versions ` +
-  `and incremental slicing.`;
+  `The manuscript's search: the LBNL Mac, results since ${PAPER_EXCLUDE_OLDER}, in the ${PAPER_REFERENCE_TIMEPOINT} environment. ` +
+  `The comparison across versions and the slice-by-slice figure draw the ${Object.keys(ENVIRONMENT_TIMEPOINTS).length} dated environments, ` +
+  `as their figure settings choose.`;
 
 /** Lowercases, strips accents and collapses whitespace, so text compares as a reader would. */
 export function normalize(text: string): string {
@@ -305,12 +326,13 @@ export function applyFilters(db: Database, state: FilterState): Dataset {
 }
 
 // ----------------------------------------------------------------------------------------------
-// The URL: `?q=<search>` for the search (search.ts), or `?manuscript` for the manuscript view.
+// The URL: `?q=<search>` for the search (search.ts). `?manuscript` is the old address of the manuscript's
+// figures, which are now a search like any other (MANUSCRIPT_QUERY in search.ts), and leads to it.
 // ----------------------------------------------------------------------------------------------
 
 export const QUERY_PARAM = "q";
 
-/** `?manuscript`: the view that reproduces the manuscript's figures, each from its own selection. */
+/** `?manuscript`: where the manuscript's figures used to live, kept so old links still reach them. */
 export const MANUSCRIPT_PARAM = "manuscript";
 
 export function isManuscriptSearch(search: string): boolean {
@@ -322,15 +344,7 @@ function writeParams(params: URLSearchParams): string {
   return text ? `?${text}` : "";
 }
 
-/** The URL of the manuscript view: `?manuscript`, in place of any search. */
-export function manuscriptSearch(search: string): string {
-  const params = new URLSearchParams(search);
-  params.delete(QUERY_PARAM);
-  params.set(MANUSCRIPT_PARAM, "");
-  return writeParams(params);
-}
-
-/** Writes the search into a copy of `search`, leaving the manuscript view and keeping params it does
+/** Writes the search into a copy of `search`, in place of an old `?manuscript`, keeping params it does
  * not own (such as `test`). */
 export function querySearch(query: string, search: string): string {
   const params = new URLSearchParams(search);

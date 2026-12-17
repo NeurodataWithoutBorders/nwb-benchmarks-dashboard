@@ -6,17 +6,18 @@ import {
   FACETS,
   FACET_BY_KEY,
   MANUSCRIPT_DESCRIPTION,
-  MANUSCRIPT_FIGURE_SELECTIONS,
   MANUSCRIPT_SELECTIONS,
   applyFilters,
   datasetTotals,
+  isEnvironmentChoice,
   isManuscriptSearch,
-  manuscriptSearch,
   normalize,
   queryFromSearch,
   querySearch,
+  sameSelection,
+  withDatedEnvironments,
 } from "../../src/lib/filters";
-import { buildSearchIndex } from "../../src/lib/search";
+import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery } from "../../src/lib/search";
 import { readParityBundle } from "./helpers/parity";
 
 const db = readDatabase(readParityBundle());
@@ -36,14 +37,40 @@ describe("the manuscript's selections", () => {
       text: [],
     });
     expect(MANUSCRIPT_SELECTIONS.timepoints.selected.environment).toEqual(Object.values(ENVIRONMENT_TIMEPOINTS));
-    expect(MANUSCRIPT_FIGURE_SELECTIONS).toEqual({
-      rankings: "reference",
-      traffic: "reference",
-      versions: "timepoints",
-      incremental: "timepoints",
-    });
-    expect(MANUSCRIPT_DESCRIPTION).toContain("the 2026-10-07 environment for the method rankings and network traffic");
+    expect(MANUSCRIPT_DESCRIPTION).toContain("in the 2026-10-07 environment");
+    expect(MANUSCRIPT_DESCRIPTION).toContain("the 4 dated environments");
     expect(MANUSCRIPT_DESCRIPTION).not.toMatch(/Figure/);
+  });
+
+  it("is one search, whose comparisons across environments take the dated ones in place of its own", () => {
+    const { state, problems } = compileQuery(MANUSCRIPT_QUERY, buildSearchIndex(db));
+    expect(MANUSCRIPT_QUERY).toBe("machine:87fee77,a853f2f,16b244c date:>=2025-11-01 environment:2026-10-07");
+    expect(problems).toEqual([]);
+    expect(sameSelection(state, MANUSCRIPT_SELECTIONS.reference)).toBe(true);
+    expect(sameSelection(withDatedEnvironments(state), MANUSCRIPT_SELECTIONS.timepoints)).toBe(true);
+    expect(sameSelection(state, MANUSCRIPT_SELECTIONS.timepoints)).toBe(false);
+  });
+
+  it.each([
+    ["a later start", { from: "2025-12-01" }],
+    ["an end", { to: "2026-12-31" }],
+    ["the outliers kept", { applyExclusions: false }],
+    ["free text", { text: ["mac"] }],
+    ["another facet", { selected: { ...MANUSCRIPT_SELECTIONS.reference.selected, os: ["Darwin"] } }],
+    [
+      "fewer machines",
+      { selected: { ...MANUSCRIPT_SELECTIONS.reference.selected, machine: [LBL_MAC_MACHINE_IDS[0]] } },
+    ],
+  ])("is not the same selection with %s", (_name, change) => {
+    const changed = { ...MANUSCRIPT_SELECTIONS.reference, ...change };
+    expect(sameSelection(changed, MANUSCRIPT_SELECTIONS.reference)).toBe(false);
+    expect(sameSelection(MANUSCRIPT_SELECTIONS.reference, changed)).toBe(false);
+  });
+
+  it("knows the choices of environments a figure has", () => {
+    expect(isEnvironmentChoice("dated")).toBe(true);
+    expect(isEnvironmentChoice("searched")).toBe(true);
+    expect(isEnvironmentChoice("all")).toBe(false);
   });
 });
 
@@ -187,8 +214,7 @@ describe("the URL", () => {
     expect(queryFromSearch("?test")).toBe("");
   });
 
-  it("has a manuscript form in place of the search, which a search leaves", () => {
-    expect(manuscriptSearch("?test&q=machine%3Aa")).toBe("?test&manuscript");
+  it("knows the old manuscript link, which a search takes the place of", () => {
     expect(isManuscriptSearch("?test&manuscript")).toBe(true);
     expect(isManuscriptSearch("?test")).toBe(false);
     expect(querySearch("machine:a", "?manuscript")).toBe("?q=machine%3Aa");
