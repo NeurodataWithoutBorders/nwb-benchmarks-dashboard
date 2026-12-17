@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+#### 🐛 Bug Fix
+
+- The search suggests only values that still find records, takes `machine:a,b` and `pynwb:>=3.1`, lists packages in one row, and grows to fit a long search ([#23](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/23))
+
 ## 0.4.0
 
 #### 🚀 Enhancement

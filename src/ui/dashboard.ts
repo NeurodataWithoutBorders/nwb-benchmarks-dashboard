@@ -444,7 +444,7 @@ export function createDashboard(
   function show(loaded: Database): void {
     db = loaded;
     index = buildSearchIndex(loaded);
-    search.setIndex(index);
+    search.setIndex(index, loaded);
     const latest = latestRunDate(loaded.runs);
     els.summary.updated.textContent = latest ? `Last updated ${latest}` : "";
     if (isManuscriptSearch(location.search)) showManuscript();

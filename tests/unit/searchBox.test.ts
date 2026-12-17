@@ -7,10 +7,11 @@ import { buildSearchIndex } from "../../src/lib/search";
 import { QUERY_DELAY_MS, initSearch, type SearchView } from "../../src/ui/search";
 import { readParityBundle } from "./helpers/parity";
 
-const index = buildSearchIndex(readDatabase(readParityBundle()));
+const db = readDatabase(readParityBundle());
+const index = buildSearchIndex(db);
 
 let form: HTMLFormElement;
-let input: HTMLInputElement;
+let input: HTMLTextAreaElement;
 let list: HTMLUListElement;
 let onQuery: ReturnType<typeof vi.fn<(query: string) => void>>;
 let view: SearchView;
@@ -18,7 +19,7 @@ let view: SearchView;
 beforeEach(() => {
   vi.useFakeTimers();
   form = document.createElement("form");
-  input = document.createElement("input");
+  input = document.createElement("textarea");
   list = document.createElement("ul");
   list.id = "suggestions";
   list.hidden = true;
@@ -58,10 +59,13 @@ describe("the search box", () => {
     expect(input.getAttribute("aria-expanded")).toBe("true");
     expect(list.querySelector(".search-group-label")?.textContent).toBe("Filters");
     expect(options()[0]).toBe("machine:Machine");
+    const packages = [...list.querySelectorAll<HTMLElement>(".search-option-compact")];
+    expect(packages.map((option) => option.textContent)).toContain("pynwb:");
+    expect(packages.find((option) => option.textContent === "pynwb:")?.title).toBe("pynwb version");
     const tip = list.querySelector(".search-tip")?.textContent ?? "";
     expect(tip).toContain("environment:");
     expect(tip).toContain("exclusions:off");
-    expect(tip).toContain("a repeated key allows any of its values");
+    expect(tip).toContain("commas give any of several values");
   });
 
   it("keeps the tip, and any notes, open where there is nothing to suggest", () => {
@@ -75,6 +79,14 @@ describe("the search box", () => {
     view.setNotes(["The manuscript's selections."], true);
     expect(input.placeholder).toMatch(/^Showing the manuscript's figures/);
     expect(list.querySelector(".search-note")?.textContent).toBe("The manuscript's selections.");
+  });
+
+  it("suggests only the values the rest of the search leaves records for, once it has the database", () => {
+    type('cpu:"Intel(R) Core(TM) i9-14900K" environment:');
+    expect(options().length).toBeGreaterThan(1);
+    view.setIndex(index, db);
+    type('cpu:"Intel(R) Core(TM) i9-14900K" environment:');
+    expect(options()).toHaveLength(1);
   });
 
   it("hands the search on once typing pauses", () => {
@@ -130,6 +142,48 @@ describe("the search box", () => {
     key("Tab");
     input.dispatchEvent(new Event("blur"));
     expect(list.hidden).toBe(true);
+  });
+
+  it("lets a note or the tip be selected, staying open without the focus until a press outside", () => {
+    view.setNotes(['No machine matches "nobody".'], false);
+    type("machine:nobody");
+    const note = list.querySelector(".search-note") as HTMLElement;
+    const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    note.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(false);
+    input.dispatchEvent(new Event("blur"));
+    expect(list.hidden).toBe(false);
+    form.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    expect(list.hidden).toBe(false);
+    document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    expect(list.hidden).toBe(true);
+    type("o");
+    const option = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    list.querySelector("[role=option]")?.dispatchEvent(option);
+    expect(option.defaultPrevented).toBe(true);
+    input.dispatchEvent(new Event("blur"));
+    expect(list.hidden).toBe(true);
+  });
+
+  it("grows to the lines a long search wraps onto, and back", () => {
+    let lines = 3;
+    Object.defineProperty(input, "scrollHeight", { get: () => lines * 24, configurable: true });
+    type("environment:2026");
+    expect(input.style.height).toBe("72px");
+    lines = 1;
+    window.dispatchEvent(new Event("resize"));
+    expect(input.style.height).toBe("24px");
+    lines = 0;
+    view.setQuery("");
+    expect(input.style.height).toBe("");
+  });
+
+  it("keeps the search on one line: a pasted line break is a space, and Enter applies it", () => {
+    form.requestSubmit = vi.fn(() => form.dispatchEvent(new Event("submit", { cancelable: true })));
+    type("pynwb:3\nhdf5");
+    expect(input.value).toBe("pynwb:3 hdf5");
+    expect(key("Enter").defaultPrevented).toBe(true);
+    expect(onQuery).toHaveBeenCalledWith("pynwb:3 hdf5");
   });
 
   it("applies the search on submit, and shows what it is told without handing it on", () => {

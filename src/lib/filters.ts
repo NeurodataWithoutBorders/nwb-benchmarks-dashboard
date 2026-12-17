@@ -23,6 +23,8 @@ export interface FacetDefinition {
   valueOf: (run: Run, db: Database) => string;
   labelOf: (value: string, db: Database) => string;
   compare: (a: string, b: string, db: Database) => number;
+  /** Whether its values are versions, which the search can then compare, as in `pynwb:>=3.1`. */
+  versioned?: boolean;
 }
 
 const UNKNOWN = "unknown";
@@ -74,6 +76,7 @@ export const FACETS: FacetDefinition[] = [
     valueOf: (run, db) => db.environments.get(run.environmentId)?.pythonVersion ?? UNKNOWN,
     labelOf: asIs,
     compare: byVersion,
+    versioned: true,
   },
   ...PACKAGES_OF_INTEREST.map((name): FacetDefinition => ({
     key: name,
@@ -85,6 +88,7 @@ export const FACETS: FacetDefinition[] = [
     },
     labelOf: asIs,
     compare: byVersion,
+    versioned: true,
   })),
   {
     key: "commit",
@@ -99,6 +103,7 @@ export const FACETS: FacetDefinition[] = [
     valueOf: (run) => run.databaseVersion,
     labelOf: asIs,
     compare: byVersion,
+    versioned: true,
   },
 ];
 
@@ -186,6 +191,11 @@ function runPasses(run: Run, db: Database, state: FilterState): boolean {
   return state.text.every((text) => runText(run, db).includes(text));
 }
 
+/** The runs a filter state lets through, before any sample is looked at. */
+export function matchingRuns(db: Database, state: FilterState): Run[] {
+  return db.runs.filter((run) => runPasses(run, db, state));
+}
+
 export interface Row {
   sample: Sample;
   type: string;
@@ -211,7 +221,7 @@ export class Dataset {
     readonly db: Database,
     readonly state: FilterState,
   ) {
-    this.runs = db.runs.filter((run) => runPasses(run, db, state));
+    this.runs = matchingRuns(db, state);
     const kept = new Set(this.runs);
     let excluded = 0;
     this.samples = db.samples.filter((sample) => {

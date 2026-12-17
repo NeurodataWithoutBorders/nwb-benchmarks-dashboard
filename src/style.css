@@ -344,14 +344,14 @@
 .search-icon {
   position: absolute;
   left: 1.1rem;
-  top: 50%;
+  top: 1.45rem;
   z-index: 1;
   transform: translateY(-50%);
   color: var(--muted);
   pointer-events: none;
 }
 
-.search-field input[type="search"] {
+.search-field textarea {
   width: 100%;
   padding: 0.7rem 1.25rem 0.7rem 2.9rem;
   font: inherit;
@@ -360,19 +360,27 @@
   color: var(--text);
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  /* Half the height of one line, so a single line is a pill and a wrapped search keeps its corners. */
+  border-radius: 1.45rem;
   box-shadow: var(--search-shadow);
+  display: block;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   transition:
     border-color 0.2s ease-in-out,
     box-shadow 0.2s ease-in-out;
 }
 
-.search-field input[type="search"]::placeholder {
+.search-field textarea::placeholder {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--muted);
   opacity: 1;
 }
 
-.search-field input[type="search"]:focus {
+.search-field textarea:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--search-ring);
@@ -445,6 +453,18 @@
   min-width: 14ch;
 }
 
+/* The packages' keys share a row, wrapping, rather than taking a line each. */
+.search-option-compact {
+  display: inline-flex;
+  margin-left: 0.15rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.search-option-compact .search-option-term {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
 .search-option-hint,
 .search-option-count {
   font-size: 0.85em;
@@ -458,6 +478,8 @@
 }
 
 .search-note {
+  user-select: text;
+  cursor: text;
   margin: 0 0 0.25rem;
   padding: 0.5rem 0.75rem;
   border-radius: 9px;
@@ -467,6 +489,8 @@
 }
 
 .search-tip {
+  user-select: text;
+  cursor: text;
   margin-top: 6px;
   padding: 0.5rem 0.75rem 0.25rem;
   font-size: 0.82em !important;

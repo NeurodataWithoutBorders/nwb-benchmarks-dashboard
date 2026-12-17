@@ -11,7 +11,7 @@ beforeAll(async () => {
 
 describe("main.ts boot with filters in the URL", () => {
   it("shows the search and applies it", () => {
-    expect(el<HTMLInputElement>("search-input").value).toBe("machine:nobody exclusions:off");
+    expect(el<HTMLTextAreaElement>("search-input").value).toBe("machine:nobody exclusions:off");
     el("search-input").dispatchEvent(new Event("focus"));
     expect(document.querySelector(".search-note")?.textContent).toBe('No machine matches "nobody".');
     expect(el("summary-totals").textContent).toContain("Records0");
