@@ -1,7 +1,7 @@
 // The search's query language, after CodyCBakerPhD/website's record search: free text plus
-// key:value filters such as machine:"LBNL Mac" or pynwb:3.1, with suggestions for both. Repeating a
-// key allows any of its values (a run has one machine, so requiring all of them would match
-// nothing); different keys must all match. Nothing here touches the DOM.
+// key:value filters such as machine:"LBNL Mac" or pynwb:3.1, with suggestions for both. A run has one
+// value of each facet, so a key is given once, any of several values joined by commas, as in
+// machine:a,b; different keys must all match. Nothing here touches the DOM.
 
 import { EXCLUDED_SAMPLES } from "./curation";
 import type { Database } from "./database";
@@ -22,6 +22,25 @@ export interface Term {
   /** The filter's key, lowercased, or null for free text. */
   key: string | null;
   value: string;
+  /** The value split at commas outside quotes, quotes taken away; the last is the one being typed. */
+  pieces: string[];
+}
+
+/** A value's comma-separated alternatives, split outside quotes, with the quotes taken away. */
+function splitPieces(raw: string): string[] {
+  const pieces = [""];
+  let quoted = false;
+  for (const char of raw) {
+    if (char === '"') quoted = !quoted;
+    else if (char === "," && !quoted) pieces.push("");
+    else pieces[pieces.length - 1] += char;
+  }
+  return pieces.map((piece) => piece.trim());
+}
+
+/** The values a term gives, any of which may match. */
+export function termValues(term: Term): string[] {
+  return term.pieces.filter(Boolean);
 }
 
 /** Splits a search into terms at whitespace outside double quotes. Quotes keep a phrase or value together. */
@@ -42,18 +61,25 @@ export function parseTerms(query: string): Term[] {
     const raw = query.slice(start, position);
     // A term opening with a quote is literal text, even if it holds a colon.
     const filter = /^([a-z][\w-]*):(.*)$/is.exec(raw);
+    const value = filter ? filter[2] : raw;
     terms.push({
       start,
       end: position,
       key: filter ? filter[1].toLowerCase() : null,
-      value: (filter ? filter[2] : raw).replace(/"/g, ""),
+      value: value.replace(/"/g, ""),
+      pieces: splitPieces(value),
     });
   }
   return terms;
 }
 
-export function formatTerm(key: string, value: string): string {
-  return `${key}:${/[\s"]/.test(value) ? `"${value.replace(/"/g, "")}"` : value}`;
+function formatValue(value: string): string {
+  return /[\s",]/.test(value) ? `"${value.replace(/"/g, "")}"` : value;
+}
+
+/** A term as the search writes it, several values joined by commas, quoting any with a space, quote or comma. */
+export function formatTerm(key: string, value: string | readonly string[]): string {
+  return `${key}:${(typeof value === "string" ? [value] : value).map(formatValue).join(",")}`;
 }
 
 function editDistance(a: string, b: string): number {
@@ -99,6 +125,13 @@ export const SEARCH_FILTERS: readonly SearchFilter[] = [
 ];
 
 const FILTER_BY_KEY = new Map(SEARCH_FILTERS.map((filter) => [filter.key, filter]));
+
+/** The key of a term that a search gives once, if it is one: a run has one value of each facet, so a
+ * second term could only find nothing. Dates may be repeated, to bound a range. */
+function onceKey(term: Term): string | null {
+  const filter = term.key === null ? undefined : FILTER_BY_KEY.get(term.key);
+  return filter && filter.kind !== "date" && term.value.trim() !== "" ? filter.key : null;
+}
 
 export interface SearchValue {
   /** The facet value itself, such as a machine's ID. */
@@ -227,6 +260,17 @@ function unknownKey(key: string, value: string): string {
   return `There is no ${key}: filter${value ? ", so it was searched as text" : ""}.${suggestion ? ` Did you mean ${suggestion}:?` : ""}`;
 }
 
+function repeatNote(first: Term, term: Term, query: string): string {
+  const key = first.key as string;
+  const values = termValues(first);
+  for (const value of termValues(term)) {
+    if (!values.some((each) => normalize(each) === normalize(value))) values.push(value);
+  }
+  const several =
+    FILTER_BY_KEY.get(key)?.kind === "facet" ? `: give several in one term, as in ${formatTerm(key, values)}` : "";
+  return `Ignored ${query.slice(term.start, term.end)}, as ${key}: is given once${several}.`;
+}
+
 /** Adds one term to the state, or to the facet values it collects for narrowFacet. */
 function applyTerm(term: Term, state: FilterState, facetValues: Map<string, string[]>, problems: Set<string>): void {
   const value = term.value.trim();
@@ -237,7 +281,7 @@ function applyTerm(term: Term, state: FilterState, facetValues: Map<string, stri
   if (!filter) state.text.push(normalize(term.key === null ? value : `${term.key}:${value}`));
   else if (filter.kind === "date") narrowDates(state, value, problems);
   else if (filter.kind === "exclusions") setExclusions(state, value, problems);
-  else facetValues.set(filter.key, [...(facetValues.get(filter.key) ?? []), value]);
+  else facetValues.set(filter.key, termValues(term));
 }
 
 /** The filter state a search stands for. */
@@ -245,7 +289,17 @@ export function compileQuery(query: string, index: SearchIndex): CompiledQuery {
   const state: FilterState = { ...ALL_DATA, selected: {}, text: [] };
   const problems = new Set<string>();
   const facetValues = new Map<string, string[]>();
-  for (const term of parseTerms(query)) applyTerm(term, state, facetValues, problems);
+  const given = new Map<string, Term>();
+  for (const term of parseTerms(query)) {
+    const key = onceKey(term);
+    const first = key === null ? undefined : given.get(key);
+    if (first) {
+      problems.add(repeatNote(first, term, query));
+      continue;
+    }
+    if (key !== null) given.set(key, term);
+    applyTerm(term, state, facetValues, problems);
+  }
   for (const [key, values] of facetValues) {
     state.selected[key] = narrowFacet(FACET_BY_KEY.get(key) as FacetDefinition, values, index, problems);
   }
@@ -285,19 +339,14 @@ export function termAtCaret(query: string, caret: number): Term {
       end: caret,
       key: null,
       value: "",
+      pieces: [""],
     }
   );
 }
 
-/** The index of the runs the rest of a search lets through, so the term being typed is only offered
- * values that still find records. Other terms with the same key are left out too: a repeated key
- * widens the search rather than narrowing it. */
-export function scopedIndex(db: Database, query: string, term: Term, index: SearchIndex): SearchIndex {
-  const rest = parseTerms(query)
-    .filter((other) => other.start !== term.start && (term.key === null || other.key !== term.key))
-    .map((other) => query.slice(other.start, other.end))
-    .join(" ");
-  const { state, narrowed } = compileQuery(rest, index);
+/** The index of the runs another search lets through, with how many of them have each value. */
+export function scopedIndex(db: Database, query: string, index: SearchIndex): SearchIndex {
+  const { state, narrowed } = compileQuery(query, index);
   if (!narrowed) return index;
   const scoped = buildSearchIndex({ ...db, runs: matchingRuns(db, state) });
   // Whether outliers are kept does not depend on which runs are selected.
@@ -305,12 +354,14 @@ export function scopedIndex(db: Database, query: string, term: Term, index: Sear
   return scoped;
 }
 
-function valueSuggestions(filter: SearchFilter, typed: string, index: SearchIndex): Suggestion[] {
+/** The values a term could take: those matching what is typed after its last comma, but those it picks already. */
+function valueSuggestions(filter: SearchFilter, typed: string, chosen: string[], index: SearchIndex): Suggestion[] {
+  const isChosen = (value: SearchValue): boolean => chosen.some((each) => valueMatches(each, value));
   return (index.get(filter.key) ?? [])
-    .filter((value) => !typed || valueMatches(typed, value))
+    .filter((value) => (!typed || valueMatches(typed, value)) && !isChosen(value))
     .slice(0, MAX_VALUE_SUGGESTIONS)
     .map((value) => ({
-      text: formatTerm(filter.key, value.label),
+      text: formatTerm(filter.key, [...chosen, value.label]),
       key: filter.key,
       value: value.label,
       hint: filter.kind === "exclusions" ? (value.id === "on" ? "left out" : "kept") : String(value.count),
@@ -323,10 +374,21 @@ function filterSuggestion(filter: SearchFilter): Suggestion {
   return { text: `${filter.key}:`, key: filter.key, value: "", hint: filter.description, complete: false };
 }
 
-export function suggestionGroups(term: Term, index: SearchIndex): SuggestionGroup[] {
+/** The suggestions for a term, but none of a key the rest of the search gives already (`given`). */
+export function suggestionGroups(
+  term: Term,
+  index: SearchIndex,
+  given: ReadonlySet<string> = new Set(),
+): SuggestionGroup[] {
   if (term.key !== null) {
     const filter = FILTER_BY_KEY.get(term.key);
-    if (filter) return [{ label: filter.description, suggestions: valueSuggestions(filter, term.value, index) }];
+    if (filter && given.has(filter.key)) return [];
+    if (filter) {
+      const several = filter.kind === "facet";
+      const typed = several ? (term.pieces.at(-1) ?? "") : term.value;
+      const chosen = several ? term.pieces.slice(0, -1).filter(Boolean) : [];
+      return [{ label: filter.description, suggestions: valueSuggestions(filter, typed, chosen, index) }];
+    }
     const suggestion = closestKey(term.key, [...FILTER_BY_KEY.keys()]);
     return suggestion
       ? [{ label: "Did you mean", suggestions: [filterSuggestion(FILTER_BY_KEY.get(suggestion) as SearchFilter)] }]
@@ -336,17 +398,31 @@ export function suggestionGroups(term: Term, index: SearchIndex): SuggestionGrou
   const groups: SuggestionGroup[] = [
     {
       label: "Filters",
-      suggestions: SEARCH_FILTERS.filter((filter) => filter.key.startsWith(typed)).map(filterSuggestion),
+      suggestions: SEARCH_FILTERS.filter((filter) => filter.key.startsWith(typed) && !given.has(filter.key)).map(
+        filterSuggestion,
+      ),
     },
   ];
   if (typed.length >= 2) {
-    const values = SEARCH_FILTERS.filter((filter) => filter.kind === "facet")
-      .flatMap((filter) => valueSuggestions(filter, typed, index))
+    const values = SEARCH_FILTERS.filter((filter) => filter.kind === "facet" && !given.has(filter.key))
+      .flatMap((filter) => valueSuggestions(filter, typed, [], index))
       .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
       .slice(0, MAX_VALUE_SUGGESTIONS);
     groups.unshift({ label: "Matching values", suggestions: values });
   }
   return groups.filter((group) => group.suggestions.length > 0);
+}
+
+/**
+ * The suggestions for the term at the caret, with how many records each value has among those the rest
+ * of the search leaves (given the database), and none of a key the rest of the search gives already.
+ */
+export function suggest(query: string, caret: number, index: SearchIndex, db?: Database): SuggestionGroup[] {
+  const term = termAtCaret(query, caret);
+  const rest = parseTerms(query).filter((other) => other.start !== term.start);
+  const given = new Set(rest.flatMap((other) => onceKey(other) ?? []));
+  const restQuery = rest.map((other) => query.slice(other.start, other.end)).join(" ");
+  return suggestionGroups(term, db ? scopedIndex(db, restQuery, index) : index, given);
 }
 
 /** The search with the term at the caret replaced by a suggestion, and where the caret goes. */

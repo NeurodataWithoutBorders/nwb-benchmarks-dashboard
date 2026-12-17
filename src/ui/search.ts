@@ -4,15 +4,7 @@
 
 import { h } from "@brain-bbqs/ui";
 import type { Database } from "../lib/database";
-import {
-  applySuggestion,
-  scopedIndex,
-  formatTerm,
-  suggestionGroups,
-  termAtCaret,
-  type SearchIndex,
-  type Suggestion,
-} from "../lib/search";
+import { applySuggestion, formatTerm, suggest, type SearchIndex, type Suggestion } from "../lib/search";
 import type { AppElements } from "./elements";
 
 type SearchElements = AppElements["search"];
@@ -113,7 +105,7 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
   function tip(): string {
     return (
       `Try ${examples().join(" or ")}. ` +
-      "Different keys must all match, a repeated key allows any of its values, and values with spaces are quoted."
+      "Different keys must all match, commas give any of several values, as in machine:a,b, and values with spaces are quoted."
     );
   }
 
@@ -124,8 +116,7 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
   }
 
   function openSuggestions(): void {
-    const term = termAtCaret(input.value, input.selectionStart ?? input.value.length);
-    const groups = suggestionGroups(term, db ? scopedIndex(db, input.value, term, index) : index);
+    const groups = suggest(input.value, input.selectionStart ?? input.value.length, index, db);
     suggestions = groups.flatMap((group) => group.suggestions);
     const rows: HTMLLIElement[] = notes.map((note) => presentation("search-note", note));
     let position = 0;

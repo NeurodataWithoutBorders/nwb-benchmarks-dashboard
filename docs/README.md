@@ -24,7 +24,8 @@ Add a row here for every injection the app grows, and read the `visual-snapshots
 The search box takes free text and `key:value` filters, after the record search on [CodyCBakerPhD/website](https://github.com/CodyCBakerPhD/website), and suggests keys and values as you type.
 The keys are the run metadata (`machine:`, `os:`, `cpu:`, `environment:`, `python:`, one per package of interest such as `pynwb:`, `commit:` and `format:`), plus `date:` (`date:2025-11`, or a range such as `date:>=2025-11-01`) and `exclusions:off`, which keeps the curated outlier samples.
 A value matches a facet's label anywhere in it, or the start of its ID, and values with spaces are quoted.
-Different keys must all match, and repeating a key allows any of its values.
+Different keys must all match, and a key is given once, any of several values joined by commas (`machine:a,b`); a second term of it is ignored, except `date:`, which may be repeated to bound a range.
+The suggestions offer only values that still find records alongside the rest of the search, and no key the search gives already.
 Free text has to appear in one of a record's values.
 The suggestions explain what the search could not use, with examples drawn from the data.
 The language is `src/lib/search.ts`; the search is kept in the URL as `?q=`.

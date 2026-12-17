@@ -14,7 +14,7 @@ import {
   dateSpan,
   formatTerm,
   parseTerms,
-  scopedIndex,
+  suggest,
   suggestionGroups,
   termAtCaret,
   valueMatches,
@@ -27,17 +27,26 @@ const index = buildSearchIndex(db);
 describe("terms", () => {
   it("splits a search at whitespace outside quotes, into filters and free text", () => {
     expect(parseTerms('  machine:"LBNL Mac"  hdf5 Date:>=2025 "a:b"')).toEqual([
-      { start: 2, end: 20, key: "machine", value: "LBNL Mac" },
-      { start: 22, end: 26, key: null, value: "hdf5" },
-      { start: 27, end: 38, key: "date", value: ">=2025" },
-      { start: 39, end: 44, key: null, value: "a:b" },
+      { start: 2, end: 20, key: "machine", value: "LBNL Mac", pieces: ["LBNL Mac"] },
+      { start: 22, end: 26, key: null, value: "hdf5", pieces: ["hdf5"] },
+      { start: 27, end: 38, key: "date", value: ">=2025", pieces: [">=2025"] },
+      { start: 39, end: 44, key: null, value: "a:b", pieces: ["a:b"] },
     ]);
+  });
+
+  it.each([
+    ["machine:a,b", ["a", "b"]],
+    ['environment:"Python 3.11, PyNWB 3.1",2026', ["Python 3.11, PyNWB 3.1", "2026"]],
+    ["machine:a,", ["a", ""]],
+  ])("splits %s at its commas outside quotes", (query, pieces) => {
+    expect(parseTerms(query)[0].pieces).toEqual(pieces);
   });
 
   it.each([
     ["machine", "LBNL Mac", 'machine:"LBNL Mac"'],
     ["pynwb", "3.1.3", "pynwb:3.1.3"],
     ["machine", 'say "hi"', 'machine:"say hi"'],
+    ["environment", ["Python 3.11, PyNWB 3.1", "2026"], 'environment:"Python 3.11, PyNWB 3.1",2026'],
   ])("writes %s:%s as %s", (key, value, term) => {
     expect(formatTerm(key, value)).toBe(term);
   });
@@ -50,7 +59,7 @@ describe("terms", () => {
 
   it("finds the term at the caret, or an empty one between terms", () => {
     expect(termAtCaret("machine:a pyt", 12)).toMatchObject({ key: null, value: "pyt" });
-    expect(termAtCaret("machine:a ", 10)).toEqual({ start: 10, end: 10, key: null, value: "" });
+    expect(termAtCaret("machine:a ", 10)).toEqual({ start: 10, end: 10, key: null, value: "", pieces: [""] });
   });
 });
 
@@ -104,13 +113,25 @@ describe("compiling a search", () => {
     expect(applyFilters(db, compiled.state).runs).toHaveLength(db.runs.length);
   });
 
-  it("allows any value of a repeated key, and requires every key", () => {
+  it("allows any of a key's comma-separated values, and requires every key", () => {
     const one = compileQuery("environment:2026-10-07", index);
     expect(one.state.selected.environment).toEqual([ENVIRONMENT_TIMEPOINTS["2026-10-07"]]);
-    const two = compileQuery("environment:2026-10-07 environment:2025-09-01", index);
+    const two = compileQuery("environment:2026-10-07,2025-09-01", index);
     expect(two.state.selected.environment).toHaveLength(2);
     const both = applyFilters(db, compileQuery("environment:2026-10-07 os:nowhere", index).state);
     expect(both.runs).toHaveLength(0);
+  });
+
+  it.each([
+    [
+      "environment:2026-10-07 environment:2025-09-01",
+      "Ignored environment:2025-09-01, as environment: is given once: give several in one term, as in environment:2026-10-07,2025-09-01.",
+    ],
+    ["exclusions:off exclusions:on", "Ignored exclusions:on, as exclusions: is given once."],
+  ])("ignores a second term of a key given once, in %s", (query, problem) => {
+    const compiled = compileQuery(query, index);
+    expect(compiled.problems).toEqual([problem]);
+    expect(compiled.state).toEqual(compileQuery(query.split(" ")[0], index).state);
   });
 
   it("reports values that match nothing, and keys it does not know", () => {
@@ -188,33 +209,57 @@ describe("suggestions", () => {
   });
 });
 
-describe("suggestions scoped to the rest of the search", () => {
-  const scoped = (query: string) => {
-    const term = termAtCaret(query, query.length);
-    return suggestionGroups(term, scopedIndex(db, query, term, index));
-  };
+describe("suggestions given the rest of the search", () => {
+  const offered = (query: string, caret = query.length) => suggest(query, caret, index, db);
   const i9 = 'cpu:"Intel(R) Core(TM) i9-14900K"';
 
   it("offers only the values that still find records alongside the other terms", () => {
-    const [group] = scoped(`${i9} environment:`);
+    const [group] = offered(`${i9} environment:`);
     expect(group.suggestions.length).toBe(1);
-    expect(suggestionGroups(termAtCaret("environment:", 12), index)[0].suggestions.length).toBeGreaterThan(1);
+    expect(offered("environment:")[0].suggestions.length).toBeGreaterThan(1);
     for (const suggestion of group.suggestions) {
       const { state } = compileQuery(`${i9} ${suggestion.text}`, index);
       expect(matchingRuns(db, state).length).toBe(suggestion.count);
     }
   });
 
-  it("still offers every value of a key that is repeated, since that widens the search", () => {
-    expect(scoped("machine:ackermann machine:")[0].suggestions.length).toBe(index.get("machine")?.length);
+  it("counts every record without the database", () => {
+    expect(suggest(`${i9} environment:`, 41, index)[0].suggestions.length).toBeGreaterThan(1);
   });
 
-  it("leaves the index as it is when nothing else narrows the search", () => {
-    expect(scopedIndex(db, "environment:", termAtCaret("environment:", 12), index)).toBe(index);
+  it.each([
+    ["the values of a key the search gives already", "machine:ackermann machine:", []],
+    ["the filters but those the search gives", "machine:ackermann ma", []],
+    ["exclusions once", "exclusions:off exclusions:", []],
+  ])("does not offer %s", (_, query, groups) => {
+    expect(offered(query)).toEqual(groups);
+  });
+
+  it("offers dates again, to bound a range", () => {
+    expect(offered("date:>=2025-11 date:")[0].label).toBe(SEARCH_FILTERS.find((f) => f.key === "date")?.description);
+  });
+
+  it("leaves out the filters and values of keys the search gives", () => {
+    const labels = offered("machine:ackermann m")
+      .flatMap((group) => group.suggestions)
+      .map((suggestion) => suggestion.key);
+    expect(labels).not.toContain("machine");
+  });
+
+  it("offers more values after a comma, but those the term has already", () => {
+    const [group] = offered("machine:ackermann,");
+    const values = group.suggestions.map((suggestion) => suggestion.value);
+    expect(values).not.toContain("ackermann (7143ac5)");
+    expect(values.length).toBe((index.get("machine")?.length ?? 0) - 1);
+    expect(group.suggestions[0].text).toBe(`machine:ackermann,${formatTerm("m", values[0]).slice(2)}`);
+    const [narrowed] = offered("machine:ackermann,Light");
+    expect(narrowed.suggestions.map((suggestion) => suggestion.text)).toEqual([
+      'machine:ackermann,"LightAirship (87fee77)"',
+    ]);
   });
 
   it("keeps offering both exclusions settings", () => {
-    expect(scoped(`${i9} exclusions:`)[0].suggestions.map((suggestion) => suggestion.value)).toEqual(["on", "off"]);
+    expect(offered(`${i9} exclusions:`)[0].suggestions.map((suggestion) => suggestion.value)).toEqual(["on", "off"]);
   });
 });
 

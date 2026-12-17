@@ -4,7 +4,7 @@
 
 #### 🐛 Bug Fix
 
-- The search's suggestions only offer values that still find records alongside the rest of the search ([#23](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/23))
+- The search suggests only values that still find records, takes several values of a key as `machine:a,b`, and no longer offers a key twice ([#23](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/23))
 
 ## 0.3.0
 

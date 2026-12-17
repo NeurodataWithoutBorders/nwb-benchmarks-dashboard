@@ -62,7 +62,7 @@ describe("the search box", () => {
     const tip = list.querySelector(".search-tip")?.textContent ?? "";
     expect(tip).toContain("environment:");
     expect(tip).toContain("exclusions:off");
-    expect(tip).toContain("a repeated key allows any of its values");
+    expect(tip).toContain("commas give any of several values");
   });
 
   it("keeps the tip, and any notes, open where there is nothing to suggest", () => {
