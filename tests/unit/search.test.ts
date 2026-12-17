@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { EXCLUDED_SAMPLES, ENVIRONMENT_TIMEPOINTS } from "../../src/lib/curation";
+import { EXCLUDED_SAMPLES, ENVIRONMENT_TIMEPOINTS, PACKAGES_OF_INTEREST } from "../../src/lib/curation";
 import { readDatabase } from "../../src/lib/database";
 import { applyFilters, matchingRuns } from "../../src/lib/filters";
 import { synthesizeMockBundle } from "../../src/lib/mockBundle";
 import {
   MAX_VALUE_SUGGESTIONS,
+  PACKAGE_VERSIONS,
   SEARCH_FILTERS,
   applySuggestion,
   buildSearchIndex,
@@ -173,10 +174,17 @@ describe("suggestions", () => {
 
   it("offers every filter on an empty search, and the ones a typed key starts", () => {
     const groups = suggestionGroups(term(""), index);
-    expect(groups).toHaveLength(1);
-    expect(groups[0].suggestions.map((suggestion) => suggestion.key)).toEqual(
-      SEARCH_FILTERS.map((filter) => filter.key),
+    expect(groups.map((group) => group.label)).toEqual(["Filters", PACKAGE_VERSIONS]);
+    expect(groups[1].suggestions.map((suggestion) => suggestion.key)).toEqual(PACKAGES_OF_INTEREST);
+    expect(groups[1].suggestions.every((suggestion) => suggestion.compact && !suggestion.complete)).toBe(true);
+    expect(groups.flatMap((group) => group.suggestions.map((suggestion) => suggestion.key)).sort()).toEqual(
+      SEARCH_FILTERS.map((filter) => filter.key)
+        .filter((key) => key !== "commit")
+        .sort(),
     );
+    expect(suggestionGroups(term("com"), index)).toEqual([]);
+    expect(suggestionGroups(term("commit:"), index)[0].suggestions.length).toBeGreaterThan(0);
+    expect(suggestionGroups(term("h"), index).map((group) => group.label)).toEqual([PACKAGE_VERSIONS]);
     expect(suggestionGroups(term("pyt"), index).map((group) => group.label)).toEqual(["Filters"]);
     expect(suggestionGroups(term("2026"), index).map((group) => group.label)).toEqual(["Matching values"]);
   });

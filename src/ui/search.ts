@@ -85,7 +85,8 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
   }
 
   function option(suggestion: Suggestion, position: number): HTMLLIElement {
-    const item = h("li", suggestion.complete ? "search-option" : "search-option search-option-filter");
+    const kind = suggestion.compact ? " search-option-compact" : suggestion.complete ? "" : " search-option-filter";
+    const item = h("li", `search-option${kind}`);
     item.id = `${list.id}-${position}`;
     item.setAttribute("role", "option");
     item.setAttribute("aria-selected", "false");
@@ -95,7 +96,8 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
       h("span", "search-option-value", suggestion.text.slice(suggestion.key.length + 1)),
     );
     const hint = h("span", suggestion.complete ? "search-option-count" : "search-option-hint", suggestion.hint);
-    item.append(term, hint);
+    if (suggestion.compact) item.title = suggestion.hint;
+    item.append(...(suggestion.compact ? [term] : [term, hint]));
     item.addEventListener("click", () => choose(position));
     item.addEventListener("mousemove", () => {
       if (active !== position) highlight(position);

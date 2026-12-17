@@ -453,6 +453,18 @@
   min-width: 14ch;
 }
 
+/* The packages' keys share a row, wrapping, rather than taking a line each. */
+.search-option-compact {
+  display: inline-flex;
+  margin-left: 0.15rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.search-option-compact .search-option-term {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
 .search-option-hint,
 .search-option-count {
   font-size: 0.85em;

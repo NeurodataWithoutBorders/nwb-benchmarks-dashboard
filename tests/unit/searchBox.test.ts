@@ -59,6 +59,9 @@ describe("the search box", () => {
     expect(input.getAttribute("aria-expanded")).toBe("true");
     expect(list.querySelector(".search-group-label")?.textContent).toBe("Filters");
     expect(options()[0]).toBe("machine:Machine");
+    const packages = [...list.querySelectorAll<HTMLElement>(".search-option-compact")];
+    expect(packages.map((option) => option.textContent)).toContain("pynwb:");
+    expect(packages.find((option) => option.textContent === "pynwb:")?.title).toBe("pynwb version");
     const tip = list.querySelector(".search-tip")?.textContent ?? "";
     expect(tip).toContain("environment:");
     expect(tip).toContain("exclusions:off");

@@ -3,7 +3,7 @@
 // value of each facet, so a key is given once, any of several values joined by commas, as in
 // machine:a,b; different keys must all match. Nothing here touches the DOM.
 
-import { EXCLUDED_SAMPLES } from "./curation";
+import { EXCLUDED_SAMPLES, PACKAGES_OF_INTEREST } from "./curation";
 import type { Database } from "./database";
 import {
   ALL_DATA,
@@ -125,6 +125,10 @@ export const SEARCH_FILTERS: readonly SearchFilter[] = [
 ];
 
 const FILTER_BY_KEY = new Map(SEARCH_FILTERS.map((filter) => [filter.key, filter]));
+
+/** Keys the search takes but does not offer: date: is the way to pick results by when they were run,
+ * and a suite commit says no more than that to a reader. Its values are still suggested once typed. */
+const UNLISTED: ReadonlySet<string> = new Set(["commit"]);
 
 /** The key of a term that a search gives once, if it is one: a run has one value of each facet, so a
  * second term could only find nothing. Dates may be repeated, to bound a range. */
@@ -322,6 +326,8 @@ export interface Suggestion {
   count?: number;
   /** Whether the term is complete, rather than a filter's key awaiting its value. */
   complete: boolean;
+  /** Whether it is listed as a bare key in a row with its group's others, as the packages are. */
+  compact?: boolean;
 }
 
 export interface SuggestionGroup {
@@ -330,6 +336,9 @@ export interface SuggestionGroup {
 }
 
 export const MAX_VALUE_SUGGESTIONS = 8;
+
+/** The label of the row of package keys, each of which filters by that package's version. */
+export const PACKAGE_VERSIONS = "Package versions";
 
 /** The term the caret is in, or an empty one where a new term would start. */
 export function termAtCaret(query: string, caret: number): Term {
@@ -395,16 +404,20 @@ export function suggestionGroups(
       : [];
   }
   const typed = normalize(term.value);
+  // One row holds every package's key: a line each would bury the other filters under eleven alike.
+  const listed = SEARCH_FILTERS.filter((filter) => !UNLISTED.has(filter.key) && !given.has(filter.key));
+  const named = listed.filter((filter) => filter.key.startsWith(typed));
+  const isPackage = (filter: SearchFilter): boolean => PACKAGES_OF_INTEREST.includes(filter.key);
   const groups: SuggestionGroup[] = [
+    { label: "Filters", suggestions: named.filter((filter) => !isPackage(filter)).map(filterSuggestion) },
     {
-      label: "Filters",
-      suggestions: SEARCH_FILTERS.filter((filter) => filter.key.startsWith(typed) && !given.has(filter.key)).map(
-        filterSuggestion,
-      ),
+      label: PACKAGE_VERSIONS,
+      suggestions: named.filter(isPackage).map((filter) => ({ ...filterSuggestion(filter), compact: true })),
     },
   ];
   if (typed.length >= 2) {
-    const values = SEARCH_FILTERS.filter((filter) => filter.kind === "facet" && !given.has(filter.key))
+    const values = listed
+      .filter((filter) => filter.kind === "facet")
       .flatMap((filter) => valueSuggestions(filter, typed, [], index))
       .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
       .slice(0, MAX_VALUE_SUGGESTIONS);
