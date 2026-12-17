@@ -15,7 +15,7 @@ test.describe("NWB Benchmarks Dashboard shell", () => {
       "The NWB Benchmarks results for all machines, environments, and time ranges",
     );
     await expect(page.locator("#manuscript-toggle")).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator(".site-subtitle a")).toHaveAttribute(
+    await expect(page.locator("a.data-link")).toHaveAttribute(
       "href",
       "https://github.com/NeurodataWithoutBorders/nwb-benchmarks-results",
     );

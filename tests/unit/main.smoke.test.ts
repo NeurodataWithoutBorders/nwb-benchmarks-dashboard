@@ -66,6 +66,16 @@ describe("main.ts boot", () => {
     expect(window.location.search).toBe("");
   });
 
+  it("links the record, machine and environment counts to their folders on GitHub", () => {
+    const links = [...el<HTMLTableElement>("summary-totals").querySelectorAll<HTMLAnchorElement>("a.totals-link")];
+    expect(links.map((link) => link.href)).toEqual(
+      ["results", "machines", "environments"].map(
+        (folder) => `https://github.com/NeurodataWithoutBorders/nwb-benchmarks-results/tree/HEAD/${folder}`,
+      ),
+    );
+    expect(links.every((link) => link.target === "_blank" && link.rel === "noopener")).toBe(true);
+  });
+
   it("draws every figure with Plotly, unlettered outside the manuscript view", () => {
     expect(lastPlot(el("rankings-plot"))?.data.filter((trace) => trace.type === "heatmap")).toHaveLength(4);
     expect(lastPlot(el("traffic-plot"))?.config.modeBarButtonsToRemove).toEqual(["toImage", "sendChartToCloud"]);

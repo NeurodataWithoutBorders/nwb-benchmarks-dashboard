@@ -151,12 +151,6 @@
   max-width: 40rem;
 }
 
-.subtitle-link {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 /* The manuscript toggle, and the tooltip that says what it does, shown on hover or keyboard focus. */
 .header-control {
   display: flex;
@@ -270,6 +264,18 @@
   color: var(--text);
   font-variant-numeric: tabular-nums;
   padding-top: 8px;
+}
+
+/* A count that opens its records on GitHub: underlined like a link only when pointed at. */
+.totals-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.totals-link:hover,
+.totals-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .summary-footer {

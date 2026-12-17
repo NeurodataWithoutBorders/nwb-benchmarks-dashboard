@@ -4,7 +4,6 @@
 // manuscript does, and any edit to the search leaves it.
 
 import { h } from "@brain-bbqs/ui";
-import { RESULTS_REPOSITORY } from "../lib/bundle";
 import type { Column } from "../lib/csv";
 import { latestRunDate, type Database } from "../lib/database";
 import { familyFromSearch, familySearch, isFamilyView, showsFamily, type FamilyView } from "../lib/families";
@@ -29,6 +28,7 @@ import {
 } from "../lib/filters";
 import { NETWORK_METRIC_LABELS } from "../lib/methods";
 import { buildSearchIndex, compileQuery, type SearchIndex } from "../lib/search";
+import { resultsFolderUrl, totalSourceLink } from "../lib/sourceLinks";
 import { clearFigure, drawFigure, emptyFigure, type FigureOptions, type FigureSpec } from "./charts/plot";
 import { readTheme } from "./charts/theme";
 import type { AppElements, FigureCardElements } from "./elements";
@@ -46,8 +46,8 @@ import { initSearch } from "./search";
 import { initSettings } from "./settings";
 import { downloadCsv, fillTable } from "./table";
 
-/** Where the modebar's "View source data on GitHub" button goes. */
-export const SOURCE_DATA_URL = `https://github.com/${RESULTS_REPOSITORY}`;
+/** Where the modebar's "View source data on GitHub" button goes: the records every figure is drawn from. */
+export const SOURCE_DATA_URL = resultsFolderUrl("results");
 
 const TOTALS: [keyof Totals, string][] = [
   ["runs", "Records"],
@@ -275,7 +275,20 @@ export function createDashboard(
     els.summary.totals.tBodies[0].replaceChildren(
       ...TOTALS.map(([key, label]) => {
         const item = row.cloneNode() as HTMLTableRowElement;
-        item.append(h("th", null, label), h("td", null, totals[key].toLocaleString("en-US")));
+        const count = totals[key].toLocaleString("en-US");
+        const cell = h("td");
+        if (key === "runs" || key === "machines" || key === "environments") {
+          const source = totalSourceLink(key, shown.runs);
+          const link = h("a", "totals-link", count);
+          link.href = source.url;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.title = source.title;
+          cell.append(link);
+        } else {
+          cell.textContent = count;
+        }
+        item.append(h("th", null, label), cell);
         return item;
       }),
     );

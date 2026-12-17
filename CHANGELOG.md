@@ -4,7 +4,7 @@
 
 #### 🚀 Enhancement
 
-- The word "results" in the subtitle links to the nwb-benchmarks-results repository holding the raw records ([#22](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/22))
+- A header button and the record, machine and environment counts link to the raw results on GitHub, down to the one file a selection narrows to ([#22](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/22))
 
 ## 0.3.0
 
