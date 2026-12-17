@@ -1,4 +1,5 @@
-// The search box, after CodyCBakerPhD/website's record search: a combobox that suggests filters and
+// The search box, after CodyCBakerPhD/website's record search: a combobox, growing to fit a long
+// search rather than scrolling it sideways, that suggests filters and
 // their values as you type, picked with the mouse or the arrow keys and Enter. The query language
 // lives in src/lib/search.ts; this is only the box and its dropdown.
 
@@ -35,6 +36,14 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
   let active = -1;
   let timer: number | undefined;
 
+  /** Grows the box to the lines the search wraps onto, and back. */
+  function fit(): void {
+    input.style.height = "auto";
+    // Hidden, or not laid out, the box measures nothing and keeps its one line.
+    const height = input.scrollHeight + input.offsetHeight - input.clientHeight;
+    input.style.height = input.scrollHeight > 0 ? `${height}px` : "";
+  }
+
   function report(): void {
     window.clearTimeout(timer);
     onQuery(input.value);
@@ -66,9 +75,10 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
   function choose(position: number): void {
     const suggestion = suggestions.at(position);
     if (!suggestion) return;
-    const next = applySuggestion(input.value, input.selectionStart ?? input.value.length, suggestion);
+    const next = applySuggestion(input.value, input.selectionStart, suggestion);
     input.value = next.query;
     input.setSelectionRange(next.caret, next.caret);
+    fit();
     report();
     if (suggestion.complete) closeSuggestions();
     else openSuggestions();
@@ -116,7 +126,7 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
   }
 
   function openSuggestions(): void {
-    const groups = suggest(input.value, input.selectionStart ?? input.value.length, index, db);
+    const groups = suggest(input.value, input.selectionStart, index, db);
     suggestions = groups.flatMap((group) => group.suggestions);
     const rows: HTMLLIElement[] = notes.map((note) => presentation("search-note", note));
     let position = 0;
@@ -133,6 +143,13 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
 
   input.placeholder = PLACEHOLDER;
   input.addEventListener("input", () => {
+    // The search is one line that wraps: a pasted line break is a space.
+    if (/[\r\n]/.test(input.value)) {
+      const caret = input.selectionStart;
+      input.value = input.value.replace(/[\r\n]+/g, " ");
+      input.setSelectionRange(caret, caret);
+    }
+    fit();
     reportSoon();
     openSuggestions();
   });
@@ -156,9 +173,11 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
       const count = suggestions.length;
       if (count === 0) return;
       highlight(event.key === "ArrowDown" ? (active + 1) % count : active <= 0 ? count - 1 : active - 1);
-    } else if (event.key === "Enter" && open && active >= 0) {
+    } else if (event.key === "Enter") {
+      // A text area would break the line; Enter picks the suggestion, or applies the search as in an input.
       event.preventDefault();
-      choose(active);
+      if (open && active >= 0) choose(active);
+      else form.requestSubmit();
     } else if (event.key === "Escape") {
       if (open) {
         event.preventDefault();
@@ -166,6 +185,7 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
       } else if (input.value) {
         event.preventDefault();
         input.value = "";
+        fit();
         report();
       }
     }
@@ -178,6 +198,9 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
     input.blur();
   });
 
+  // The width decides where the search wraps.
+  window.addEventListener("resize", fit);
+
   return {
     setIndex(next, database) {
       index = next;
@@ -186,6 +209,7 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
     setQuery(query) {
       window.clearTimeout(timer);
       input.value = query;
+      fit();
     },
     setNotes(next, manuscript) {
       notes = next;

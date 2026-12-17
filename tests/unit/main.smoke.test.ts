@@ -128,8 +128,8 @@ describe("main.ts boot", () => {
     expect(el("manuscript-tooltip-text").textContent).toBe(
       "Each figure is drawn as the manuscript draws it, panels lettered.",
     );
-    expect(el<HTMLInputElement>("search-input").value).toBe("");
-    expect(el<HTMLInputElement>("search-input").placeholder).toMatch(/^Showing the manuscript's figures/);
+    expect(el<HTMLTextAreaElement>("search-input").value).toBe("");
+    expect(el<HTMLTextAreaElement>("search-input").placeholder).toMatch(/^Showing the manuscript's figures/);
     expect(el<HTMLSelectElement>("rankings-scale").value).toBe("paper");
     expect(el<HTMLSelectElement>("traffic-metric").value).toBe("total_transfer_in_bytes");
     expect(el<HTMLSelectElement>("versions-axis").value).toBe("environment");

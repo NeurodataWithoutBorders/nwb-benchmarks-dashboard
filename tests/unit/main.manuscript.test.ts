@@ -14,7 +14,7 @@ describe("main.ts boot at ?manuscript", () => {
   it("opens the manuscript view in place of any search in the URL", () => {
     expect(window.location.search).toBe("?manuscript");
     expect(el("manuscript-toggle").getAttribute("aria-pressed")).toBe("true");
-    expect(el<HTMLInputElement>("search-input").value).toBe("");
+    expect(el<HTMLTextAreaElement>("search-input").value).toBe("");
     expect(el("manuscript-tooltip-text").textContent).toBe(
       "Each figure is drawn as the manuscript draws it, panels lettered.",
     );

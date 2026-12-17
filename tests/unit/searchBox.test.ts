@@ -11,7 +11,7 @@ const db = readDatabase(readParityBundle());
 const index = buildSearchIndex(db);
 
 let form: HTMLFormElement;
-let input: HTMLInputElement;
+let input: HTMLTextAreaElement;
 let list: HTMLUListElement;
 let onQuery: ReturnType<typeof vi.fn<(query: string) => void>>;
 let view: SearchView;
@@ -19,7 +19,7 @@ let view: SearchView;
 beforeEach(() => {
   vi.useFakeTimers();
   form = document.createElement("form");
-  input = document.createElement("input");
+  input = document.createElement("textarea");
   list = document.createElement("ul");
   list.id = "suggestions";
   list.hidden = true;
@@ -139,6 +139,27 @@ describe("the search box", () => {
     key("Tab");
     input.dispatchEvent(new Event("blur"));
     expect(list.hidden).toBe(true);
+  });
+
+  it("grows to the lines a long search wraps onto, and back", () => {
+    let lines = 3;
+    Object.defineProperty(input, "scrollHeight", { get: () => lines * 24, configurable: true });
+    type("environment:2026");
+    expect(input.style.height).toBe("72px");
+    lines = 1;
+    window.dispatchEvent(new Event("resize"));
+    expect(input.style.height).toBe("24px");
+    lines = 0;
+    view.setQuery("");
+    expect(input.style.height).toBe("");
+  });
+
+  it("keeps the search on one line: a pasted line break is a space, and Enter applies it", () => {
+    form.requestSubmit = vi.fn(() => form.dispatchEvent(new Event("submit", { cancelable: true })));
+    type("pynwb:3\nhdf5");
+    expect(input.value).toBe("pynwb:3 hdf5");
+    expect(key("Enter").defaultPrevented).toBe(true);
+    expect(onQuery).toHaveBeenCalledWith("pynwb:3 hdf5");
   });
 
   it("applies the search on submit, and shows what it is told without handing it on", () => {

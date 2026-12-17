@@ -35,7 +35,7 @@ export async function dashboardShown(): Promise<void> {
 
 /** Applies a search at once, the way pressing Enter in the search box does. */
 export function search(query: string): void {
-  const input = document.getElementById("search-input") as HTMLInputElement;
+  const input = document.getElementById("search-input") as HTMLTextAreaElement;
   input.value = query;
   (document.getElementById("search-form") as HTMLFormElement).dispatchEvent(new Event("submit", { cancelable: true }));
 }

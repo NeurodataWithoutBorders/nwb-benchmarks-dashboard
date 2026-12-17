@@ -47,7 +47,7 @@ export function getElements() {
     },
     search: {
       form: required<HTMLFormElement>("search-form"),
-      input: required<HTMLInputElement>("search-input"),
+      input: required<HTMLTextAreaElement>("search-input"),
       list: required<HTMLUListElement>("search-suggestions"),
     },
     family: {
