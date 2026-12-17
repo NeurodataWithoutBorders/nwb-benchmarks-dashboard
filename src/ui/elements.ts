@@ -50,6 +50,12 @@ export function getElements() {
       input: required<HTMLInputElement>("search-input"),
       list: required<HTMLUListElement>("search-suggestions"),
     },
+    family: {
+      all: required<HTMLInputElement>("family-all"),
+      backend: required<HTMLInputElement>("family-backend"),
+      pynwb: required<HTMLInputElement>("family-pynwb"),
+      note: required<HTMLParagraphElement>("family-note"),
+    },
 
     rankings: {
       ...figureCard("rankings"),

@@ -3,6 +3,7 @@
 // starred.
 
 import { MODALITY_ORDER, type Modality } from "../benchmarkNames";
+import type { Family } from "../families";
 import type { Dataset, Row } from "../filters";
 import { FILE_OPEN_ORDER, PYNWB_READ_ORDER } from "../methods";
 import { groupBy, summarize, type Summary } from "../stats";
@@ -10,6 +11,8 @@ import { groupBy, summarize, type Summary } from "../stats";
 export interface HeatmapPanel {
   id: string;
   title: string;
+  /** Which side of the page's Backend / PyNWB switch the panel belongs to. */
+  family: Family;
   /** The rows, in the figures' fixed order, whether or not they have data. */
   methods: string[];
   modalities: Modality[];
@@ -24,7 +27,14 @@ export interface HeatmapPanel {
 /** The largest slice range: the paper's slicing panels use slice number 5 only. */
 export const LARGEST_SLICE_NUMBER = 5;
 
-function panel(id: string, title: string, rows: Row[], methods: string[], paperMax: number): HeatmapPanel {
+function panel(
+  id: string,
+  title: string,
+  rows: Row[],
+  methods: string[],
+  paperMax: number,
+  family: Family = "pynwb",
+): HeatmapPanel {
   const groups = groupBy(rows, (row) => [row.clean, row.modality] as const);
   const cells = methods.map((method) =>
     MODALITY_ORDER.map((modality) => {
@@ -42,7 +52,7 @@ function panel(id: string, title: string, rows: Row[], methods: string[], paperM
     });
     return best;
   });
-  return { id, title, methods, modalities: MODALITY_ORDER, cells, fastest, paperMax };
+  return { id, title, family, methods, modalities: MODALITY_ORDER, cells, fastest, paperMax };
 }
 
 export function methodRankings(dataset: Dataset): HeatmapPanel[] {
@@ -58,6 +68,7 @@ export function methodRankings(dataset: Dataset): HeatmapPanel[] {
       read.filter((row) => FILE_OPEN_ORDER.includes(row.clean)),
       FILE_OPEN_ORDER,
       4,
+      "backend",
     ),
     panel(
       "remote_file_open_pynwb",

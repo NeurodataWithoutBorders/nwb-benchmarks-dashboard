@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+#### 🚀 Enhancement
+
+- A Backend / PyNWB switch filters every figure ([#21](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/21))
+
 ## 0.2.0
 
 #### 🚀 Enhancement
