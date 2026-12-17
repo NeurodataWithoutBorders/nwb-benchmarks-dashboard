@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXCLUDED_SAMPLES, ENVIRONMENT_TIMEPOINTS } from "../../src/lib/curation";
 import { readDatabase } from "../../src/lib/database";
-import { applyFilters } from "../../src/lib/filters";
+import { applyFilters, matchingRuns } from "../../src/lib/filters";
 import { synthesizeMockBundle } from "../../src/lib/mockBundle";
 import {
   MAX_VALUE_SUGGESTIONS,
@@ -14,6 +14,7 @@ import {
   dateSpan,
   formatTerm,
   parseTerms,
+  scopedIndex,
   suggestionGroups,
   termAtCaret,
   valueMatches,
@@ -184,6 +185,36 @@ describe("suggestions", () => {
     });
     const filter = suggestionGroups(term("envi"), index)[1].suggestions[0];
     expect(applySuggestion("envi  pynwb:3", 4, filter)).toEqual({ query: "environment:  pynwb:3", caret: 12 });
+  });
+});
+
+describe("suggestions scoped to the rest of the search", () => {
+  const scoped = (query: string) => {
+    const term = termAtCaret(query, query.length);
+    return suggestionGroups(term, scopedIndex(db, query, term, index));
+  };
+  const i9 = 'cpu:"Intel(R) Core(TM) i9-14900K"';
+
+  it("offers only the values that still find records alongside the other terms", () => {
+    const [group] = scoped(`${i9} environment:`);
+    expect(group.suggestions.length).toBe(1);
+    expect(suggestionGroups(termAtCaret("environment:", 12), index)[0].suggestions.length).toBeGreaterThan(1);
+    for (const suggestion of group.suggestions) {
+      const { state } = compileQuery(`${i9} ${suggestion.text}`, index);
+      expect(matchingRuns(db, state).length).toBe(suggestion.count);
+    }
+  });
+
+  it("still offers every value of a key that is repeated, since that widens the search", () => {
+    expect(scoped("machine:ackermann machine:")[0].suggestions.length).toBe(index.get("machine")?.length);
+  });
+
+  it("leaves the index as it is when nothing else narrows the search", () => {
+    expect(scopedIndex(db, "environment:", termAtCaret("environment:", 12), index)).toBe(index);
+  });
+
+  it("keeps offering both exclusions settings", () => {
+    expect(scoped(`${i9} exclusions:`)[0].suggestions.map((suggestion) => suggestion.value)).toEqual(["on", "off"]);
   });
 });
 

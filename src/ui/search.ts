@@ -3,8 +3,10 @@
 // lives in src/lib/search.ts; this is only the box and its dropdown.
 
 import { h } from "@brain-bbqs/ui";
+import type { Database } from "../lib/database";
 import {
   applySuggestion,
+  scopedIndex,
   formatTerm,
   suggestionGroups,
   termAtCaret,
@@ -19,8 +21,9 @@ type SearchElements = AppElements["search"];
 export const QUERY_DELAY_MS = 250;
 
 export interface SearchView {
-  /** The values the search suggests, once results are loaded. */
-  setIndex: (index: SearchIndex) => void;
+  /** The values the search suggests, once results are loaded; with the database, only the values
+   * that the rest of the search leaves records for. */
+  setIndex: (index: SearchIndex, db?: Database) => void;
   /** Shows a search without reporting it as typed: on load, or when the manuscript view clears it. */
   setQuery: (query: string) => void;
   /** What the dropdown says above its suggestions: the parts of a search it could not use, or what
@@ -34,6 +37,7 @@ const MANUSCRIPT_PLACEHOLDER = "Showing the manuscript's figures. Type a search 
 export function initSearch(els: SearchElements, onQuery: (query: string) => void): SearchView {
   const { form, input, list } = els;
   let index: SearchIndex = new Map();
+  let db: Database | undefined;
   let notes: string[] = [];
   let suggestions: Suggestion[] = [];
   let active = -1;
@@ -121,7 +125,7 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
 
   function openSuggestions(): void {
     const term = termAtCaret(input.value, input.selectionStart ?? input.value.length);
-    const groups = suggestionGroups(term, index);
+    const groups = suggestionGroups(term, db ? scopedIndex(db, input.value, term, index) : index);
     suggestions = groups.flatMap((group) => group.suggestions);
     const rows: HTMLLIElement[] = notes.map((note) => presentation("search-note", note));
     let position = 0;
@@ -184,8 +188,9 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
   });
 
   return {
-    setIndex(next) {
+    setIndex(next, database) {
       index = next;
+      db = database;
     },
     setQuery(query) {
       window.clearTimeout(timer);

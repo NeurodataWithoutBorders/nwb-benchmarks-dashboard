@@ -5,7 +5,15 @@
 
 import { EXCLUDED_SAMPLES } from "./curation";
 import type { Database } from "./database";
-import { ALL_DATA, FACETS, FACET_BY_KEY, normalize, type FacetDefinition, type FilterState } from "./filters";
+import {
+  ALL_DATA,
+  FACETS,
+  FACET_BY_KEY,
+  matchingRuns,
+  normalize,
+  type FacetDefinition,
+  type FilterState,
+} from "./filters";
 
 /** One term of a search, and where it sits in the search's text. */
 export interface Term {
@@ -279,6 +287,22 @@ export function termAtCaret(query: string, caret: number): Term {
       value: "",
     }
   );
+}
+
+/** The index of the runs the rest of a search lets through, so the term being typed is only offered
+ * values that still find records. Other terms with the same key are left out too: a repeated key
+ * widens the search rather than narrowing it. */
+export function scopedIndex(db: Database, query: string, term: Term, index: SearchIndex): SearchIndex {
+  const rest = parseTerms(query)
+    .filter((other) => other.start !== term.start && (term.key === null || other.key !== term.key))
+    .map((other) => query.slice(other.start, other.end))
+    .join(" ");
+  const { state, narrowed } = compileQuery(rest, index);
+  if (!narrowed) return index;
+  const scoped = buildSearchIndex({ ...db, runs: matchingRuns(db, state) });
+  // Whether outliers are kept does not depend on which runs are selected.
+  scoped.set(EXCLUSIONS_KEY, index.get(EXCLUSIONS_KEY) ?? []);
+  return scoped;
 }
 
 function valueSuggestions(filter: SearchFilter, typed: string, index: SearchIndex): Suggestion[] {

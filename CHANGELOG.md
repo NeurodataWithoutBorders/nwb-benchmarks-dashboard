@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+#### 🐛 Bug Fix
+
+- The search's suggestions only offer values that still find records alongside the rest of the search (PRLINK)
+
 ## 0.3.0
 
 #### 🚀 Enhancement

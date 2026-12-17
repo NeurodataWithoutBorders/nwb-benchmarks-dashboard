@@ -186,6 +186,11 @@ function runPasses(run: Run, db: Database, state: FilterState): boolean {
   return state.text.every((text) => runText(run, db).includes(text));
 }
 
+/** The runs a filter state lets through, before any sample is looked at. */
+export function matchingRuns(db: Database, state: FilterState): Run[] {
+  return db.runs.filter((run) => runPasses(run, db, state));
+}
+
 export interface Row {
   sample: Sample;
   type: string;
@@ -211,7 +216,7 @@ export class Dataset {
     readonly db: Database,
     readonly state: FilterState,
   ) {
-    this.runs = db.runs.filter((run) => runPasses(run, db, state));
+    this.runs = matchingRuns(db, state);
     const kept = new Set(this.runs);
     let excluded = 0;
     this.samples = db.samples.filter((sample) => {

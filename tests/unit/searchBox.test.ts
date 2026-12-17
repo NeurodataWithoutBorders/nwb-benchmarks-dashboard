@@ -7,7 +7,8 @@ import { buildSearchIndex } from "../../src/lib/search";
 import { QUERY_DELAY_MS, initSearch, type SearchView } from "../../src/ui/search";
 import { readParityBundle } from "./helpers/parity";
 
-const index = buildSearchIndex(readDatabase(readParityBundle()));
+const db = readDatabase(readParityBundle());
+const index = buildSearchIndex(db);
 
 let form: HTMLFormElement;
 let input: HTMLInputElement;
@@ -75,6 +76,14 @@ describe("the search box", () => {
     view.setNotes(["The manuscript's selections."], true);
     expect(input.placeholder).toMatch(/^Showing the manuscript's figures/);
     expect(list.querySelector(".search-note")?.textContent).toBe("The manuscript's selections.");
+  });
+
+  it("suggests only the values the rest of the search leaves records for, once it has the database", () => {
+    type('cpu:"Intel(R) Core(TM) i9-14900K" environment:');
+    expect(options().length).toBeGreaterThan(1);
+    view.setIndex(index, db);
+    type('cpu:"Intel(R) Core(TM) i9-14900K" environment:');
+    expect(options()).toHaveLength(1);
   });
 
   it("hands the search on once typing pauses", () => {
