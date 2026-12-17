@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+#### 🚀 Enhancement
+
+- The manuscript button fills in the search that selects the paper's records, and two figures gained a choice between the paper's dated environments and the searched ones ([#PRNUM](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/PRNUM))
+
 ## 0.4.1
 
 #### 🐛 Bug Fix

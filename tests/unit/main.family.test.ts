@@ -36,7 +36,7 @@ describe("main.ts boot with the Backend / PyNWB switch", () => {
     expect(heatmaps()).toBe(4);
   });
 
-  it("is held at all, and disabled, in the manuscript view", () => {
+  it("is held at all, and disabled, while the search is the manuscript's", () => {
     choose("family-backend");
     el("manuscript-toggle").click();
     expect(el<HTMLInputElement>("family-all").checked).toBe(true);

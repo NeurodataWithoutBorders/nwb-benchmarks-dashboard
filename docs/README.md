@@ -49,28 +49,10 @@ Only new bytes are read and drawn again; if the check fails, the summary says wh
 The refresh button always downloads anew.
 To start from nothing, clear the site's data in the browser.
 
-## The manuscript view
+## The manuscript's search
 
-`?manuscript`, which the header's document button toggles, is not a test injection but a view for people: it draws each figure from the selection nwb-benchmarks' `generate_figures` draws the manuscript's version from (`MANUSCRIPT_SELECTIONS` and `MANUSCRIPT_FIGURE_SELECTIONS` in `src/lib/filters.ts`), and letters the panels as the manuscript does.
-The method rankings and network traffic take the LBNL Mac's results since 2025-11-01 in the 2026-10-07 environment, and the comparison across versions and the incremental slicing figure take the same machine's results in all the dated environments.
-Typing a search leaves the view.
-
-## The comparison across versions
-
-Its slicing panels take the largest slice only, as the method rankings do and as `generate_figures` has since nwb-benchmarks [#231](https://github.com/NeurodataWithoutBorders/nwb-benchmarks/pull/231).
-Its Changes view is that pull request's `performance_over_<benchmark>_changes.csv`: each method's runtime and network traffic from one group to the next, the largest fold changes first and runtimes both under 10 ms (reads served from cache) last.
-It compares whichever groups the figure plots, so it follows the "Compare by" setting rather than only the dated environments.
-
-## Parity with the Python figures
-
-The figures port nwb-benchmarks' Python figure code (`src/nwb_benchmarks/database/_processing.py` and `_visualization.py`), and `tests/unit/parity.test.ts` checks the port number by number against that code.
-Its inputs are `tests/fixtures/parity-bundle.json.gz`, a small slice of the published results bundle, and `tests/fixtures/parity-expected.json`, what the Python code computed from that slice.
-
-Both are written by `tests/parity/generate_expected.py`, which runs the Python code itself; rerun it whenever the analysis in nwb-benchmarks changes:
-
-```bash
-python -I tests/parity/generate_expected.py --bundle path/to/bundle.json.gz --nwb-benchmarks path/to/nwb-benchmarks
-```
-
-The app itself never runs Python.
-The curation it shares with the Python code (the paper's machine IDs, environment dates and equivalent environments, and the excluded samples) lives in `src/lib/curation.ts` and has to be kept in step by hand.
+The header's document button sets the search that selects what nwb-benchmarks' `generate_figures` draws the manuscript's figures from (`MANUSCRIPT_QUERY` in `src/lib/search.ts`): the LBNL Mac's results since 2025-11-01 in the 2026-10-07 environment.
+While the search selects exactly that, however it is written, the button shows as on and the panels are lettered as the manuscript letters them.
+The comparison across versions and the incremental slicing figure take the same search across all the dated environments, by the "Environments" choice in their figure settings: the paper's dated ones (the default, in place of whichever environment the search names) or as searched.
+Where a search holds none of the dated environments, those two figures draw the search's own and say so.
+`?manuscript`, the old address of these figures, leads to the search.

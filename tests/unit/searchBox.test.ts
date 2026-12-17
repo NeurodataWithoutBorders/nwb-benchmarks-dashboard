@@ -69,16 +69,15 @@ describe("the search box", () => {
   });
 
   it("keeps the tip, and any notes, open where there is nothing to suggest", () => {
-    view.setNotes(['No machine matches "nobody".'], false);
+    view.setNotes(['No machine matches "nobody".']);
     type("zzzzzzzz:x");
     expect(list.hidden).toBe(false);
     expect(options()).toEqual([]);
     expect(list.querySelector(".search-note")?.textContent).toBe('No machine matches "nobody".');
     expect(key("ArrowDown").defaultPrevented).toBe(true);
     expect(list.querySelector("[aria-selected=true]")).toBeNull();
-    view.setNotes(["The manuscript's selections."], true);
-    expect(input.placeholder).toMatch(/^Showing the manuscript's figures/);
-    expect(list.querySelector(".search-note")?.textContent).toBe("The manuscript's selections.");
+    view.setNotes(["The manuscript's search."]);
+    expect(list.querySelector(".search-note")?.textContent).toBe("The manuscript's search.");
   });
 
   it("suggests only the values the rest of the search leaves records for, once it has the database", () => {
@@ -145,7 +144,7 @@ describe("the search box", () => {
   });
 
   it("lets a note or the tip be selected, staying open without the focus until a press outside", () => {
-    view.setNotes(['No machine matches "nobody".'], false);
+    view.setNotes(['No machine matches "nobody".']);
     type("machine:nobody");
     const note = list.querySelector(".search-note") as HTMLElement;
     const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
