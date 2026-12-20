@@ -10,8 +10,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NWB Benchmarks Dashboard</title>
     <link rel="icon" type="image/png" href="./assets/nwb-benchmarks-logo-DrWpPRVA.png" />
-    <script type="module" crossorigin src="./assets/index-BQOcyeB4.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Cd6N_APc.css">
+    <script type="module" crossorigin src="./assets/index-DikgPCpB.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B_ZNBP9c.css">
   </head>
   <body>
     <main>
@@ -147,6 +147,10 @@
         <button type="button" id="retry-load-btn" class="primary" hidden>Try again</button>
       </section>
       <div id="dashboard" hidden>
+        <nav class="page-nav" aria-label="Pages">
+          <a id="page-link-benchmarks" href="./" aria-current="page">Benchmarks</a>
+          <a id="page-link-environments" href="?view=environments">Software environments</a>
+        </nav>
         <section class="summary" aria-label="Totals of the selected records">
           <table id="summary-totals" class="totals-table">
             <tbody></tbody>
@@ -222,287 +226,283 @@
             <label for="family-pynwb" title="PyNWB reading and slicing a file">PyNWB</label>
           </div>
         </div>
-        <section class="card figure-card" id="rankings-card" aria-labelledby="rankings-title">
-          <div class="card-heading">
-            <h2 id="rankings-title">The fastest method for each task</h2>
-          </div>
-          <p class="figure-lead">
-            Mean runtime of each method for each modality, for each remote-access task; a star marks the fastest method
-            of each modality.
-          </p>
-          <div class="figure-controls">
-            <div class="radio-toggle" role="radiogroup" aria-label="View">
-              <input type="radio" id="rankings-view-plot" name="rankings-view" value="plot" checked />
-              <label for="rankings-view-plot">Plot</label>
-              <input type="radio" id="rankings-view-table" name="rankings-view" value="table" />
-              <label for="rankings-view-table">Table</label>
+        <div id="benchmarks-page">
+          <section class="card figure-card" id="rankings-card" aria-labelledby="rankings-title">
+            <div class="card-heading">
+              <h2 id="rankings-title">The fastest method for each task</h2>
             </div>
-            <div class="settings-wrapper">
-              <button
-                type="button"
-                id="rankings-settings-btn"
-                class="settings-btn"
-                aria-label="Figure settings"
-                title="Figure settings"
-                aria-expanded="false"
-                aria-controls="rankings-settings"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
+            <p class="figure-lead">
+              Mean runtime of each method for each modality, for each remote-access task; a star marks the fastest
+              method of each modality.
+            </p>
+            <div class="figure-controls">
+              <div class="radio-toggle" role="radiogroup" aria-label="View">
+                <input type="radio" id="rankings-view-plot" name="rankings-view" value="plot" checked />
+                <label for="rankings-view-plot">Plot</label>
+                <input type="radio" id="rankings-view-table" name="rankings-view" value="table" />
+                <label for="rankings-view-table">Table</label>
+              </div>
+              <div class="settings-wrapper">
+                <button
+                  type="button"
+                  id="rankings-settings-btn"
+                  class="settings-btn"
+                  aria-label="Figure settings"
+                  title="Figure settings"
+                  aria-expanded="false"
+                  aria-controls="rankings-settings"
                 >
-                  <circle cx="12" cy="12" r="3" />
-                  <path
-                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-                  />
-                </svg>
-              </button>
-              <div id="rankings-settings" class="settings-panel" hidden>
-                <div class="settings-panel-title">Figure settings</div>
-                <label class="settings-row">
-                  <span>Color scale</span>
-                  <select id="rankings-scale"></select>
-                </label>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                      d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+                    />
+                  </svg>
+                </button>
+                <div id="rankings-settings" class="settings-panel" hidden>
+                  <div class="settings-panel-title">Figure settings</div>
+                  <label class="settings-row">
+                    <span>Color scale</span>
+                    <select id="rankings-scale"></select>
+                  </label>
+                </div>
               </div>
             </div>
-          </div>
-          <p id="rankings-note" class="figure-note" hidden></p>
-          <div id="rankings-plot" class="figure-plot"></div>
-          <div id="rankings-table-view" class="figure-table-view" hidden>
-            <div id="rankings-table" class="data-table-wrapper"></div>
-            <button type="button" id="rankings-csv-btn" class="small">Download CSV</button>
-          </div>
-        </section>
-        <section class="card figure-card" id="traffic-card" aria-labelledby="traffic-title">
-          <div class="card-heading">
-            <h2 id="traffic-title">Network traffic against runtime</h2>
-          </div>
-          <p class="figure-lead">
-            Average network traffic against average runtime, from separate network-tracking and timing runs; dashed
-            lines mark constant throughput.
-          </p>
-          <div class="figure-controls">
-            <div class="radio-toggle" role="radiogroup" aria-label="View">
-              <input type="radio" id="traffic-view-plot" name="traffic-view" value="plot" checked />
-              <label for="traffic-view-plot">Plot</label>
-              <input type="radio" id="traffic-view-table" name="traffic-view" value="table" />
-              <label for="traffic-view-table">Table</label>
+            <p id="rankings-note" class="figure-note" hidden></p>
+            <div id="rankings-plot" class="figure-plot"></div>
+            <div id="rankings-table-view" class="figure-table-view" hidden>
+              <div id="rankings-table" class="data-table-wrapper"></div>
+              <button type="button" id="rankings-csv-btn" class="small">Download CSV</button>
             </div>
-            <div class="settings-wrapper">
-              <button
-                type="button"
-                id="traffic-settings-btn"
-                class="settings-btn"
-                aria-label="Figure settings"
-                title="Figure settings"
-                aria-expanded="false"
-                aria-controls="traffic-settings"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
+          </section>
+          <section class="card figure-card" id="traffic-card" aria-labelledby="traffic-title">
+            <div class="card-heading">
+              <h2 id="traffic-title">Network traffic against runtime</h2>
+            </div>
+            <p class="figure-lead">
+              Average network traffic against average runtime, from separate network-tracking and timing runs; dashed
+              lines mark constant throughput.
+            </p>
+            <div class="figure-controls">
+              <div class="radio-toggle" role="radiogroup" aria-label="View">
+                <input type="radio" id="traffic-view-plot" name="traffic-view" value="plot" checked />
+                <label for="traffic-view-plot">Plot</label>
+                <input type="radio" id="traffic-view-table" name="traffic-view" value="table" />
+                <label for="traffic-view-table">Table</label>
+              </div>
+              <div class="settings-wrapper">
+                <button
+                  type="button"
+                  id="traffic-settings-btn"
+                  class="settings-btn"
+                  aria-label="Figure settings"
+                  title="Figure settings"
+                  aria-expanded="false"
+                  aria-controls="traffic-settings"
                 >
-                  <circle cx="12" cy="12" r="3" />
-                  <path
-                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-                  />
-                </svg>
-              </button>
-              <div id="traffic-settings" class="settings-panel" hidden>
-                <div class="settings-panel-title">Figure settings</div>
-                <label class="settings-row">
-                  <span>Network metric</span>
-                  <select id="traffic-metric"></select>
-                </label>
-                <label class="settings-row">
-                  <span>Slicing</span>
-                  <select id="traffic-preload"></select>
-                </label>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                      d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+                    />
+                  </svg>
+                </button>
+                <div id="traffic-settings" class="settings-panel" hidden>
+                  <div class="settings-panel-title">Figure settings</div>
+                  <label class="settings-row">
+                    <span>Network metric</span>
+                    <select id="traffic-metric"></select>
+                  </label>
+                  <label class="settings-row">
+                    <span>Slicing</span>
+                    <select id="traffic-preload"></select>
+                  </label>
+                </div>
               </div>
             </div>
-          </div>
-          <p id="traffic-note" class="figure-note" hidden></p>
-          <div id="traffic-plot" class="figure-plot"></div>
-          <div id="traffic-table-view" class="figure-table-view" hidden>
-            <div id="traffic-table" class="data-table-wrapper"></div>
-            <button type="button" id="traffic-csv-btn" class="small">Download CSV</button>
-          </div>
-        </section>
-        <section class="card figure-card" id="versions-card" aria-labelledby="versions-title">
-          <div class="card-heading">
-            <h2 id="versions-title">Performance across software versions</h2>
-          </div>
-          <p class="figure-lead">
-            Mean runtime of each PyNWB method across software environments, or across versions of one package, with 95%
-            bootstrap intervals; slicing shows the largest slice. Changes lists how each method's runtime and network
-            traffic moved from each environment or version to the next, largest first. Draws the paper's dated
-            environments unless the figure settings say to follow the search's.
-          </p>
-          <div class="figure-controls">
-            <div class="radio-toggle" role="radiogroup" aria-label="View">
-              <input type="radio" id="versions-view-plot" name="versions-view" value="plot" checked />
-              <label for="versions-view-plot">Plot</label>
-              <input type="radio" id="versions-view-table" name="versions-view" value="table" />
-              <label for="versions-view-table">Table</label>
-              <input type="radio" id="versions-view-changes" name="versions-view" value="changes" />
-              <label for="versions-view-changes">Changes</label>
+            <p id="traffic-note" class="figure-note" hidden></p>
+            <div id="traffic-plot" class="figure-plot"></div>
+            <div id="traffic-table-view" class="figure-table-view" hidden>
+              <div id="traffic-table" class="data-table-wrapper"></div>
+              <button type="button" id="traffic-csv-btn" class="small">Download CSV</button>
             </div>
-            <div class="settings-wrapper">
-              <button
-                type="button"
-                id="versions-settings-btn"
-                class="settings-btn"
-                aria-label="Figure settings"
-                title="Figure settings"
-                aria-expanded="false"
-                aria-controls="versions-settings"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
+          </section>
+          <section class="card figure-card" id="versions-card" aria-labelledby="versions-title">
+            <div class="card-heading">
+              <h2 id="versions-title">Performance across software versions</h2>
+            </div>
+            <p class="figure-lead">
+              Mean runtime of each PyNWB method across software environments, or across versions of one package, with
+              95% bootstrap intervals; slicing shows the largest slice. Changes lists how each method's runtime and
+              network traffic moved from each environment or version to the next, largest first. Draws the paper's dated
+              environments unless the figure settings say to follow the search's.
+            </p>
+            <div class="figure-controls">
+              <div class="radio-toggle" role="radiogroup" aria-label="View">
+                <input type="radio" id="versions-view-plot" name="versions-view" value="plot" checked />
+                <label for="versions-view-plot">Plot</label>
+                <input type="radio" id="versions-view-table" name="versions-view" value="table" />
+                <label for="versions-view-table">Table</label>
+                <input type="radio" id="versions-view-changes" name="versions-view" value="changes" />
+                <label for="versions-view-changes">Changes</label>
+              </div>
+              <div class="settings-wrapper">
+                <button
+                  type="button"
+                  id="versions-settings-btn"
+                  class="settings-btn"
+                  aria-label="Figure settings"
+                  title="Figure settings"
+                  aria-expanded="false"
+                  aria-controls="versions-settings"
                 >
-                  <circle cx="12" cy="12" r="3" />
-                  <path
-                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-                  />
-                </svg>
-              </button>
-              <div id="versions-settings" class="settings-panel" hidden>
-                <div class="settings-panel-title">Figure settings</div>
-                <label class="settings-row">
-                  <span>Benchmark</span>
-                  <select id="versions-benchmark"></select>
-                </label>
-                <label class="settings-row">
-                  <span>Compare by</span>
-                  <select id="versions-axis"></select>
-                </label>
-                <label class="settings-row">
-                  <span>Environments</span>
-                  <select id="versions-environments"></select>
-                </label>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                      d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+                    />
+                  </svg>
+                </button>
+                <div id="versions-settings" class="settings-panel" hidden>
+                  <div class="settings-panel-title">Figure settings</div>
+                  <label class="settings-row">
+                    <span>Benchmark</span>
+                    <select id="versions-benchmark"></select>
+                  </label>
+                  <label class="settings-row">
+                    <span>Compare by</span>
+                    <select id="versions-axis"></select>
+                  </label>
+                  <label class="settings-row">
+                    <span>Environments</span>
+                    <select id="versions-environments"></select>
+                  </label>
+                </div>
               </div>
             </div>
-          </div>
-          <p id="versions-note" class="figure-note" hidden></p>
-          <div id="versions-plot" class="figure-plot"></div>
-          <div id="versions-table-view" class="figure-table-view" hidden>
-            <div id="versions-table" class="data-table-wrapper"></div>
-            <button type="button" id="versions-csv-btn" class="small">Download CSV</button>
-          </div>
-          <div id="versions-changes-view" class="figure-table-view" hidden>
-            <div id="versions-changes-table" class="data-table-wrapper"></div>
-            <button type="button" id="versions-changes-csv-btn" class="small">Download CSV</button>
-          </div>
-        </section>
-        <section class="card figure-card" id="incremental-card" aria-labelledby="incremental-title">
-          <div class="card-heading">
-            <h2 id="incremental-title">Streaming a whole file, slice by slice</h2>
-          </div>
-          <p class="figure-lead">
-            Measured cumulative time to open a file and read its array slice by slice along the whole time axis,
-            streaming (solid) against downloading first (dashed); a cross marks the first slice where streaming falls
-            behind. Draws the paper's dated environments unless the figure settings say to follow the search's.
-          </p>
-          <div class="figure-controls">
-            <div class="radio-toggle" role="radiogroup" aria-label="View">
-              <input type="radio" id="incremental-view-plot" name="incremental-view" value="plot" checked />
-              <label for="incremental-view-plot">Plot</label>
-              <input type="radio" id="incremental-view-table" name="incremental-view" value="table" />
-              <label for="incremental-view-table">Table</label>
+            <p id="versions-note" class="figure-note" hidden></p>
+            <div id="versions-plot" class="figure-plot"></div>
+            <div id="versions-table-view" class="figure-table-view" hidden>
+              <div id="versions-table" class="data-table-wrapper"></div>
+              <button type="button" id="versions-csv-btn" class="small">Download CSV</button>
             </div>
-            <div class="settings-wrapper">
-              <button
-                type="button"
-                id="incremental-settings-btn"
-                class="settings-btn"
-                aria-label="Figure settings"
-                title="Figure settings"
-                aria-expanded="false"
-                aria-controls="incremental-settings"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
+            <div id="versions-changes-view" class="figure-table-view" hidden>
+              <div id="versions-changes-table" class="data-table-wrapper"></div>
+              <button type="button" id="versions-changes-csv-btn" class="small">Download CSV</button>
+            </div>
+          </section>
+          <section class="card figure-card" id="incremental-card" aria-labelledby="incremental-title">
+            <div class="card-heading">
+              <h2 id="incremental-title">Streaming a whole file, slice by slice</h2>
+            </div>
+            <p class="figure-lead">
+              Measured cumulative time to open a file and read its array slice by slice along the whole time axis,
+              streaming (solid) against downloading first (dashed); a cross marks the first slice where streaming falls
+              behind. Draws the paper's dated environments unless the figure settings say to follow the search's.
+            </p>
+            <div class="figure-controls">
+              <div class="radio-toggle" role="radiogroup" aria-label="View">
+                <input type="radio" id="incremental-view-plot" name="incremental-view" value="plot" checked />
+                <label for="incremental-view-plot">Plot</label>
+                <input type="radio" id="incremental-view-table" name="incremental-view" value="table" />
+                <label for="incremental-view-table">Table</label>
+              </div>
+              <div class="settings-wrapper">
+                <button
+                  type="button"
+                  id="incremental-settings-btn"
+                  class="settings-btn"
+                  aria-label="Figure settings"
+                  title="Figure settings"
+                  aria-expanded="false"
+                  aria-controls="incremental-settings"
                 >
-                  <circle cx="12" cy="12" r="3" />
-                  <path
-                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
-                  />
-                </svg>
-              </button>
-              <div id="incremental-settings" class="settings-panel" hidden>
-                <div class="settings-panel-title">Figure settings</div>
-                <label class="settings-row">
-                  <span>Time axis</span>
-                  <select id="incremental-scale"></select>
-                </label>
-                <label class="settings-row">
-                  <span>Environments</span>
-                  <select id="incremental-environments"></select>
-                </label>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                      d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+                    />
+                  </svg>
+                </button>
+                <div id="incremental-settings" class="settings-panel" hidden>
+                  <div class="settings-panel-title">Figure settings</div>
+                  <label class="settings-row">
+                    <span>Time axis</span>
+                    <select id="incremental-scale"></select>
+                  </label>
+                  <label class="settings-row">
+                    <span>Environments</span>
+                    <select id="incremental-environments"></select>
+                  </label>
+                </div>
               </div>
             </div>
-          </div>
-          <p id="incremental-note" class="figure-note" hidden></p>
-          <div id="incremental-plot" class="figure-plot"></div>
-          <div id="incremental-table-view" class="figure-table-view" hidden>
-            <div id="incremental-table" class="data-table-wrapper"></div>
-            <button type="button" id="incremental-csv-btn" class="small">Download CSV</button>
-          </div>
-        </section>
-        <section class="card figure-card" id="environments-card" aria-labelledby="environments-title">
-          <div class="card-heading">
+            <p id="incremental-note" class="figure-note" hidden></p>
+            <div id="incremental-plot" class="figure-plot"></div>
+            <div id="incremental-table-view" class="figure-table-view" hidden>
+              <div id="incremental-table" class="data-table-wrapper"></div>
+              <button type="button" id="incremental-csv-btn" class="small">Download CSV</button>
+            </div>
+          </section>
+        </div>
+        <div id="environments-page" hidden>
+          <section class="card" id="environments-card" aria-labelledby="environments-title">
             <h2 id="environments-title">Software environments</h2>
-          </div>
-          <p class="figure-lead">
-            The software environments the search selects. Each gathers the environment files with the same Python and
-            the same versions of every tracked package, and is named by the paper's date or else the day it first ran.
-            Packages sets their versions side by side, marking each that changed from the environment before; Compare
-            lists every package whose version differs between two of them.
-          </p>
-          <div class="figure-controls">
-            <div class="radio-toggle" role="radiogroup" aria-label="View">
-              <input type="radio" id="environments-view-packages" name="environments-view" value="packages" checked />
-              <label for="environments-view-packages">Packages</label>
-              <input type="radio" id="environments-view-compare" name="environments-view" value="compare" />
-              <label for="environments-view-compare">Compare</label>
-            </div>
-          </div>
-          <p id="environments-note" class="figure-note" hidden></p>
-          <div id="environments-packages-view" class="figure-table-view">
-            <div id="environments-packages-table" class="data-table-wrapper environment-matrix"></div>
-            <button type="button" id="environments-packages-csv-btn" class="small">Download CSV</button>
-          </div>
-          <div id="environments-compare-view" class="figure-table-view" hidden>
+            <p class="figure-lead">
+              The software environments the search selects, one row each in the order they first ran. Each gathers the
+              environment files with the same Python and the same versions of every tracked package, and is named by the
+              paper's date or else the day it first ran. A version that changed from the environment above is marked.
+            </p>
+            <p id="environments-note" class="figure-note" hidden></p>
+            <div id="environments-table" class="data-table-wrapper environment-table"></div>
+            <button type="button" id="environments-csv-btn" class="small">Download CSV</button>
+          </section>
+          <section class="card" id="environments-compare-card" aria-labelledby="environments-compare-title">
+            <h2 id="environments-compare-title">Compare two environments</h2>
+            <p class="figure-lead">
+              Every package two environments' files list, tracked or not, with the versions each gives it: only those
+              that differ, or every one.
+            </p>
             <div class="environment-pickers">
               <label class="settings-row">
                 <span>From</span>
@@ -512,11 +512,24 @@
                 <span>To</span>
                 <select id="environments-compare-to"></select>
               </label>
+              <div class="radio-toggle" role="radiogroup" aria-label="Packages">
+                <input
+                  type="radio"
+                  id="environments-compare-differing"
+                  name="environments-compare"
+                  value="differing"
+                  checked
+                />
+                <label for="environments-compare-differing">Differences</label>
+                <input type="radio" id="environments-compare-all" name="environments-compare" value="all" />
+                <label for="environments-compare-all">Every package</label>
+              </div>
             </div>
+            <p id="environments-compare-note" class="figure-note" hidden></p>
             <div id="environments-compare-table" class="data-table-wrapper"></div>
             <button type="button" id="environments-compare-csv-btn" class="small">Download CSV</button>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
     </main>
 
