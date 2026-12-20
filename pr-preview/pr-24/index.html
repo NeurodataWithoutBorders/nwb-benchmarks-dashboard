@@ -10,8 +10,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NWB Benchmarks Dashboard</title>
     <link rel="icon" type="image/png" href="./assets/nwb-benchmarks-logo-DrWpPRVA.png" />
-    <script type="module" crossorigin src="./assets/index-Bu72KlSX.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BpGXbr86.css">
+    <script type="module" crossorigin src="./assets/index-DJcZmOCl.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Ddhml_NE.css">
   </head>
   <body>
     <main>
@@ -27,43 +27,43 @@
           <img class="header-logo" src="./assets/nwb-benchmarks-logo-DrWpPRVA.png" alt="NWB Benchmarks" />
         </a>
         <div class="site-title">
-          <div class="site-title-row">
+          <div class="site-title-text">
             <h1>NWB Benchmarks Dashboard</h1>
-            <div class="header-control">
-              <button
-                type="button"
-                id="manuscript-toggle"
-                class="theme-toggle manuscript-toggle"
-                aria-pressed="false"
-                aria-label="Show the manuscript's figures"
-                aria-describedby="manuscript-tooltip"
+            <p class="site-subtitle">The NWB Benchmarks results for all machines, environments, and time ranges</p>
+          </div>
+          <div class="header-control">
+            <button
+              type="button"
+              id="manuscript-toggle"
+              class="theme-toggle manuscript-toggle"
+              aria-pressed="false"
+              aria-label="Show the manuscript's figures"
+              aria-describedby="manuscript-tooltip"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="8" y1="13" x2="16" y2="13" />
-                  <line x1="8" y1="17" x2="16" y2="17" />
-                  <line x1="8" y1="9" x2="10" y2="9" />
-                </svg>
-              </button>
-              <div id="manuscript-tooltip" class="header-tooltip" role="tooltip">
-                <span id="manuscript-tooltip-text"
-                  >Searches for the records the NWB Benchmarks manuscript draws its figures from.</span
-                >
-              </div>
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="8" y1="13" x2="16" y2="13" />
+                <line x1="8" y1="17" x2="16" y2="17" />
+                <line x1="8" y1="9" x2="10" y2="9" />
+              </svg>
+            </button>
+            <div id="manuscript-tooltip" class="header-tooltip" role="tooltip">
+              <span id="manuscript-tooltip-text"
+                >Searches for the records the NWB Benchmarks manuscript draws its figures from.</span
+              >
             </div>
           </div>
-          <p class="site-subtitle">The NWB Benchmarks results for all machines, environments, and time ranges</p>
         </div>
         <div class="header-actions">
           <a
@@ -221,7 +221,6 @@
             <input type="radio" id="family-pynwb" name="family" value="pynwb" />
             <label for="family-pynwb" title="PyNWB reading and slicing a file">PyNWB</label>
           </div>
-          <p id="family-note" class="family-note" hidden>The manuscript's search shows every panel.</p>
         </div>
         <section class="card figure-card" id="rankings-card" aria-labelledby="rankings-title">
           <div class="card-heading">
