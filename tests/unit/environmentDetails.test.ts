@@ -51,8 +51,8 @@ const db = readDatabase({
   "machines/machine-mac.json": { name: "Mac", platform: { system: "Darwin" } },
   "machines/machine-linux.json": { name: "Linux", platform: { system: "Linux" } },
   "environments/environment-old.json": environmentFile("3.11.7", OLD),
-  // The same primary versions with another numpy, so one software environment with two files.
-  "environments/environment-old-linux.json": environmentFile("3.11.7", { ...OLD, numpy: "1.26.4" }),
+  // The same package list under another ID, so one software environment with two files.
+  "environments/environment-old-linux.json": environmentFile("3.11.7", OLD),
   "environments/environment-new.json": environmentFile("3.13.5", NEW),
   [`environments/environment-${DATED}.json`]: environmentFile("3.13.16", { ...NEW, pynwb: "4.3.0" }),
   ...run("01-03", "old-linux", "linux"),
@@ -159,7 +159,7 @@ describe("packageDifferences", () => {
       { name: "pynwb", primary: true, from: "3.1.2", to: "4.2.0", change: "upgraded" },
       { name: "h5py", primary: true, from: "3.14.0", to: "3.16.0", change: "upgraded" },
       { name: "aiohttp", primary: true, from: null, to: "3.14.5", change: "added" },
-      { name: "numpy", primary: false, from: "1.26.0, 1.26.4", to: "2.3.5", change: "upgraded" },
+      { name: "numpy", primary: false, from: "1.26.0", to: "2.3.5", change: "upgraded" },
       { name: "only-old", primary: false, from: "1.0", to: null, change: "removed" },
     ]);
     expect(packageDifferences(db, recent, old).map((row) => row.change)).toEqual([

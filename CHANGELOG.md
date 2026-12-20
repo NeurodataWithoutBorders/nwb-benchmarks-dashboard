@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+#### 🐛 Bug Fix
+
+- Only environment files with identical package lists count as one software environment, so any difference in a package's version or build keeps them apart ([#28](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/28))
+
 ## 0.7.0
 
 #### 🚀 Enhancement

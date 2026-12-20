@@ -1,10 +1,8 @@
 // Which software environments count as one. An environment file is named by a hash of its contents, so the
-// same packages turn up under several IDs: re-hashed when the file gained its `runtime` section, or built for
-// another platform, with other transitive versions. Files whose package lists are identical are one
-// environment; environments with the same Python and the same versions of every package the analysis tracks
-// (PACKAGES_OF_INTEREST, the libraries the benchmarks call and those they call through) form a group, which
-// the search and the comparison across versions show as one software environment. Each is named by a date,
-// as the paper names its own: the paper's date where it holds a dated environment, else the day it first ran.
+// same packages can turn up under several IDs, as when the file gained its `runtime` section. Only files whose
+// package lists are identical, every version and build alike, count as one software environment: any other
+// difference might change a result. Each is named by a date, as the paper names its own: the paper's date
+// where it holds a dated environment, else the day it first ran.
 
 import { PACKAGES_OF_INTEREST, TIMEPOINT_BY_ENVIRONMENT } from "./curation";
 import { numericVersion } from "./versions";
@@ -95,9 +93,9 @@ export function definingVersions(environment: EnvironmentContents): Record<strin
   return versions;
 }
 
+// Two files are one software environment only where their package lists are identical.
 function groupKey(environment: EnvironmentContents): string {
-  const versions = definingVersions(environment);
-  return JSON.stringify([environment.pythonVersion, ...PACKAGES_OF_INTEREST.map((name) => versions[name])]);
+  return environment.listing;
 }
 
 function describe(group: Pick<EnvironmentGroup, "pythonVersion" | "packages">, names: readonly string[]): string {
@@ -155,9 +153,8 @@ function labelGroups(groups: Unlabelled[]): EnvironmentGroup[] {
   });
 }
 
-/** The groups the environments fall into, by Python and the defining packages' versions, with the group each
- * environment ID (identical ones included, by `canonical`) belongs to. `firstRuns` gives the day each
- * environment ID first ran. */
+/** The software environments, one per identical package list, with the one each environment ID (identical ones
+ * included, by `canonical`) belongs to. `firstRuns` gives the day each environment ID first ran. */
 export function groupEnvironments(
   environments: Iterable<EnvironmentContents>,
   canonical: ReadonlyMap<string, string>,
