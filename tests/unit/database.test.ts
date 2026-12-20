@@ -31,7 +31,20 @@ describe("readMachine", () => {
       architecture: "64bit",
       cpuCount: 8,
       memoryBytes: 34359738368,
+      swapBytes: null,
+      gpu: null,
     });
+  });
+
+  it("reads the swap and the GPU, and the processor where ASV names no CPU", () => {
+    expect(
+      readMachine("machines/machine-w.json", {
+        platform: { processor: "Intel64 Family 6" },
+        psutil: { total_swap_memory: 4294967296 },
+        cuda: { gpu_name: "NVIDIA GeForce RTX 4090" },
+      }),
+    ).toMatchObject({ cpu: "Intel64 Family 6", swapBytes: 4294967296, gpu: "NVIDIA GeForce RTX 4090" });
+    expect(readMachine("machines/machine-v.json", { cuda: { gpu_name: false } })).toMatchObject({ gpu: null });
   });
 
   it("falls back to ASV's own fields and tolerates a file with none", () => {

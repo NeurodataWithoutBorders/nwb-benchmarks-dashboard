@@ -24,6 +24,9 @@ export interface Machine {
   architecture: string | null;
   cpuCount: number | null;
   memoryBytes: number | null;
+  /** The swap the operating system had allocated, which macOS changes as it runs. */
+  swapBytes: number | null;
+  gpu: string | null;
 }
 
 export interface Environment {
@@ -111,6 +114,7 @@ export function readMachine(key: string, data: unknown): Machine {
   const asv = asRecord(record.asv);
   const os = asRecord(record.os);
   const psutil = asRecord(record.psutil);
+  const cuda = asRecord(record.cuda);
   const architecture = platform.architecture;
   return {
     id: idFromKey(key, "machine-"),
@@ -118,10 +122,12 @@ export function readMachine(key: string, data: unknown): Machine {
     version: asString(record.version),
     system: asString(platform.system),
     platform: asString(platform.platform),
-    cpu: asString(asv.cpu),
+    cpu: asString(asv.cpu) ?? asString(platform.processor),
     architecture: asString(platform.machine) ?? (Array.isArray(architecture) ? asString(architecture[0]) : null),
     cpuCount: asNumber(os.cpu_count) ?? asNumber(asv.num_cpu),
     memoryBytes: asNumber(psutil.total_virtual_memory) ?? asNumber(asv.ram),
+    swapBytes: asNumber(psutil.total_swap_memory),
+    gpu: asString(cuda.gpu_name),
   };
 }
 

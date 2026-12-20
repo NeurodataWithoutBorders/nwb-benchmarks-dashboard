@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+#### 🚀 Enhancement
+
+- A Machines page lists each machine's hardware, one computer's several IDs side by side, and the header's machine and environment counts open their pages ([#27](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/27))
+
 ## 0.6.0
 
 #### 🚀 Enhancement

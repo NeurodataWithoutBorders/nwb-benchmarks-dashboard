@@ -76,6 +76,13 @@ async function expectNoOverflowBesideScrollingTables(page: Page): Promise<void> 
   expect(scrollWidth, `Page scrolls sideways at ${clientWidth}px`).toBeLessThanOrEqual(clientWidth + 1);
 }
 
+forEachViewport(test, "Machines page", async ({ page }) => {
+  await page.goto("/?test&mock_data&view=machines");
+  await expect(page.locator("#machines-table tbody tr").first()).toBeVisible();
+  // A column per hardware detail is wider than a phone: the table scrolls across in its own box.
+  await expectNoOverflowBesideScrollingTables(page);
+});
+
 forEachViewport(test, "Software environments page", async ({ page }) => {
   await page.goto("/?test&mock_data&view=environments");
   await expect(page.locator("#environments-table tbody tr").first()).toBeVisible();
