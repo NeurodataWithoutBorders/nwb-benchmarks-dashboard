@@ -49,6 +49,7 @@ describe("groupEnvironments", () => {
   const environments = [
     environment(DATED, CURRENT),
     environment("linux-a", CURRENT, { platform: "linux-64", numpy: "2.5.4" }),
+    environment("linux-a-copy", CURRENT, { platform: "linux-64", numpy: "2.5.4" }),
     environment("linux-b", CURRENT, { platform: "linux-64", numpy: "2.5.3" }),
     environment("older-a", { ...CURRENT, pynwb: "3.1.2", hdmf: "4.1.0", h5py: "3.14.0" }, { python: "3.11.7" }),
     environment("older-b", { ...CURRENT, pynwb: "3.1.2", hdmf: "4.1.0", h5py: "3.15.1" }, { python: "3.11.7" }),
@@ -67,11 +68,13 @@ describe("groupEnvironments", () => {
   ]);
   const { groups, groupOf } = groupEnvironments(environments, canonical, firstRuns);
 
-  it("groups environments by Python and the primary packages, whatever their platform", () => {
-    expect(groups.size).toBe(6);
-    expect(groups.get(DATED)?.environmentIds).toEqual([DATED, "alias", "linux-a", "linux-b"].sort());
-    expect(groupOf.get("linux-b")).toBe(DATED);
+  it("counts only identical package lists as one, keeping apart any that differ, even in one build", () => {
+    expect(groups.size).toBe(8);
+    expect(groups.get(DATED)?.environmentIds).toEqual([DATED, "alias"].sort());
+    expect(groups.get("linux-a")?.environmentIds).toEqual(["linux-a", "linux-a-copy"]);
     expect(groupOf.get("alias")).toBe(DATED);
+    expect(groupOf.get("linux-a-copy")).toBe("linux-a");
+    expect(groupOf.get("linux-b")).toBe("linux-b");
     expect(groupOf.get("older-b")).toBe("older-b");
     expect(groups.get(DATED)?.timepoint).toBe("2026-10-07");
     expect(definingVersions(environments[0])).toEqual({

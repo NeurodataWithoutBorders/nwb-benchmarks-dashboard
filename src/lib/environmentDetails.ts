@@ -132,7 +132,7 @@ export const CHANGES: Exclude<Change, "same">[] = ["upgraded", "downgraded", "ad
 
 export interface PackageDifference {
   name: string;
-  /** Whether it is Python or a primary package, which decide what counts as one software environment. */
+  /** Whether it is Python or a primary package, which the comparison lists first. */
   primary: boolean;
   /** Its versions in each environment's files, or null where none of them has it. */
   from: string | null;
