@@ -122,6 +122,10 @@ describe("environmentColumns", () => {
       "Files",
       ...VERSION_KEYS.map((key) => (key === "python" ? "Python" : packageLabel(key))),
     ]);
+    expect(columns.map((each) => each.group)).toEqual([
+      ...Array.from({ length: 5 }, () => undefined),
+      ...VERSION_KEYS.map(() => "Primary packages"),
+    ]);
     expect(VERSION_KEYS.slice(0, 3)).toEqual(["python", "pynwb", "hdmf"]);
     expect([...VERSION_KEYS].sort()).toEqual(["python", ...PACKAGES_OF_INTEREST].sort());
     expect(cells("Environment")).toEqual(["2026-01-02", "unknown environment (missing)", "2026-01-05", "2026-10-07"]);

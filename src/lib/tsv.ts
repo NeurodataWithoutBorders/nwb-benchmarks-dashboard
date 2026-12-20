@@ -9,6 +9,8 @@ export interface Column<T> {
   format?: (value: CellValue) => string;
   /** Whether the on-page table marks the row's value, as one that changed from the one before it. */
   highlight?: (row: T) => boolean;
+  /** A heading the on-page table spans over this column and its neighbours with the same group. */
+  group?: string;
 }
 
 function tsvCell(value: CellValue): string {

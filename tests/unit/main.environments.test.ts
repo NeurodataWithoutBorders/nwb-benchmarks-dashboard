@@ -32,9 +32,12 @@ describe("main.ts boot with ?view=environments", () => {
   it("lists the search's environments one row each, named by their first run, marking changed versions", () => {
     const table = rows("environments-table");
     expect(table.map((row) => row[0])).toEqual(["2026-01-10", "2026-01-20"]);
-    const pynwb = [...el("environments-table").querySelectorAll("th")].findIndex(
-      (cell) => cell.textContent === "PyNWB",
-    );
+    const [groups, headings] = [...el("environments-table").querySelectorAll("thead tr")];
+    expect([...groups.children].map((cell) => [cell.textContent, (cell as HTMLTableCellElement).colSpan])).toEqual([
+      ...Array.from({ length: 5 }, () => ["", 1]),
+      ["Primary packages", 12],
+    ]);
+    const pynwb = [...headings.children].findIndex((cell) => cell.textContent === "PyNWB");
     const cells = [...el("environments-table").querySelectorAll("tbody tr")].map((row) => row.children[pynwb]);
     expect(cells.map((cell) => [cell.textContent, cell.classList.contains("changed")])).toEqual([
       ["3.1.2", false],

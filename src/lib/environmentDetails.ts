@@ -119,6 +119,7 @@ export function environmentColumns(environments: readonly EnvironmentSummary[]):
       label: key === "python" ? "Python" : packageLabel(key),
       value: (each) => versionOf(each, key),
       highlight: (each) => changed.get(each)?.has(key) ?? false,
+      group: "Primary packages",
     })),
   ];
 }

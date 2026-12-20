@@ -740,9 +740,41 @@
   background: var(--card);
 }
 
+.data-table th.num,
 .data-table td.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* With a row of group headings over the column headings, the head sticks as one so neither row slides
+   under the other. Its lines are inset shadows: a collapsed border stays where the table drew it, so it
+   would leave a gap that the rows scrolled beneath show through. */
+.data-table.grouped thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--card);
+}
+
+.data-table.grouped th {
+  position: static;
+  top: auto;
+  border-bottom: none;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+.data-table .group-row th {
+  padding-bottom: 0.15rem;
+  box-shadow: none;
+}
+
+.data-table .group-row th.group {
+  box-shadow: inset 0 -2px 0 var(--border);
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
 }
 
 /* A value that changed from the one before it, as a package's version from one environment to the next. */

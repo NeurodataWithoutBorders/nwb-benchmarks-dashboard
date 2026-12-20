@@ -12,7 +12,7 @@ export default defineConfig(
     // not a target, only a floor.
     thresholds: {
       statements: 99.4,
-      branches: 93.6,
+      branches: 94.1,
       functions: 99.9,
       lines: 99.9,
     },
