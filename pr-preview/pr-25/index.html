@@ -10,8 +10,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NWB Benchmarks Dashboard</title>
     <link rel="icon" type="image/png" href="./assets/nwb-benchmarks-logo-DrWpPRVA.png" />
-    <script type="module" crossorigin src="./assets/index-CsTJsbgV.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DvZ9Xevb.css">
+    <script type="module" crossorigin src="./assets/index-BGbaO4gu.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C-3B-e9G.css">
   </head>
   <body>
     <main>
@@ -505,19 +505,43 @@
               <button type="button" id="environments-compare-tsv-btn" class="small">Download TSV</button>
             </div>
             <p class="figure-lead">
-              Every package two environments' files list, tracked or not, with the versions each gives it: only those
-              that differ, or every one.
+              Every package two environments' files list, tracked or not, with the versions each gives it and how it
+              changed: only those that differ, or every one.
             </p>
             <div class="environment-pickers">
-              <label class="settings-row">
+              <label class="environment-picker">
                 <span>From</span>
                 <select id="environments-compare-from"></select>
               </label>
-              <label class="settings-row">
+              <button
+                type="button"
+                id="environments-compare-swap"
+                class="small swap-btn"
+                aria-label="Swap From and To"
+                title="Swap From and To"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="17 1 21 5 17 9" />
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                  <polyline points="7 23 3 19 7 15" />
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                </svg>
+              </button>
+              <label class="environment-picker">
                 <span>To</span>
                 <select id="environments-compare-to"></select>
               </label>
-              <div class="radio-toggle" role="radiogroup" aria-label="Packages">
+              <div class="radio-toggle comparison-mode" role="radiogroup" aria-label="Packages">
                 <input
                   type="radio"
                   id="environments-compare-differing"
@@ -531,6 +555,7 @@
               </div>
             </div>
             <p id="environments-compare-note" class="figure-note" hidden></p>
+            <p id="environments-compare-summary" class="comparison-summary" hidden></p>
             <div id="environments-compare-table" class="data-table-wrapper"></div>
           </section>
         </div>
