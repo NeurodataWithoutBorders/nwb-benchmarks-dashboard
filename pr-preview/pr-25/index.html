@@ -10,8 +10,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NWB Benchmarks Dashboard</title>
     <link rel="icon" type="image/png" href="./assets/nwb-benchmarks-logo-DrWpPRVA.png" />
-    <script type="module" crossorigin src="./assets/index-BGbaO4gu.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C-3B-e9G.css">
+    <script type="module" crossorigin src="./assets/index-C9J8YGgP.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CrBu-XQt.css">
   </head>
   <body>
     <main>
@@ -60,7 +60,7 @@
             </button>
             <div id="manuscript-tooltip" class="header-tooltip" role="tooltip">
               <span id="manuscript-tooltip-text"
-                >Searches for the records the NWB Benchmarks manuscript draws its figures from.</span
+                >Search for the exact combination of records used in the official manuscript.</span
               >
             </div>
           </div>
@@ -491,11 +491,6 @@
               <h2 id="environments-title">Software environments</h2>
               <button type="button" id="environments-tsv-btn" class="small">Download TSV</button>
             </div>
-            <p class="figure-lead">
-              The software environments the search selects, one row each in the order they first ran. Each gathers the
-              environment files with the same Python and the same versions of every tracked package, and is named by the
-              paper's date or else the day it first ran. A version that changed from the environment above is marked.
-            </p>
             <p id="environments-note" class="figure-note" hidden></p>
             <div id="environments-table" class="data-table-wrapper environment-table"></div>
           </section>
@@ -504,10 +499,6 @@
               <h2 id="environments-compare-title">Compare two environments</h2>
               <button type="button" id="environments-compare-tsv-btn" class="small">Download TSV</button>
             </div>
-            <p class="figure-lead">
-              Every package two environments' files list, tracked or not, with the versions each gives it and how it
-              changed: only those that differ, or every one.
-            </p>
             <div class="environment-pickers">
               <label class="environment-picker">
                 <span>From</span>
@@ -541,18 +532,10 @@
                 <span>To</span>
                 <select id="environments-compare-to"></select>
               </label>
-              <div class="radio-toggle comparison-mode" role="radiogroup" aria-label="Packages">
-                <input
-                  type="radio"
-                  id="environments-compare-differing"
-                  name="environments-compare"
-                  value="differing"
-                  checked
-                />
-                <label for="environments-compare-differing">Differences</label>
-                <input type="radio" id="environments-compare-all" name="environments-compare" value="all" />
-                <label for="environments-compare-all">Every package</label>
-              </div>
+              <label class="switch-toggle comparison-mode">
+                <input type="checkbox" id="environments-compare-hide-same" checked />
+                Hide unchanged packages
+              </label>
             </div>
             <p id="environments-compare-note" class="figure-note" hidden></p>
             <p id="environments-compare-summary" class="comparison-summary" hidden></p>
