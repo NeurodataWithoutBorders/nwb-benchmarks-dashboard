@@ -80,6 +80,12 @@ describe("dates", () => {
     ["<=2025", { from: null, to: "2025-12-31" }],
     ["< 2025", { from: null, to: "2024-12-31" }],
     ["=2025-01-02", { from: "2025-01-02", to: "2025-01-02" }],
+    ["2025-11-01..2026-11-10", { from: "2025-11-01", to: "2026-11-10" }],
+    ["2025-11..2026", { from: "2025-11-01", to: "2026-12-31" }],
+    ["2025-11..", { from: "2025-11-01", to: null }],
+    ["..2026-02", { from: null, to: "2026-02-28" }],
+    ["..", null],
+    ["2025..soon", null],
     ["2025-13", null],
     ["soon", null],
   ])("reads date:%s", (value, range) => {
@@ -179,6 +185,10 @@ describe("compiling a search", () => {
     expect(compiled.state.from).toBe("2025-12-15");
     expect(compiled.state.to).toBe("2026-10-31");
     expect(compileQuery("date:<=2026 date:<=2027", index).state.to).toBe("2026-12-31");
+    expect(compileQuery("date:2025-11..2026-03 date:>=2025-12", index).state).toMatchObject({
+      from: "2025-12-01",
+      to: "2026-03-31",
+    });
     expect(compileQuery("date:soon", index).problems[0]).toContain("Write dates like");
   });
 

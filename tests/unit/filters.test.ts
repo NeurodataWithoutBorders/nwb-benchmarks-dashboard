@@ -44,9 +44,7 @@ describe("the manuscript's selections", () => {
 
   it("is one search, whose comparisons across environments take the dated ones in place of its own", () => {
     const { state, problems } = compileQuery(MANUSCRIPT_QUERY, buildSearchIndex(db));
-    expect(MANUSCRIPT_QUERY).toBe(
-      "machine:87fee77,a853f2f,16b244c date:>=2025-11-01 date:<=2026-11-10 environment:2026-10-07",
-    );
+    expect(MANUSCRIPT_QUERY).toBe("machine:87fee77,a853f2f,16b244c date:2025-11-01..2026-11-10 environment:2026-10-07");
     expect(problems).toEqual([]);
     expect(sameSelection(state, MANUSCRIPT_SELECTIONS.reference)).toBe(true);
     expect(sameSelection(withDatedEnvironments(state), MANUSCRIPT_SELECTIONS.timepoints)).toBe(true);

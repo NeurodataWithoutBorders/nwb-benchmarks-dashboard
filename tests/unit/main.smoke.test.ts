@@ -130,7 +130,7 @@ describe("main.ts boot", () => {
     select("versions-environments", "searched");
     toggle.click();
     expect(window.location.search).toBe(
-      "?manuscript=true&q=machine%3A87fee77%2Ca853f2f%2C16b244c+date%3A%3E%3D2025-11-01+date%3A%3C%3D2026-11-10+environment%3A2026-10-07",
+      "?manuscript=true&q=machine%3A87fee77%2Ca853f2f%2C16b244c+date%3A2025-11-01..2026-11-10+environment%3A2026-10-07",
     );
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     expect(toggle.getAttribute("aria-label")).toBe("Clear the manuscript's search for every record");

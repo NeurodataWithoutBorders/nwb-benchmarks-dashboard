@@ -124,7 +124,11 @@ export const EXCLUSIONS_KEY = "exclusions";
 /** Every key the search knows, in the order the suggestions list them. */
 export const SEARCH_FILTERS: readonly SearchFilter[] = [
   ...FACETS.map((facet): SearchFilter => ({ key: facet.key, description: facet.label, kind: "facet" })),
-  { key: DATE_KEY, description: "Date of the results, or a range such as date:>=2025-11", kind: "date" },
+  {
+    key: DATE_KEY,
+    description: "Date of the results, or a range such as date:2025-11..2026-03 or date:>=2025-11",
+    kind: "date",
+  },
   {
     key: EXCLUSIONS_KEY,
     description: `The ${EXCLUDED_SAMPLES.length} curated outlier samples: off to keep them`,
@@ -241,11 +245,22 @@ export function dateSpan(date: string): [string, string] {
   return [`${date}-01-01`, `${date}-12-31`];
 }
 
-/** The from and to a date: value such as 2025-11, >=2025-11-01 or <2026 stands for, or null if it is not one. */
+const DATE = String.raw`\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?`;
+const ONE_DATE = new RegExp(String.raw`^(>=|<=|>|<|=)?(${DATE})$`);
+/** A range from one date to another, both included, as GitHub's search writes it: 2025-11..2026-03. */
+const DATE_SPAN = new RegExp(String.raw`^(${DATE})?\.\.(${DATE})?$`);
+
+/** The from and to a date: value such as 2025-11, >=2025-11-01, <2026 or 2025-11-01..2026-11-10 stands for,
+ * or null if it is not one. */
 export function dateRange(value: string): { from: string | null; to: string | null } | null {
-  const match = /^(>=|<=|>|<|=)?(\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?)$/.exec(
-    value.replace(/\s/g, ""),
-  );
+  const text = value.replace(/\s/g, "");
+  const span = DATE_SPAN.exec(text);
+  if (span) {
+    const [, start, end] = span;
+    if (!start && !end) return null;
+    return { from: start ? dateSpan(start)[0] : null, to: end ? dateSpan(end)[1] : null };
+  }
+  const match = ONE_DATE.exec(text);
   if (!match) return null;
   const [, comparison = "=", date] = match;
   const [first, last] = dateSpan(date);
@@ -270,8 +285,7 @@ export const MANUSCRIPT_QUERY = [
     "machine",
     LBL_MAC_MACHINE_IDS.map((id) => id.slice(0, 7)),
   ),
-  `${DATE_KEY}:>=${PAPER_EXCLUDE_OLDER}`,
-  `${DATE_KEY}:<=${PAPER_EXCLUDE_NEWER}`,
+  `${DATE_KEY}:${PAPER_EXCLUDE_OLDER}..${PAPER_EXCLUDE_NEWER}`,
   formatTerm("environment", PAPER_REFERENCE_TIMEPOINT),
 ].join(" ");
 
@@ -297,7 +311,7 @@ function narrowFacet(facet: FacetDefinition, values: string[], index: SearchInde
 function narrowDates(state: FilterState, value: string, problems: Set<string>): void {
   const range = dateRange(value);
   if (!range) {
-    problems.add("Write dates like date:2025-11, or date:>=2025-11-01 for a range.");
+    problems.add("Write dates like date:2025-11, or date:2025-11-01..2026-11-10 or date:>=2025-11-01 for a range.");
     return;
   }
   if (range.from !== null && (state.from === null || range.from > state.from)) state.from = range.from;
