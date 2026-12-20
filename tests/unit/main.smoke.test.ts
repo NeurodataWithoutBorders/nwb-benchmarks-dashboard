@@ -130,7 +130,7 @@ describe("main.ts boot", () => {
     select("versions-environments", "searched");
     toggle.click();
     expect(window.location.search).toBe(
-      "?q=machine%3A87fee77%2Ca853f2f%2C16b244c+date%3A%3E%3D2025-11-01+environment%3A2026-10-07",
+      "?q=machine%3A87fee77%2Ca853f2f%2C16b244c+date%3A%3E%3D2025-11-01+date%3A%3C%3D2026-11-10+environment%3A2026-10-07",
     );
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     expect(toggle.getAttribute("aria-label")).toBe("Clear the manuscript's search for every record");
@@ -159,7 +159,7 @@ describe("main.ts boot", () => {
     expect(annotations("rankings-plot")).not.toContain("<b>a)</b>");
 
     // The same selection written another way is the manuscript's too.
-    search("environment:42bfe71 date:>=2025-11-01 machine:16b244c,87fee77,a853f2f");
+    search("environment:42bfe71 date:<=2026-11-10 date:>=2025-11-01 machine:16b244c,87fee77,a853f2f");
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     expect(annotations("rankings-plot")).toContain("<b>a)</b>");
     search("");

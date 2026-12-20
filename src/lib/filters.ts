@@ -9,6 +9,7 @@ import {
   ENVIRONMENT_TIMEPOINTS,
   LBL_MAC_MACHINE_IDS,
   PACKAGES_OF_INTEREST,
+  PAPER_EXCLUDE_NEWER,
   PAPER_EXCLUDE_OLDER,
   PAPER_REFERENCE_TIMEPOINT,
   isExcludedSample,
@@ -129,7 +130,7 @@ export type ManuscriptSelection = "reference" | "timepoints";
 function paperSelection(environmentIds: string[]): FilterState {
   return {
     from: PAPER_EXCLUDE_OLDER,
-    to: null,
+    to: PAPER_EXCLUDE_NEWER,
     applyExclusions: true,
     selected: { machine: [...LBL_MAC_MACHINE_IDS], environment: environmentIds },
     text: [],
@@ -176,7 +177,7 @@ export function sameSelection(a: FilterState, b: FilterState): boolean {
 }
 
 export const MANUSCRIPT_DESCRIPTION =
-  `The manuscript's search: the LBNL Mac, results since ${PAPER_EXCLUDE_OLDER}, in the ${PAPER_REFERENCE_TIMEPOINT} environment. ` +
+  `The manuscript's search: the LBNL Mac, results from ${PAPER_EXCLUDE_OLDER} to ${PAPER_EXCLUDE_NEWER}, in the ${PAPER_REFERENCE_TIMEPOINT} environment. ` +
   `The comparison across versions and the slice-by-slice figure draw the ${Object.keys(ENVIRONMENT_TIMEPOINTS).length} dated environments, ` +
   `as their figure settings choose.`;
 

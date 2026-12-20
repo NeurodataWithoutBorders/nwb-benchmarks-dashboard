@@ -2,7 +2,7 @@
 // data (tests/fixtures/parity-expected.json, written by tests/parity/generate_expected.py).
 import { describe, expect, it } from "vitest";
 import { benchmarkNameParts, modalityOf, scalingValueOf } from "../../src/lib/benchmarkNames";
-import { LBL_MAC_MACHINE_IDS, PAPER_EXCLUDE_OLDER } from "../../src/lib/curation";
+import { LBL_MAC_MACHINE_IDS, PAPER_EXCLUDE_NEWER, PAPER_EXCLUDE_OLDER } from "../../src/lib/curation";
 import { readDatabase } from "../../src/lib/database";
 import { MANUSCRIPT_SELECTIONS, applyFilters, type FilterState } from "../../src/lib/filters";
 import { incrementalOverview, incrementalSlicing } from "../../src/lib/figures/incremental";
@@ -69,8 +69,11 @@ describe("benchmark name derivation, for every name in the published results", (
 });
 
 describe("the manuscript view", () => {
-  it("selects what the Python pipeline selects for its reference environment", () => {
-    expect(MANUSCRIPT_SELECTIONS.reference).toEqual(paperState([expected.contexts["2026-10-07"].environment_id]));
+  it("selects what the Python pipeline selects for its reference environment, up to the paper's end date", () => {
+    const python = paperState([expected.contexts["2026-10-07"].environment_id]);
+    expect(MANUSCRIPT_SELECTIONS.reference).toEqual({ ...python, to: PAPER_EXCLUDE_NEWER });
+    // The pipeline sets no end date; the fixture's results all fall before the manuscript's, so both select the same.
+    expect(applyFilters(db, MANUSCRIPT_SELECTIONS.reference).runs).toEqual(applyFilters(db, python).runs);
   });
 });
 

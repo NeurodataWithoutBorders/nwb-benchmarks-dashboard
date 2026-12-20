@@ -140,9 +140,7 @@
   padding: 0.15rem 0.3rem;
 }
 
-/* The tooltip below is placed against the whole group, so it lines up with the page's right edge. */
 .header-actions {
-  position: relative;
   gap: 0.5rem;
 }
 
@@ -151,8 +149,25 @@
   max-width: 40rem;
 }
 
-/* The manuscript toggle, and the tooltip that says what it does, shown on hover or keyboard focus. */
+/* The title with the manuscript toggle beside it, apart from the header's everyday controls. The empty
+   first column matches the toggle's, so the title stays centered over the subtitle. */
+.site-title-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.site-title-row h1 {
+  grid-column: 2;
+}
+
+/* The manuscript toggle, and the tooltip that says what it does, shown on hover or keyboard focus. The
+   tooltip opens leftward from the toggle's right edge, so it never runs off a narrow screen. */
 .header-control {
+  position: relative;
+  grid-column: 3;
+  justify-self: start;
   display: flex;
 }
 

@@ -4,7 +4,7 @@
 
 #### 🚀 Enhancement
 
-- The manuscript button fills in the search that selects the paper's records, and two figures gained a choice between the paper's dated environments and the searched ones ([#24](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/24))
+- The manuscript button sits beside the title and fills in the search for the paper's records, and two figures can show the paper's dated environments or the searched ones ([#24](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/24))
 
 ## 0.4.1
 

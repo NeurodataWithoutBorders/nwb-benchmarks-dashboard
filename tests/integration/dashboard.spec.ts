@@ -120,7 +120,7 @@ test.describe("the dashboard", () => {
       "The search selects the records the manuscript draws its figures from, panels lettered.",
     );
     await expect(page.locator("#search-input")).toHaveValue(
-      "machine:87fee77,a853f2f,16b244c date:>=2025-11-01 environment:2026-10-07",
+      "machine:87fee77,a853f2f,16b244c date:>=2025-11-01 date:<=2026-11-10 environment:2026-10-07",
     );
     await expect(page.locator("#rankings-plot")).toContainText("a)");
     await expect(page.locator("#versions-plot")).toContainText("2024-06-30");

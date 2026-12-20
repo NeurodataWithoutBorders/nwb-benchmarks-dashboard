@@ -7,6 +7,7 @@ import {
   EXCLUDED_SAMPLES,
   LBL_MAC_MACHINE_IDS,
   PACKAGES_OF_INTEREST,
+  PAPER_EXCLUDE_NEWER,
   PAPER_EXCLUDE_OLDER,
   PAPER_REFERENCE_TIMEPOINT,
 } from "./curation";
@@ -263,13 +264,14 @@ export function dateRange(value: string): { from: string | null; to: string | nu
 }
 
 /** The search that selects what the manuscript's single-environment figures draw: the LBNL Mac under
- * each of its machine IDs, results since the paper's cutoff, in its reference environment. */
+ * each of its machine IDs, results between the paper's start and end dates, in its reference environment. */
 export const MANUSCRIPT_QUERY = [
   formatTerm(
     "machine",
     LBL_MAC_MACHINE_IDS.map((id) => id.slice(0, 7)),
   ),
   `${DATE_KEY}:>=${PAPER_EXCLUDE_OLDER}`,
+  `${DATE_KEY}:<=${PAPER_EXCLUDE_NEWER}`,
   formatTerm("environment", PAPER_REFERENCE_TIMEPOINT),
 ].join(" ");
 

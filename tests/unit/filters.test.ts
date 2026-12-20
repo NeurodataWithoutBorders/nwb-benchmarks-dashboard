@@ -31,20 +31,22 @@ describe("the manuscript's selections", () => {
   it("takes each manuscript figure from the Python pipeline's selection", () => {
     expect(MANUSCRIPT_SELECTIONS.reference).toEqual({
       from: "2025-11-01",
-      to: null,
+      to: "2026-11-10",
       applyExclusions: true,
       selected: { machine: LBL_MAC_MACHINE_IDS, environment: [ENVIRONMENT_TIMEPOINTS["2026-10-07"]] },
       text: [],
     });
     expect(MANUSCRIPT_SELECTIONS.timepoints.selected.environment).toEqual(Object.values(ENVIRONMENT_TIMEPOINTS));
-    expect(MANUSCRIPT_DESCRIPTION).toContain("in the 2026-10-07 environment");
+    expect(MANUSCRIPT_DESCRIPTION).toContain("results from 2025-11-01 to 2026-11-10, in the 2026-10-07 environment");
     expect(MANUSCRIPT_DESCRIPTION).toContain("the 4 dated environments");
     expect(MANUSCRIPT_DESCRIPTION).not.toMatch(/Figure/);
   });
 
   it("is one search, whose comparisons across environments take the dated ones in place of its own", () => {
     const { state, problems } = compileQuery(MANUSCRIPT_QUERY, buildSearchIndex(db));
-    expect(MANUSCRIPT_QUERY).toBe("machine:87fee77,a853f2f,16b244c date:>=2025-11-01 environment:2026-10-07");
+    expect(MANUSCRIPT_QUERY).toBe(
+      "machine:87fee77,a853f2f,16b244c date:>=2025-11-01 date:<=2026-11-10 environment:2026-10-07",
+    );
     expect(problems).toEqual([]);
     expect(sameSelection(state, MANUSCRIPT_SELECTIONS.reference)).toBe(true);
     expect(sameSelection(withDatedEnvironments(state), MANUSCRIPT_SELECTIONS.timepoints)).toBe(true);
@@ -53,7 +55,8 @@ describe("the manuscript's selections", () => {
 
   it.each([
     ["a later start", { from: "2025-12-01" }],
-    ["an end", { to: "2026-12-31" }],
+    ["a later end", { to: "2026-12-31" }],
+    ["no end", { to: null }],
     ["the outliers kept", { applyExclusions: false }],
     ["free text", { text: ["mac"] }],
     ["another facet", { selected: { ...MANUSCRIPT_SELECTIONS.reference.selected, os: ["Darwin"] } }],
