@@ -217,9 +217,12 @@ describe("the URL", () => {
     expect(queryFromSearch("?test")).toBe("");
   });
 
-  it("knows the old manuscript link, which a search takes the place of", () => {
+  it("leads with manuscript=true while the search is the manuscript's, and knows the bare old link", () => {
+    expect(isManuscriptSearch("?manuscript=true&q=x")).toBe(true);
     expect(isManuscriptSearch("?test&manuscript")).toBe(true);
+    expect(isManuscriptSearch("?manuscript=false")).toBe(false);
     expect(isManuscriptSearch("?test")).toBe(false);
-    expect(querySearch("machine:a", "?manuscript")).toBe("?q=machine%3Aa");
+    expect(querySearch("machine:a", "?test&manuscript")).toBe("?test&q=machine%3Aa");
+    expect(querySearch("machine:a", "?test&q=old", true)).toBe("?manuscript=true&test&q=machine%3Aa");
   });
 });

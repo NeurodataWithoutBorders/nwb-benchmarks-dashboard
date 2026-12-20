@@ -36,11 +36,15 @@ describe("main.ts boot with the Backend / PyNWB switch", () => {
     expect(heatmaps()).toBe(4);
   });
 
-  it("is held at all, and disabled, while the search is the manuscript's", () => {
+  it("is hidden while the search is the manuscript's, which shows every panel, and back after", () => {
     choose("family-backend");
     el("manuscript-toggle").click();
-    expect(el<HTMLInputElement>("family-all").checked).toBe(true);
-    expect(el<HTMLInputElement>("family-pynwb").disabled).toBe(true);
+    expect(el("family-switch").hidden).toBe(true);
+    expect(window.location.search).toMatch(/^\?manuscript=true&test&mock_data&family=backend&q=/);
     expect(el("incremental-card").hidden).toBe(false);
+    el("manuscript-toggle").click();
+    expect(el("family-switch").hidden).toBe(false);
+    expect(el<HTMLInputElement>("family-backend").checked).toBe(true);
+    expect(window.location.search).toBe("?test&mock_data&family=backend");
   });
 });

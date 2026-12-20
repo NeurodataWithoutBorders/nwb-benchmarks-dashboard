@@ -108,7 +108,7 @@ export function createDashboard(
   let manuscript = false;
   const familyRadios = [els.family.all, els.family.backend, els.family.pynwb];
 
-  /** The Backend / PyNWB switch's choice; the manuscript's search shows every panel whatever it says. */
+  /** The Backend / PyNWB switch's choice; the manuscript's search hides it and shows every panel. */
   function familyView(): FamilyView {
     if (manuscript) return "all";
     const value = familyRadios.find((radio) => radio.checked)?.value ?? "all";
@@ -342,13 +342,11 @@ export function createDashboard(
       : "Searches for the records the NWB Benchmarks manuscript draws its figures from.";
   }
 
-  /** The switch follows the URL, and is held at All while the search is the manuscript's. */
+  /** The switch follows the URL, and is hidden while the search is the manuscript's. */
   function describeFamilySwitch(): void {
     const view = familyFromSearch(location.search);
-    for (const radio of familyRadios) {
-      radio.checked = radio.value === (manuscript ? "all" : view);
-      radio.disabled = manuscript;
-    }
+    for (const radio of familyRadios) radio.checked = radio.value === view;
+    els.family.switch.hidden = manuscript;
   }
 
   function renderAll(): void {
@@ -372,7 +370,7 @@ export function createDashboard(
     dated = null;
     manuscript = manuscriptState !== null && sameSelection(compiled.state, manuscriptState);
     search.setNotes(manuscript ? [MANUSCRIPT_DESCRIPTION, ...compiled.problems] : compiled.problems);
-    navigate(querySearch(query, location.search));
+    navigate(querySearch(query, location.search, manuscript));
   }
 
   /** The manuscript's figures: its search, with the manuscript's figure settings. */

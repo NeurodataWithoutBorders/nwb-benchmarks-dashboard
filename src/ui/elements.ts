@@ -51,6 +51,7 @@ export function getElements() {
       list: required<HTMLUListElement>("search-suggestions"),
     },
     family: {
+      switch: required<HTMLDivElement>("family-switch"),
       all: required<HTMLInputElement>("family-all"),
       backend: required<HTMLInputElement>("family-backend"),
       pynwb: required<HTMLInputElement>("family-pynwb"),

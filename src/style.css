@@ -638,11 +638,6 @@
   color: var(--muted);
 }
 
-.family-switch input[type="radio"]:disabled + label {
-  cursor: default;
-  opacity: 0.55;
-}
-
 .radio-toggle {
   display: inline-flex;
   flex-wrap: wrap;

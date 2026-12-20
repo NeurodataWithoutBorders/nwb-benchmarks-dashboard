@@ -327,17 +327,18 @@ export function applyFilters(db: Database, state: FilterState): Dataset {
 }
 
 // ----------------------------------------------------------------------------------------------
-// The URL: `?q=<search>` for the search (search.ts). `?manuscript` is the old address of the manuscript's
-// figures, which are now a search like any other (MANUSCRIPT_QUERY in search.ts), and leads to it.
+// The URL: `?q=<search>` for the search (search.ts). While the search is the manuscript's (MANUSCRIPT_QUERY
+// in search.ts), `manuscript=true` leads the URL to say so; a URL with `manuscript` sets that search.
 // ----------------------------------------------------------------------------------------------
 
 export const QUERY_PARAM = "q";
 
-/** `?manuscript`: where the manuscript's figures used to live, kept so old links still reach them. */
+/** `?manuscript=true`: the manuscript's search. A bare `?manuscript`, its older address, counts too. */
 export const MANUSCRIPT_PARAM = "manuscript";
 
 export function isManuscriptSearch(search: string): boolean {
-  return new URLSearchParams(search).has(MANUSCRIPT_PARAM);
+  const params = new URLSearchParams(search);
+  return params.has(MANUSCRIPT_PARAM) && params.get(MANUSCRIPT_PARAM) !== "false";
 }
 
 function writeParams(params: URLSearchParams): string {
@@ -345,14 +346,14 @@ function writeParams(params: URLSearchParams): string {
   return text ? `?${text}` : "";
 }
 
-/** Writes the search into a copy of `search`, in place of an old `?manuscript`, keeping params it does
- * not own (such as `test`). */
-export function querySearch(query: string, search: string): string {
+/** Writes the search into a copy of `search`, keeping params it does not own (such as `test`), led by
+ * `manuscript=true` where the search is the manuscript's. */
+export function querySearch(query: string, search: string, manuscript = false): string {
   const params = new URLSearchParams(search);
   params.delete(MANUSCRIPT_PARAM);
   if (query.trim()) params.set(QUERY_PARAM, query.trim());
   else params.delete(QUERY_PARAM);
-  return writeParams(params);
+  return writeParams(new URLSearchParams([...(manuscript ? [[MANUSCRIPT_PARAM, "true"]] : []), ...params]));
 }
 
 /** The search the URL holds, or an empty one. */
