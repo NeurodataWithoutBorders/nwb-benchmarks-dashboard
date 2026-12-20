@@ -1,5 +1,5 @@
-// What the Software environments card shows: the environments a search selects side by side, with the
-// versions of Python and every tracked package in each, and the packages that differ between any two.
+// What the Software environments page shows: the environments a search selects, one row each, with the
+// versions of Python and every tracked package in each, and the packages of any two compared.
 
 import type { Column } from "./csv";
 import { PACKAGES_OF_INTEREST } from "./curation";
@@ -24,14 +24,6 @@ export interface EnvironmentSummary {
   pythonVersion: string | null;
   /** The release of each tracked package it has. */
   packages: Record<string, string>;
-}
-
-/** One line of the side-by-side table: a fact about each environment, in the environments' order. */
-export interface EnvironmentLine {
-  label: string;
-  values: (string | number | null)[];
-  /** For a version: whether each environment's differs from the last one before it whose files say. */
-  changed?: boolean[];
 }
 
 /** A software environment as its first selected run finds it, before counting its runs. */
@@ -78,21 +70,33 @@ export function selectedEnvironments(dataset: Dataset): EnvironmentSummary[] {
   return [...byId.values()].sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
 }
 
-/** A version for each environment, marked where it differs from the last one before it whose files say. */
-function versionLine(
-  label: string,
-  environments: readonly EnvironmentSummary[],
-  versionOf: (environment: EnvironmentSummary) => string | null,
-): EnvironmentLine {
+/** Python, then the tracked packages, PyNWB and HDMF first as the paper names an environment by them. */
+export const VERSION_KEYS = [
+  "python",
+  "pynwb",
+  "hdmf",
+  ...PACKAGES_OF_INTEREST.filter((name) => name !== "pynwb" && name !== "hdmf"),
+];
+
+function versionOf(environment: EnvironmentSummary, key: string): string | null {
+  return key === "python" ? environment.pythonVersion : (environment.packages[key] ?? null);
+}
+
+/** For each environment, the versions that differ from the last environment before it whose files say. */
+export function changedVersions(environments: readonly EnvironmentSummary[]): Map<EnvironmentSummary, Set<string>> {
+  const changed = new Map<EnvironmentSummary, Set<string>>();
   let previous: EnvironmentSummary | null = null;
-  const changed = environments.map((each) => {
+  for (const each of environments) {
     // Without its files an environment's versions are unknown rather than absent: neither mark it nor compare with it.
-    if (each.files.length === 0) return false;
-    const differs = previous !== null && versionOf(each) !== versionOf(previous);
+    if (each.files.length === 0) continue;
+    const before = previous;
+    changed.set(
+      each,
+      new Set(before ? VERSION_KEYS.filter((key) => versionOf(each, key) !== versionOf(before, key)) : []),
+    );
     previous = each;
-    return differs;
-  });
-  return { label, values: environments.map(versionOf), changed };
+  }
+  return changed;
 }
 
 function namedFor(environment: EnvironmentSummary): string {
@@ -100,28 +104,20 @@ function namedFor(environment: EnvironmentSummary): string {
   return environment.files.length ? "its first run" : "its ID (no file)";
 }
 
-/** The table of the environments side by side: when and where each ran, then its Python and tracked packages. */
-export function environmentLines(environments: readonly EnvironmentSummary[]): EnvironmentLine[] {
+/** One row per environment: its name, where and how often it ran, then its Python and each tracked package,
+ * marked where it changed from the environment before. */
+export function environmentColumns(environments: readonly EnvironmentSummary[]): Column<EnvironmentSummary>[] {
+  const changed = changedVersions(environments);
   return [
-    { label: "Named for", values: environments.map(namedFor) },
-    { label: "Records", values: environments.map((each) => each.records) },
-    { label: "Operating systems", values: environments.map((each) => each.systems.join(", ")) },
-    { label: "Environment files", values: environments.map((each) => each.files.length) },
-    versionLine("Python", environments, (each) => each.pythonVersion),
-    ...PACKAGES_OF_INTEREST.map((name) =>
-      versionLine(packageLabel(name), environments, (each) => each.packages[name] ?? null),
-    ),
-  ];
-}
-
-/** The side-by-side table's columns: the fact, then one per environment. */
-export function environmentColumns(environments: readonly EnvironmentSummary[]): Column<EnvironmentLine>[] {
-  return [
-    { label: "", value: (line) => line.label },
-    ...environments.map((each, index): Column<EnvironmentLine> => ({
-      label: each.name,
-      value: (line) => line.values[index],
-      highlight: (line) => line.changed?.[index] ?? false,
+    { label: "Environment", value: (each) => each.name },
+    { label: "Named for", value: namedFor },
+    { label: "Records", value: (each) => each.records },
+    { label: "Operating systems", value: (each) => each.systems.join(", ") },
+    { label: "Files", value: (each) => each.files.length },
+    ...VERSION_KEYS.map((key): Column<EnvironmentSummary> => ({
+      label: key === "python" ? "Python" : packageLabel(key),
+      value: (each) => versionOf(each, key),
+      highlight: (each) => changed.get(each)?.has(key) ?? false,
     })),
   ];
 }
@@ -133,6 +129,7 @@ export interface PackageDifference {
   /** Its versions in each environment's files, or null where none of them has it. */
   from: string | null;
   to: string | null;
+  differs: boolean;
 }
 
 /** Every package each environment file of a software environment lists, with the versions they give it. */
@@ -149,54 +146,51 @@ function packageVersions(db: Database, environment: EnvironmentSummary): Map<str
   return versions;
 }
 
-const TRACKED = ["python", ...PACKAGES_OF_INTEREST];
-
-/** The packages whose versions differ between two software environments, Python and the tracked ones first. */
+/** The packages of two software environments, Python and the tracked ones first in the table's order: only
+ * those whose versions differ, or every one. */
 export function packageDifferences(
   db: Database,
   from: EnvironmentSummary,
   to: EnvironmentSummary,
+  { all = false } = {},
 ): PackageDifference[] {
   const before = packageVersions(db, from);
   const after = packageVersions(db, to);
   const text = (set: Set<string> | undefined): string | null => (set ? [...set].sort().join(", ") : null);
   return [...new Set([...before.keys(), ...after.keys()])]
-    .map((name) => ({
-      name,
-      tracked: TRACKED.includes(name),
-      from: text(before.get(name)),
-      to: text(after.get(name)),
-    }))
-    .filter((difference) => difference.from !== difference.to)
+    .map((name) => {
+      const versions = { from: text(before.get(name)), to: text(after.get(name)) };
+      return { name, tracked: VERSION_KEYS.includes(name), ...versions, differs: versions.from !== versions.to };
+    })
+    .filter((difference) => all || difference.differs)
     .sort(
       (a, b) =>
         Number(b.tracked) - Number(a.tracked) ||
-        (a.tracked ? TRACKED.indexOf(a.name) - TRACKED.indexOf(b.name) : a.name.localeCompare(b.name)),
+        (a.tracked ? VERSION_KEYS.indexOf(a.name) - VERSION_KEYS.indexOf(b.name) : a.name.localeCompare(b.name)),
     );
 }
 
-export function differenceColumns(from: string, to: string): Column<PackageDifference>[] {
+/** The comparison's columns, marking the versions that differ where it lists every package. */
+export function differenceColumns(from: string, to: string, markDifferences = false): Column<PackageDifference>[] {
+  const highlight = (row: PackageDifference): boolean => markDifferences && row.differs;
   return [
     { label: "Package", value: (row) => row.name },
     { label: "Tracked", value: (row) => row.tracked },
-    { label: from, value: (row) => row.from },
-    { label: to, value: (row) => row.to },
+    { label: from, value: (row) => row.from, highlight },
+    { label: to, value: (row) => row.to, highlight },
   ];
 }
 
-/** What the card says in place of its table, or null where the table has something to show: `shown` counts the
- * search's software environments, `comparable` those of them whose files the results hold. */
-export function environmentsNote(
-  count: { shown: number; comparable: number },
-  comparing: boolean,
+/** What the comparison says in place of its table, or null where the table has something to show:
+ * `comparable` counts the search's software environments whose files the results hold. */
+export function comparisonNote(
+  comparable: number,
   sameChoice: boolean,
-  differences: number,
+  onlyDiffering: boolean,
+  rows: number,
 ): string | null {
-  if (count.shown === 0) return "No records match the search.";
-  if (!comparing) return null;
-  if (count.comparable < 2) {
-    return "The search selects fewer than two software environments whose files the results hold: widen it to compare two.";
-  }
-  if (sameChoice) return "Choose two different environments to compare.";
-  return differences === 0 ? "These two environments list the same packages at the same versions." : null;
+  if (comparable === 0) return "None of the search's software environments has an environment file to compare.";
+  if (onlyDiffering && sameChoice) return "Choose two different environments, or list every package of this one.";
+  if (rows === 0) return "These two environments list the same packages at the same versions.";
+  return null;
 }

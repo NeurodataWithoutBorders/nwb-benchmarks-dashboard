@@ -1,21 +1,12 @@
-// The dashboard once results are loaded: the summary, the search, the four figure cards and the
-// software environments card, each recomputed from the filtered data whenever the search or its own
-// controls change. The manuscript's figures are a search like any other, which the header's toggle sets
-// (and the old `?manuscript` link leads to); while the search is that one, the toggle shows as on and
-// the panels are lettered.
+// The dashboard once results are loaded: the summary, the search, and one of two pages, the four figure
+// cards or (at `?view=environments`) the software environments, each recomputed from the filtered data
+// whenever the search or its own controls change. The manuscript's figures are a search like any other,
+// which the header's toggle sets (and the old `?manuscript` link leads to); while the search is that one,
+// the toggle shows as on and the panels are lettered.
 
 import { h } from "@brain-bbqs/ui";
 import type { Column } from "../lib/csv";
 import { latestRunDate, type Database } from "../lib/database";
-import {
-  differenceColumns,
-  environmentColumns,
-  environmentLines,
-  environmentsNote,
-  packageDifferences,
-  selectedEnvironments,
-  type EnvironmentSummary,
-} from "../lib/environmentDetails";
 import { familyFromSearch, familySearch, isFamilyView, showsFamily, type FamilyView } from "../lib/families";
 import { incrementalSlicing } from "../lib/figures/incremental";
 import { methodRankings } from "../lib/figures/rankings";
@@ -38,11 +29,13 @@ import {
   type Totals,
 } from "../lib/filters";
 import { NETWORK_METRIC_LABELS } from "../lib/methods";
+import { pageFromSearch, pageSearch, pageTitle, type Page } from "../lib/pages";
 import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery, type SearchIndex } from "../lib/search";
 import { resultsFolderUrl, totalSourceLink } from "../lib/sourceLinks";
 import { clearFigure, drawFigure, emptyFigure, type FigureOptions, type FigureSpec } from "./charts/plot";
 import { readTheme } from "./charts/theme";
 import type { AppElements, FigureCardElements } from "./elements";
+import { createEnvironmentsPage } from "./environments";
 import { INCREMENTAL_COLUMNS, incrementalFigure, incrementalRows, type TimeAxis } from "./figures/incremental";
 import { RANKINGS_COLUMNS, rankingsFigure, rankingsRows, type HeatmapScale } from "./figures/rankings";
 import { TRAFFIC_COLUMNS, trafficFigure, trafficRows } from "./figures/traffic";
@@ -314,43 +307,25 @@ export function createDashboard(
     }
   }
 
-  /** The environments the Software environments card shows, and those of them its comparison can take. */
-  let shownEnvironments: EnvironmentSummary[] = [];
-  let comparable: EnvironmentSummary[] = [];
+  const environmentsPage = createEnvironmentsPage(els.environments);
 
-  /** The two environments the comparison takes, and what it finds between them. */
-  function renderComparison(): void {
-    const card = els.environments;
-    const from = comparable.find((each) => each.id === card.compareFrom.value);
-    const to = comparable.find((each) => each.id === card.compareTo.value);
-    const rows = db && from && to && from !== to ? packageDifferences(db, from, to) : [];
-    const columns = differenceColumns(from?.name ?? "From", to?.name ?? "To");
-    fillTable(card.compareTable, columns, rows);
-    card.compareCsvBtn.disabled = rows.length === 0;
-    card.compareCsvBtn.onclick = () => downloadCsv("software-environment-differences.csv", columns, rows);
-    const showing = { shown: shownEnvironments.length, comparable: comparable.length };
-    setNote(card.note, environmentsNote(showing, card.viewCompare.checked, from === to, rows.length));
-  }
-
-  /** The search's software environments side by side, and the comparison of two of them. */
-  function renderEnvironmentsCard(data: Dataset): void {
-    const card = els.environments;
-    shownEnvironments = selectedEnvironments(data);
-    // An environment whose files the results do not hold has no packages to compare.
-    comparable = shownEnvironments.filter((each) => each.files.length > 0);
-    const columns = environmentColumns(shownEnvironments);
-    const lines = shownEnvironments.length ? environmentLines(shownEnvironments) : [];
-    fillTable(card.packagesTable, columns, lines);
-    card.packagesCsvBtn.disabled = lines.length === 0;
-    card.packagesCsvBtn.onclick = () => downloadCsv("software-environments.csv", columns, lines);
-    // Keep the pair being compared while the search still holds it; otherwise compare the latest two.
-    const options: [string, string][] = comparable.map((each) => [each.id, each.name]);
-    const keep = (select: HTMLSelectElement, fallback: string): string =>
-      options.some(([id]) => id === select.value) ? select.value : fallback;
-    const latest = comparable.at(-1)?.id ?? "";
-    fillSelect(card.compareFrom, options, keep(card.compareFrom, comparable.at(-2)?.id ?? latest));
-    fillSelect(card.compareTo, options, keep(card.compareTo, latest));
-    renderComparison();
+  /** Shows the URL's page, and points each page's link at it with the search as it stands. */
+  function describePages(): Page {
+    const page = pageFromSearch(location.search);
+    els.pages.benchmarks.hidden = page !== "benchmarks";
+    els.pages.environments.hidden = page !== "environments";
+    document.body.dataset.page = page;
+    document.title = pageTitle(page);
+    const links: [Page, HTMLAnchorElement][] = [
+      ["benchmarks", els.pages.benchmarksLink],
+      ["environments", els.pages.environmentsLink],
+    ];
+    for (const [each, link] of links) {
+      link.href = `${location.pathname}${pageSearch(each, location.search)}${location.hash}`;
+      if (each === page) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    return page;
   }
 
   function renderSummary(shown: Dataset): void {
@@ -391,20 +366,21 @@ export function createDashboard(
       : "Searches for the records the NWB Benchmarks manuscript draws its figures from.";
   }
 
-  /** The switch follows the URL, and is hidden while the search is the manuscript's. */
-  function describeFamilySwitch(): void {
+  /** The switch follows the URL, and is hidden while the search is the manuscript's or the page has no figures. */
+  function describeFamilySwitch(page: Page): void {
     const view = familyFromSearch(location.search);
     for (const radio of familyRadios) radio.checked = radio.value === view;
-    els.family.switch.hidden = manuscript;
+    els.family.switch.hidden = manuscript || page !== "benchmarks";
   }
 
   function renderAll(): void {
     if (!db || !dataset) return;
+    const page = describePages();
     describeManuscriptToggle();
-    describeFamilySwitch();
+    describeFamilySwitch(page);
     renderSummary(dataset);
-    for (const renderer of renderers) renderFigure(...renderer);
-    renderEnvironmentsCard(dataset);
+    if (page === "environments") environmentsPage.render(db, dataset);
+    else for (const renderer of renderers) renderFigure(...renderer);
   }
 
   function navigate(search: string): void {
@@ -472,18 +448,19 @@ export function createDashboard(
     for (const [radio] of views) radio.addEventListener("change", showView);
   }
 
-  const environmentViews: [HTMLInputElement, HTMLElement][] = [
-    [els.environments.viewPackages, els.environments.packagesView],
-    [els.environments.viewCompare, els.environments.compareView],
-  ];
-  for (const [radio] of environmentViews) {
-    radio.addEventListener("change", () => {
-      for (const [each, view] of environmentViews) view.hidden = !each.checked;
-      renderComparison();
+  // A page's link switches in place, keeping the loaded results; Back and Forward return to the page and search
+  // their address holds.
+  for (const link of [els.pages.benchmarksLink, els.pages.environmentsLink]) {
+    link.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.pushState(null, "", link.href);
+      renderAll();
     });
   }
-  for (const select of [els.environments.compareFrom, els.environments.compareTo])
-    select.addEventListener("change", renderComparison);
+  window.addEventListener("popstate", () => {
+    if (db) showLocation();
+  });
 
   els.summary.refreshBtn.addEventListener("click", () => {
     const button = els.summary.refreshBtn;
@@ -536,6 +513,11 @@ export function createDashboard(
     search.setIndex(index, loaded);
     const latest = latestRunDate(loaded.runs);
     els.summary.updated.textContent = latest ? `Last updated ${latest}` : "";
+    showLocation();
+  }
+
+  /** The page and search the address holds. */
+  function showLocation(): void {
     if (isManuscriptSearch(location.search)) showManuscript();
     else {
       const query = queryFromSearch(location.search);

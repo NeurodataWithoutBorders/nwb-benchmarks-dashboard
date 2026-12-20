@@ -104,6 +104,25 @@ test.describe("the dashboard", () => {
     await expect(page.locator("#rankings-plot .main-svg").first()).toBeVisible();
   });
 
+  test("switches to the software environments page and back, keeping the search", async ({ page }) => {
+    await page.goto("/?test&mock_data&q=environment%3A2026-01-20");
+    await expect(page.locator("#rankings-plot.js-plotly-plot .main-svg").first()).toBeVisible();
+    await page.locator("#page-link-environments").click();
+    await expect(page).toHaveURL(/\?test&mock_data&q=environment%3A2026-01-20&view=environments$/);
+    await expect(page).toHaveTitle("Software environments · NWB Benchmarks Dashboard");
+    await expect(page.locator("#benchmarks-page")).toBeHidden();
+    await expect(page.locator("#environments-table tbody tr")).toHaveCount(1);
+    await expect(page.locator("#environments-table tbody tr td").first()).toHaveText("2026-01-20");
+    // The page is wider than the figures', for a column per tracked package.
+    const width = (await page.locator("main").boundingBox())?.width ?? 0;
+    expect(width).toBeGreaterThan(1120);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\?test&mock_data&q=environment%3A2026-01-20$/);
+    await expect(page.locator("#environments-page")).toBeHidden();
+    await expect(page.locator("#rankings-plot.js-plotly-plot .main-svg").first()).toBeVisible();
+  });
+
   test("shows the manuscript's figures from the header, and leaves them for a search", async ({ page }) => {
     await serveParityBundle(page);
     await page.goto("/");

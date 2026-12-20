@@ -81,17 +81,23 @@ export function getElements() {
       scale: required<HTMLSelectElement>("incremental-scale"),
       environments: required<HTMLSelectElement>("incremental-environments"),
     },
+    pages: {
+      benchmarks: required<HTMLDivElement>("benchmarks-page"),
+      environments: required<HTMLDivElement>("environments-page"),
+      benchmarksLink: required<HTMLAnchorElement>("page-link-benchmarks"),
+      environmentsLink: required<HTMLAnchorElement>("page-link-environments"),
+    },
     environments: {
       card: required<HTMLElement>("environments-card"),
+      compareCard: required<HTMLElement>("environments-compare-card"),
       note: required<HTMLParagraphElement>("environments-note"),
-      viewPackages: required<HTMLInputElement>("environments-view-packages"),
-      viewCompare: required<HTMLInputElement>("environments-view-compare"),
-      packagesView: required<HTMLDivElement>("environments-packages-view"),
-      packagesTable: required<HTMLDivElement>("environments-packages-table"),
-      packagesCsvBtn: required<HTMLButtonElement>("environments-packages-csv-btn"),
-      compareView: required<HTMLDivElement>("environments-compare-view"),
+      table: required<HTMLDivElement>("environments-table"),
+      csvBtn: required<HTMLButtonElement>("environments-csv-btn"),
       compareFrom: required<HTMLSelectElement>("environments-compare-from"),
       compareTo: required<HTMLSelectElement>("environments-compare-to"),
+      compareDiffering: required<HTMLInputElement>("environments-compare-differing"),
+      compareAll: required<HTMLInputElement>("environments-compare-all"),
+      compareNote: required<HTMLParagraphElement>("environments-compare-note"),
       compareTable: required<HTMLDivElement>("environments-compare-table"),
       compareCsvBtn: required<HTMLButtonElement>("environments-compare-csv-btn"),
     },
@@ -99,3 +105,4 @@ export function getElements() {
 }
 
 export type AppElements = ReturnType<typeof getElements>;
+export type EnvironmentsElements = AppElements["environments"];

@@ -40,7 +40,7 @@ Files whose package lists are identical count as one, under the paper's dated ID
 Environments with the same Python and the same versions of every package the analysis tracks (`PACKAGES_OF_INTEREST` in `src/lib/curation.ts`, the libraries the benchmarks call directly and those they call through) form one software environment, whatever their platform, which `os:` still tells apart.
 A software environment is named by a date: the paper's, where it holds a dated environment, else the day it first ran, with ` (2)` and on for others that first ran the same day.
 `environment:` finds one by its name or by the start of any of its files' IDs; `src/lib/environments.ts` holds the rule.
-The Software environments card sets the Python and tracked package versions of the environments a search selects side by side, and lists every package whose version differs between any two of them (`src/lib/environmentDetails.ts`).
+The Software environments page (`?view=environments`, after dandi-compute-page's `?view=` pages) lists the environments a search selects, one row each with their Python and tracked package versions, and compares the full package lists of any two (`src/lib/environmentDetails.ts`).
 
 ## Older results formats
 

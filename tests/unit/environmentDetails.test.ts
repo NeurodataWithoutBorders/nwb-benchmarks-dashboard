@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import { ENVIRONMENT_TIMEPOINTS, PACKAGES_OF_INTEREST } from "../../src/lib/curation";
 import { readDatabase, type Bundle } from "../../src/lib/database";
 import {
+  VERSION_KEYS,
+  changedVersions,
+  comparisonNote,
   differenceColumns,
   environmentColumns,
-  environmentLines,
-  environmentsNote,
   packageDifferences,
   selectedEnvironments,
 } from "../../src/lib/environmentDetails";
@@ -103,28 +104,29 @@ describe("selectedEnvironments", () => {
   });
 });
 
-describe("environmentLines", () => {
-  const lines = environmentLines(environments);
-  const line = (label: string) => lines.find((each) => each.label === label);
+describe("environmentColumns", () => {
+  const columns = environmentColumns(environments);
+  const column = (label: string) => columns.find((each) => each.label === label);
+  const cells = (label: string) => environments.map((each) => column(label)?.value(each));
+  const marks = (label: string) => environments.map((each) => column(label)?.highlight?.(each) ?? null);
 
-  it("has a line for the runs, then Python, then every tracked package", () => {
-    expect(lines.map((each) => each.label)).toEqual([
+  it("has a column for the environment and its runs, then Python, then every tracked package", () => {
+    expect(columns.map((each) => each.label)).toEqual([
+      "Environment",
       "Named for",
       "Records",
       "Operating systems",
-      "Environment files",
-      "Python",
-      ...PACKAGES_OF_INTEREST.map(packageLabel),
+      "Files",
+      ...VERSION_KEYS.map((key) => (key === "python" ? "Python" : packageLabel(key))),
     ]);
-    expect(line("Named for")?.values).toEqual([
-      "its first run",
-      "its ID (no file)",
-      "its first run",
-      "the paper's date",
-    ]);
-    expect(line("Records")?.values).toEqual([2, 1, 2, 1]);
-    expect(line("Operating systems")?.values).toEqual(["Darwin, Linux", "unknown", "Darwin", "Darwin"]);
-    expect(line("Environment files")?.values).toEqual([2, 0, 1, 1]);
+    expect(VERSION_KEYS.slice(0, 3)).toEqual(["python", "pynwb", "hdmf"]);
+    expect([...VERSION_KEYS].sort()).toEqual(["python", ...PACKAGES_OF_INTEREST].sort());
+    expect(cells("Environment")).toEqual(["2026-01-02", "unknown environment (missing)", "2026-01-05", "2026-10-07"]);
+    expect(cells("Named for")).toEqual(["its first run", "its ID (no file)", "its first run", "the paper's date"]);
+    expect(cells("Records")).toEqual([2, 1, 2, 1]);
+    expect(cells("Operating systems")).toEqual(["Darwin, Linux", "unknown", "Darwin", "Darwin"]);
+    expect(cells("Files")).toEqual([2, 0, 1, 1]);
+    expect(marks("Records")).toEqual([null, null, null, null]);
   });
 
   it.each([
@@ -132,66 +134,62 @@ describe("environmentLines", () => {
     ["PyNWB", ["3.1.2", null, "4.2.0", "4.3.0"], [false, false, true, true]],
     ["HDMF", ["4.1.0", null, "4.1.0", "4.1.0"], [false, false, false, false]],
     ["aiohttp", [null, null, "3.14.5", "3.14.5"], [false, false, true, false]],
-  ])("marks where %s differs from the last environment before whose files say", (label, values, changed) => {
-    expect(line(label)?.values).toEqual(values);
-    expect(line(label)?.changed).toEqual(changed);
+  ])("marks where %s differs from the last environment above whose files say", (label, values, changed) => {
+    expect(cells(label)).toEqual(values);
+    expect(marks(label)).toEqual(changed);
   });
 
-  it("marks nothing on the lines that are not versions", () => {
-    expect(line("Records")?.changed).toBeUndefined();
-  });
-});
-
-describe("environmentColumns", () => {
-  const columns = environmentColumns([old, recent]);
-  const pynwb = environmentLines([old, recent]).find((each) => each.label === "PyNWB");
-
-  it("heads each column with an environment's name and highlights its changed versions", () => {
-    expect(columns.map((column) => column.label)).toEqual(["", "2026-01-02", "2026-01-05"]);
-    expect(pynwb && columns.map((column) => column.value(pynwb))).toEqual(["PyNWB", "3.1.2", "4.2.0"]);
-    expect(pynwb && columns.map((column) => column.highlight?.(pynwb) ?? null)).toEqual([null, false, true]);
-    expect(columns[1].highlight?.({ label: "Records", values: [2, 2] })).toBe(false);
+  it("marks only versions, and none in an environment without files", () => {
+    expect(changedVersions(environments).get(recent)).toEqual(new Set(["python", "pynwb", "h5py", "aiohttp"]));
+    expect(changedVersions(environments).has(missing)).toBe(false);
   });
 });
 
 describe("packageDifferences", () => {
   it("lists the packages whose versions differ, Python and the tracked ones first", () => {
     expect(packageDifferences(db, old, recent)).toEqual([
-      { name: "python", tracked: true, from: "3.11.7", to: "3.13.5" },
-      { name: "h5py", tracked: true, from: "3.14.0", to: "3.16.0" },
-      { name: "aiohttp", tracked: true, from: null, to: "3.14.5" },
-      { name: "pynwb", tracked: true, from: "3.1.2", to: "4.2.0" },
-      { name: "numpy", tracked: false, from: "1.26.0, 1.26.4", to: "2.3.5" },
-      { name: "only-old", tracked: false, from: "1.0", to: null },
+      { name: "python", tracked: true, from: "3.11.7", to: "3.13.5", differs: true },
+      { name: "pynwb", tracked: true, from: "3.1.2", to: "4.2.0", differs: true },
+      { name: "h5py", tracked: true, from: "3.14.0", to: "3.16.0", differs: true },
+      { name: "aiohttp", tracked: true, from: null, to: "3.14.5", differs: true },
+      { name: "numpy", tracked: false, from: "1.26.0, 1.26.4", to: "2.3.5", differs: true },
+      { name: "only-old", tracked: false, from: "1.0", to: null, differs: true },
     ]);
   });
 
-  it("finds no packages for an environment whose files the results do not hold", () => {
-    expect(packageDifferences(db, missing, missing)).toEqual([]);
+  it("lists every package where asked, those that agree included", () => {
+    const every = packageDifferences(db, old, recent, { all: true });
+    expect(every.map((row) => row.name)).toEqual(["python", "pynwb", "hdmf", "h5py", "aiohttp", "numpy", "only-old"]);
+    expect(every[2]).toEqual({ name: "hdmf", tracked: true, from: "4.1.0", to: "4.1.0", differs: false });
+    expect(packageDifferences(db, old, old, { all: true })).toHaveLength(6);
   });
 
-  it("titles the comparison's columns by the two environments", () => {
-    const columns = differenceColumns("2026-01-02", "2026-01-05");
+  it("finds no packages for an environment whose files the results do not hold", () => {
+    expect(packageDifferences(db, missing, missing, { all: true })).toEqual([]);
+  });
+
+  it.each([
+    [false, [false, false]],
+    [true, [true, false]],
+  ])("titles the comparison's columns by the two environments, marking differences: %s", (mark, highlights) => {
+    const columns = differenceColumns("2026-01-02", "2026-01-05", mark);
     expect(columns.map((column) => column.label)).toEqual(["Package", "Tracked", "2026-01-02", "2026-01-05"]);
-    const row = { name: "numpy", tracked: false, from: "1", to: null };
-    expect(columns.map((column) => column.value(row))).toEqual(["numpy", false, "1", null]);
+    const differs = { name: "numpy", tracked: false, from: "1", to: null, differs: true };
+    const agrees = { name: "hdmf", tracked: true, from: "4", to: "4", differs: false };
+    expect(columns.map((column) => column.value(differs))).toEqual(["numpy", false, "1", null]);
+    expect([differs, agrees].map((row) => columns[3].highlight?.(row))).toEqual(highlights);
   });
 });
 
-describe("environmentsNote", () => {
-  const SINGLE =
-    "The search selects fewer than two software environments whose files the results hold: widen it to compare two.";
+describe("comparisonNote", () => {
   it.each([
-    [0, 0, false, false, 0, "No records match the search."],
-    [0, 0, true, false, 0, "No records match the search."],
-    [3, 3, false, false, 0, null],
-    [1, 1, true, true, 0, SINGLE],
-    [2, 1, true, true, 0, SINGLE],
-    [3, 3, true, true, 0, "Choose two different environments to compare."],
-    [3, 3, true, false, 0, "These two environments list the same packages at the same versions."],
-    [3, 2, true, false, 4, null],
-  ])("for %i environments, %i with files, comparing %s, the same choice %s and %i differences: %s", (...args) => {
-    const [shown, comparable, comparing, sameChoice, differences, note] = args;
-    expect(environmentsNote({ shown, comparable }, comparing, sameChoice, differences)).toBe(note);
+    [0, false, true, 0, "None of the search's software environments has an environment file to compare."],
+    [1, true, true, 0, "Choose two different environments, or list every package of this one."],
+    [3, true, false, 20, null],
+    [3, false, true, 0, "These two environments list the same packages at the same versions."],
+    [3, false, true, 4, null],
+  ])("for %i with files, the same choice %s, differences only %s and %i rows: %s", (...args) => {
+    const [comparable, sameChoice, onlyDiffering, rows, note] = args;
+    expect(comparisonNote(comparable, sameChoice, onlyDiffering, rows)).toBe(note);
   });
 });

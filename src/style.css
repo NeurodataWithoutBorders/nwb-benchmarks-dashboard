@@ -738,28 +738,86 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A value that changed from the column before it, as a newer environment's package version. */
+/* A value that changed from the one before it, as a package's version from one environment to the next. */
 .data-table td.changed {
   background: var(--accent-soft);
   font-weight: 600;
 }
 
-/* The software environments side by side keep their row names in view as the table scrolls across. */
-.environment-matrix .data-table th:first-child,
-.environment-matrix .data-table td:first-child {
+/* The software environments page is as wide as the screen allows, for a column per tracked package. */
+body[data-page="environments"] {
+  --page-max-width: 1840px;
+}
+
+#environments-page .data-table-wrapper {
+  max-height: 70vh;
+}
+
+#environments-page .data-table {
+  font-size: 0.85rem;
+}
+
+#environments-page .card > button {
+  margin-top: 0.75rem;
+}
+
+/* Each environment keeps its name in view as the table scrolls across. */
+.environment-table .data-table th:first-child,
+.environment-table .data-table td:first-child {
   position: sticky;
   left: 0;
   background: var(--card);
   font-weight: 600;
 }
 
-.environment-matrix .data-table th:first-child {
+.environment-table .data-table th:first-child {
   z-index: 1;
+}
+
+/* Benchmarks | Software environments, after dandi-compute-page's switch between its views: links, so each
+   page has an address. */
+.page-nav {
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 1.25rem;
+  flex-wrap: wrap;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.page-nav a {
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--muted);
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.page-nav a:hover {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+.page-nav a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--card);
+}
+
+.page-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .environment-pickers {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem 1.5rem;
   margin-bottom: 0.75rem;
 }

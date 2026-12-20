@@ -1,0 +1,79 @@
+// The Software environments page: the search's environments one row each, and two of them compared,
+// package by package.
+
+import { h } from "@brain-bbqs/ui";
+import type { Database } from "../lib/database";
+import {
+  comparisonNote,
+  differenceColumns,
+  environmentColumns,
+  packageDifferences,
+  selectedEnvironments,
+  type EnvironmentSummary,
+} from "../lib/environmentDetails";
+import type { Dataset } from "../lib/filters";
+import type { EnvironmentsElements } from "./elements";
+import { downloadCsv, fillTable } from "./table";
+
+function setNote(note: HTMLElement, text: string | null): void {
+  note.hidden = text === null;
+  note.textContent = text ?? "";
+}
+
+/** Fills a select with the environments, keeping its choice where it is still among them. */
+function fillChoices(select: HTMLSelectElement, environments: readonly EnvironmentSummary[], fallback: string): void {
+  const keep = environments.some((each) => each.id === select.value) ? select.value : fallback;
+  select.replaceChildren(
+    ...environments.map((each) => {
+      const option = h("option", null, each.name);
+      option.value = each.id;
+      return option;
+    }),
+  );
+  select.value = keep;
+}
+
+export interface EnvironmentsPage {
+  /** Shows the environments a search selects. */
+  render: (db: Database, data: Dataset) => void;
+}
+
+export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsPage {
+  let db: Database | null = null;
+  /** Those of the search's environments whose files the results hold: the others have no packages to compare. */
+  let comparable: EnvironmentSummary[] = [];
+
+  function renderComparison(): void {
+    const from = comparable.find((each) => each.id === els.compareFrom.value);
+    const to = comparable.find((each) => each.id === els.compareTo.value);
+    const all = els.compareAll.checked;
+    const sameChoice = from === to;
+    const rows = db && from && to && (all || !sameChoice) ? packageDifferences(db, from, to, { all }) : [];
+    const columns = differenceColumns(from?.name ?? "From", to?.name ?? "To", all && !sameChoice);
+    fillTable(els.compareTable, columns, rows);
+    els.compareCsvBtn.disabled = rows.length === 0;
+    els.compareCsvBtn.onclick = () => downloadCsv("software-environment-packages.csv", columns, rows);
+    setNote(els.compareNote, comparisonNote(comparable.length, sameChoice, !all, rows.length));
+  }
+
+  for (const control of [els.compareFrom, els.compareTo, els.compareDiffering, els.compareAll])
+    control.addEventListener("change", renderComparison);
+
+  function render(loaded: Database, data: Dataset): void {
+    db = loaded;
+    const environments = selectedEnvironments(data);
+    comparable = environments.filter((each) => each.files.length > 0);
+    const columns = environmentColumns(environments);
+    fillTable(els.table, columns, environments);
+    els.csvBtn.disabled = environments.length === 0;
+    els.csvBtn.onclick = () => downloadCsv("software-environments.csv", columns, environments);
+    setNote(els.note, environments.length ? null : "No records match the search.");
+    // Keep the pair being compared while the search still holds it; otherwise compare the latest two.
+    const latest = comparable.at(-1)?.id ?? "";
+    fillChoices(els.compareFrom, comparable, comparable.at(-2)?.id ?? latest);
+    fillChoices(els.compareTo, comparable, latest);
+    renderComparison();
+  }
+
+  return { render };
+}
