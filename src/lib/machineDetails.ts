@@ -69,8 +69,13 @@ export function machineColumns(machines: readonly MachineSummary[]): Column<Mach
     const above = machines.at(index - 1);
     if (index > 0 && above?.machine && hardwareOf(above) === hardwareOf(summary)) previous.set(summary, above.machine);
   });
-  const recorded = (label: string, value: (machine: Machine) => CellValue): Column<MachineSummary> => ({
+  const recorded = (
+    label: string,
+    value: (machine: Machine) => CellValue,
+    className?: string,
+  ): Column<MachineSummary> => ({
     label,
+    className,
     value: (summary) => (summary.machine ? value(summary.machine) : null),
     highlight: (summary) => {
       const above = previous.get(summary);
@@ -88,12 +93,13 @@ export function machineColumns(machines: readonly MachineSummary[]): Column<Mach
       label: "ID",
       value: (summary) => summary.id,
       format: (id) => String(id).replace(/^([0-9a-f]{7})[0-9a-f]{33}$/, "$1"),
+      className: "wrap machine-id",
     },
     { label: "Records", value: (summary) => summary.records },
     { label: "First run", value: (summary) => summary.firstRun },
     { label: "Last run", value: (summary) => summary.lastRun },
-    recorded("Operating system", (machine) => machine.platform),
-    recorded("CPU", (machine) => machine.cpu),
+    recorded("Operating system", (machine) => machine.platform, "wrap machine-os"),
+    recorded("CPU", (machine) => machine.cpu, "wrap machine-cpu"),
     recorded("Cores", (machine) => machine.cpuCount),
     recorded("Memory (GiB)", (machine) => gibibytes(machine.memoryBytes)),
     recorded("Swap (GiB)", (machine) => gibibytes(machine.swapBytes)),

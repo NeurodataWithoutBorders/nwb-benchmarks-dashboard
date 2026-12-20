@@ -13,6 +13,8 @@ export interface Column<T> {
   group?: string;
   /** Where the on-page table's cell links to, in a new tab; the TSV carries the value alone. */
   link?: (row: T) => string | null;
+  /** A class for the on-page table's heading and cells in this column, as one whose text wraps. */
+  className?: string;
 }
 
 function tsvCell(value: CellValue): string {

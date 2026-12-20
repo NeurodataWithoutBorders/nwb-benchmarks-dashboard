@@ -820,6 +820,24 @@ body[data-page="environments"] {
   z-index: 1;
 }
 
+/* A column of long names, as host names, platform strings and CPUs, wraps at a set width. */
+.data-table th.wrap,
+.data-table td.wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.data-table .machine-id {
+  width: 10rem;
+  min-width: 10rem;
+}
+
+.data-table .machine-os,
+.data-table .machine-cpu {
+  width: 15rem;
+  min-width: 15rem;
+}
+
 .details-table .data-table td a {
   color: inherit;
   text-underline-offset: 3px;

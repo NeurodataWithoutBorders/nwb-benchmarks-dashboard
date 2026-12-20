@@ -81,6 +81,24 @@ describe("fillTable", () => {
     expect([cells[1].querySelector("a"), cells[1].textContent]).toEqual([null, "b"]);
   });
 
+  it("gives a column's heading and cells its class", () => {
+    const container = document.createElement("div");
+    fillTable(
+      container,
+      [
+        { label: "Name", value: (row: { name: string; count: number }) => row.name, className: "wrap" },
+        { label: "Count", value: (row) => row.count, className: "wrap", highlight: () => true },
+      ],
+      [{ name: "a", count: 1 }],
+    );
+    expect([...container.querySelectorAll("th, td")].map((cell) => cell.className)).toEqual([
+      "wrap",
+      "num wrap",
+      "wrap",
+      "num wrap changed",
+    ]);
+  });
+
   it("spans each run of grouped columns with its group's heading, blank over the others", () => {
     const container = document.createElement("div");
     const column = (label: string, group?: string) => ({ label, value: () => label, group });

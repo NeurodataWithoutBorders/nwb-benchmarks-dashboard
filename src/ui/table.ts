@@ -40,7 +40,9 @@ export function fillTable<T>(container: HTMLElement, columns: readonly Column<T>
   const numeric = columns.map((column) => isNumeric(column, rows));
   const table = h("table", grouped ? "data-table grouped" : "data-table");
   const head = h("tr");
-  columns.forEach((column, index) => head.append(h("th", numeric[index] ? "num" : null, column.label)));
+  const classesOf = (column: Column<T>, index: number, ...more: string[]): string | null =>
+    [numeric[index] ? "num" : "", column.className ?? "", ...more].filter(Boolean).join(" ") || null;
+  columns.forEach((column, index) => head.append(h("th", classesOf(column, index), column.label)));
   table.append(h("thead"), h("tbody"));
   if (grouped) table.tHead?.append(groupRow(columns));
   table.tHead?.append(head);
@@ -48,12 +50,16 @@ export function fillTable<T>(container: HTMLElement, columns: readonly Column<T>
     const tr = h("tr");
     for (const [index, column] of columns.entries()) {
       const value = column.value(row);
-      const classes = [
-        typeof value === "number" || numeric[index] ? "num" : "",
-        column.highlight?.(row) ? "changed" : "",
-      ];
       const text = column.format ? column.format(value) : display(value);
-      const cell = h("td", classes.join(" ").trim() || null);
+      const cell = h(
+        "td",
+        classesOf(
+          column,
+          index,
+          typeof value === "number" && !numeric[index] ? "num" : "",
+          column.highlight?.(row) ? "changed" : "",
+        ),
+      );
       const href = column.link?.(row);
       if (href) {
         const link = h("a", null, text);
