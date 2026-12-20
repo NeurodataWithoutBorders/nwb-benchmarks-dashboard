@@ -3,7 +3,7 @@
 // preload state, at the largest slice only), with a 95 % bootstrap interval, and the change from
 // each environment to the next (`_write_performance_change_table`). The Python code fixes the x axis
 // to the paper's dated environments; here it is whichever environments the filters select, or the
-// version of any tracked package or of Python, so the same figure can ask "what changed with h5py 3.16?".
+// version of any primary package or of Python, so the same figure can ask "what changed with h5py 3.16?".
 
 import { MODALITY_ORDER, type Modality } from "../benchmarkNames";
 import { PACKAGES_OF_INTEREST } from "../curation";

@@ -1,5 +1,5 @@
 // What the Software environments page shows: the environments a search selects, one row each, with the
-// versions of Python and every tracked package in each, and the packages of any two compared.
+// versions of Python and every primary package in each, and the packages of any two compared.
 
 import type { Column } from "./tsv";
 import { PACKAGES_OF_INTEREST } from "./curation";
@@ -23,7 +23,7 @@ export interface EnvironmentSummary {
   /** Its environment files' IDs; none where the runs name a file the results do not hold. */
   files: string[];
   pythonVersion: string | null;
-  /** The release of each tracked package it has. */
+  /** The release of each primary package it has. */
   packages: Record<string, string>;
 }
 
@@ -71,7 +71,7 @@ export function selectedEnvironments(dataset: Dataset): EnvironmentSummary[] {
   return [...byId.values()].sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
 }
 
-/** Python, then the tracked packages, PyNWB and HDMF first as the paper names an environment by them. */
+/** Python, then the primary packages, PyNWB and HDMF first as the paper names an environment by them. */
 export const VERSION_KEYS = [
   "python",
   "pynwb",
@@ -105,7 +105,7 @@ function namedFor(environment: EnvironmentSummary): string {
   return environment.files.length ? "its first run" : "its ID (no file)";
 }
 
-/** One row per environment: its name, where and how often it ran, then its Python and each tracked package,
+/** One row per environment: its name, where and how often it ran, then its Python and each primary package,
  * marked where it changed from the environment before. */
 export function environmentColumns(environments: readonly EnvironmentSummary[]): Column<EnvironmentSummary>[] {
   const changed = changedVersions(environments);
@@ -131,8 +131,8 @@ export const CHANGES: Exclude<Change, "same">[] = ["upgraded", "downgraded", "ad
 
 export interface PackageDifference {
   name: string;
-  /** Whether it is Python or a tracked package, which decide what counts as one software environment. */
-  tracked: boolean;
+  /** Whether it is Python or a primary package, which decide what counts as one software environment. */
+  primary: boolean;
   /** Its versions in each environment's files, or null where none of them has it. */
   from: string | null;
   to: string | null;
@@ -165,7 +165,7 @@ export function changeOf(before: Set<string> | undefined, after: Set<string> | u
   return [...before].sort().join() === [...after].sort().join() ? "same" : "changed";
 }
 
-/** The packages of two software environments, Python and the tracked ones first in the table's order: only
+/** The packages of two software environments, Python and the primary ones first in the table's order: only
  * those whose versions differ, or every one. */
 export function packageDifferences(
   db: Database,
@@ -179,7 +179,7 @@ export function packageDifferences(
   return [...new Set([...before.keys(), ...after.keys()])]
     .map((name) => ({
       name,
-      tracked: VERSION_KEYS.includes(name),
+      primary: VERSION_KEYS.includes(name),
       from: text(before.get(name)),
       to: text(after.get(name)),
       change: changeOf(before.get(name), after.get(name)),
@@ -187,8 +187,8 @@ export function packageDifferences(
     .filter((difference) => all || difference.change !== "same")
     .sort(
       (a, b) =>
-        Number(b.tracked) - Number(a.tracked) ||
-        (a.tracked ? VERSION_KEYS.indexOf(a.name) - VERSION_KEYS.indexOf(b.name) : a.name.localeCompare(b.name)),
+        Number(b.primary) - Number(a.primary) ||
+        (a.primary ? VERSION_KEYS.indexOf(a.name) - VERSION_KEYS.indexOf(b.name) : a.name.localeCompare(b.name)),
     );
 }
 
@@ -199,22 +199,22 @@ export function changeCounts(rows: readonly PackageDifference[]): Record<Change,
   return counts;
 }
 
-/** The line over the comparison: how many packages differ, and how many of them are tracked. */
+/** The line over the comparison: how many packages differ, and how many of them are primary. */
 export function comparisonSummary(rows: readonly PackageDifference[]): string {
   const differing = rows.filter((row) => row.change !== "same");
-  const tracked = differing.filter((row) => row.tracked).length;
+  const primary = differing.filter((row) => row.primary).length;
   const packages = (count: number): string => `${count} package${count === 1 ? "" : "s"}`;
   const differ = differing.length === 1 ? "differs" : "differ";
   if (rows.length > differing.length)
-    return `${packages(rows.length)}, of which ${differing.length} ${differ}, ${tracked} of them tracked`;
-  return `${packages(differing.length)} ${differ}, ${tracked} of them tracked`;
+    return `${packages(rows.length)}, of which ${differing.length} ${differ}, ${primary} of them primary`;
+  return `${packages(differing.length)} ${differ}, ${primary} of them primary`;
 }
 
 /** The comparison as a download: one row per package, its versions in each environment and how it changed. */
 export function differenceColumns(from: string, to: string): Column<PackageDifference>[] {
   return [
     { label: "Package", value: (row) => row.name },
-    { label: "Tracked", value: (row) => row.tracked },
+    { label: "Primary", value: (row) => row.primary },
     { label: from, value: (row) => row.from },
     { label: to, value: (row) => row.to },
     { label: "Change", value: (row) => row.change },

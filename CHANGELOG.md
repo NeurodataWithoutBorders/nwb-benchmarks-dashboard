@@ -4,7 +4,7 @@
 
 #### 🚀 Enhancement
 
-- Environments with the same Python and tracked package versions count as one, named by date, with a Software environments page comparing their packages ([#25](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/25))
+- Environments with the same Python and primary package versions count as one, named by date, with a Software environments page comparing their packages ([#25](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/25))
 - Every table downloads as TSV rather than CSV ([#25](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/25))
 
 ## 0.5.0

@@ -154,7 +154,7 @@ describe("main.ts boot", () => {
     expect(toggle.getAttribute("aria-label")).toBe("Show the manuscript's figures");
     expect(toggle.getAttribute("aria-describedby")).toBe("manuscript-tooltip");
     expect(el("manuscript-tooltip-text").textContent).toBe(
-      "Searches for the records the NWB Benchmarks manuscript draws its figures from.",
+      "Search for the exact combination of records used in the official manuscript.",
     );
     expect(annotations("rankings-plot")).not.toContain("<b>a)</b>");
 

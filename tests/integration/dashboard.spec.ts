@@ -113,7 +113,7 @@ test.describe("the dashboard", () => {
     await expect(page.locator("#benchmarks-page")).toBeHidden();
     await expect(page.locator("#environments-table tbody tr")).toHaveCount(1);
     await expect(page.locator("#environments-table tbody tr td").first()).toHaveText("2026-01-20");
-    // The page is wider than the figures', for a column per tracked package.
+    // The page is wider than the figures', for a column per primary package.
     const width = (await page.locator("main").boundingBox())?.width ?? 0;
     expect(width).toBeGreaterThan(1120);
 
@@ -131,7 +131,7 @@ test.describe("the dashboard", () => {
     await expect(tooltip).toBeHidden();
     await toggle.hover();
     await expect(tooltip).toBeVisible();
-    await expect(tooltip).toHaveText("Searches for the records the NWB Benchmarks manuscript draws its figures from.");
+    await expect(tooltip).toHaveText("Search for the exact combination of records used in the official manuscript.");
     await toggle.click();
     await expect(page).toHaveURL(/\?manuscript=true&q=machine%3A87fee77.*environment%3A2026-10-07$/);
     await expect(toggle).toHaveAttribute("aria-pressed", "true");

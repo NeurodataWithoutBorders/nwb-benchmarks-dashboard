@@ -13,12 +13,6 @@ const choose = (id: string, value: string): void => {
   select.dispatchEvent(new Event("change"));
 };
 
-const pick = (id: string): void => {
-  const radio = el<HTMLInputElement>(id);
-  radio.checked = true;
-  radio.dispatchEvent(new Event("change"));
-};
-
 beforeAll(async () => {
   await bootMain("?test&mock_data&view=environments");
   await dashboardShown();
@@ -55,7 +49,7 @@ describe("main.ts boot with ?view=environments", () => {
       [...el("environments-compare-table").querySelectorAll("tbody tr:not(.comparison-section)")].map((row) =>
         [...row.children].map((cell) => cell.textContent),
       );
-    expect(options("environments-compare-from")).toEqual(["test-a-environment", "test-b-environment"]);
+    expect(options("environments-compare-from")).toEqual(["test-b-environment", "test-a-environment"]);
     expect(options("environments-compare-to")).toEqual(["test-b-environment"]);
     expect([
       el<HTMLSelectElement>("environments-compare-from").value,
@@ -65,8 +59,8 @@ describe("main.ts boot with ?view=environments", () => {
     expect(el("environments-compare-table").querySelector("th")?.textContent).toBe("Package");
     expect(
       [...el("environments-compare-table").querySelectorAll(".comparison-section th")].map((cell) => cell.textContent),
-    ).toEqual(["Tracked packages6"]);
-    expect(el("environments-compare-summary").textContent).toBe("6 packages differ, 6 of them tracked↑ 6 upgraded");
+    ).toEqual(["Primary packages6"]);
+    expect(el("environments-compare-summary").textContent).toBe("6 packages differ, 6 of them primary↑ 6 upgraded");
     expect(el("environments-compare-note").hidden).toBe(true);
 
     el("environments-compare-swap").click();
@@ -77,11 +71,12 @@ describe("main.ts boot with ?view=environments", () => {
     expect(packages()[0]).toEqual(["Python", "3.11.7→3.13.5", "↑ upgraded"]);
 
     const differing = packages().length;
-    pick("environments-compare-all");
+    el("environments-compare-hide-same").click();
     expect(packages().length).toBeGreaterThan(differing);
     expect(el("environments-compare-table").querySelectorAll(".comparison-same").length).toBeGreaterThan(0);
-    expect(el("environments-compare-summary").textContent).toMatch(/^7 packages, of which 6 differ, 6 of them tracked/);
-    pick("environments-compare-differing");
+    expect(el("environments-compare-summary").textContent).toMatch(/^7 packages, of which 6 differ, 6 of them primary/);
+    el("environments-compare-hide-same").click();
+    expect(packages().length).toBe(differing);
   });
 
   it("asks for a wider search where only one environment can be compared", () => {

@@ -25,11 +25,11 @@ function setNote(note: HTMLElement, text: string | null): void {
   note.textContent = text ?? "";
 }
 
-/** Fills a select with the environments, keeping its choice where it is still among them. */
+/** Fills a select with the environments, newest first, keeping its choice where it is still among them. */
 function fillChoices(select: HTMLSelectElement, environments: readonly EnvironmentSummary[], fallback: string): void {
   const keep = environments.some((each) => each.id === select.value) ? select.value : fallback;
   select.replaceChildren(
-    ...environments.map((each) => {
+    ...[...environments].reverse().map((each) => {
       const option = h("option", null, each.name);
       option.value = each.id;
       return option;
@@ -47,9 +47,9 @@ const CHANGE_MARKS: Record<PackageDifference["change"], string> = {
   same: "",
 };
 
-/** How the comparison writes a package: Python and the tracked ones as the table of environments heads them. */
+/** How the comparison writes a package: Python and the primary ones as the table of environments heads them. */
 function packageName(row: PackageDifference): string {
-  if (!row.tracked) return row.name;
+  if (!row.primary) return row.name;
   return row.name === "python" ? "Python" : packageLabel(row.name);
 }
 
@@ -68,7 +68,7 @@ function versionsCell(row: PackageDifference): HTMLTableCellElement {
   return cell;
 }
 
-/** The comparison: a section for the tracked packages and one for the rest, each package's versions in one column. */
+/** The comparison: a section for the primary packages and one for the rest, each package's versions in one column. */
 function fillComparison(container: HTMLElement, rows: readonly PackageDifference[], from: string, to: string): void {
   const table = h("table", "data-table comparison-table");
   const head = h("tr");
@@ -76,8 +76,8 @@ function fillComparison(container: HTMLElement, rows: readonly PackageDifference
   table.append(h("thead"), h("tbody"));
   table.tHead?.append(head);
   const sections: [string, PackageDifference[]][] = [
-    ["Tracked packages", rows.filter((row) => row.tracked)],
-    ["Other packages", rows.filter((row) => !row.tracked)],
+    ["Primary packages", rows.filter((row) => row.primary)],
+    ["Other packages", rows.filter((row) => !row.primary)],
   ];
   for (const [title, members] of sections) {
     if (members.length === 0) continue;
@@ -129,7 +129,7 @@ export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsP
   function renderComparison(): void {
     const from = comparable.find((each) => each.id === els.compareFrom.value);
     const to = comparable.find((each) => each.id === els.compareTo.value);
-    const all = els.compareAll.checked;
+    const all = !els.compareHideSame.checked;
     const rows = db && from && to ? packageDifferences(db, from, to, { all }) : [];
     const columns = differenceColumns(from?.name ?? "From", to?.name ?? "To");
     if (rows.length) fillComparison(els.compareTable, rows, from?.name ?? "From", to?.name ?? "To");
@@ -153,8 +153,7 @@ export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsP
     els.compareTo.value = from;
     renderComparison();
   });
-  for (const control of [els.compareTo, els.compareDiffering, els.compareAll])
-    control.addEventListener("change", renderComparison);
+  for (const control of [els.compareTo, els.compareHideSame]) control.addEventListener("change", renderComparison);
 
   function render(loaded: Database, data: Dataset): void {
     db = loaded;

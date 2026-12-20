@@ -67,7 +67,7 @@ describe("groupEnvironments", () => {
   ]);
   const { groups, groupOf } = groupEnvironments(environments, canonical, firstRuns);
 
-  it("groups environments by Python and the tracked packages, whatever their platform", () => {
+  it("groups environments by Python and the primary packages, whatever their platform", () => {
     expect(groups.size).toBe(6);
     expect(groups.get(DATED)?.environmentIds).toEqual([DATED, "alias", "linux-a", "linux-b"].sort());
     expect(groupOf.get("linux-b")).toBe(DATED);

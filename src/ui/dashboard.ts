@@ -363,7 +363,7 @@ export function createDashboard(
     );
     els.manuscriptTooltipText.textContent = on
       ? "The search selects the records the manuscript draws its figures from, panels lettered."
-      : "Searches for the records the NWB Benchmarks manuscript draws its figures from.";
+      : "Search for the exact combination of records used in the official manuscript.";
   }
 
   /** The switch follows the URL, and is hidden while the search is the manuscript's or the page has no figures. */

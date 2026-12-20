@@ -80,6 +80,6 @@ forEachViewport(test, "Software environments page", async ({ page }) => {
   await page.goto("/?test&mock_data&view=environments");
   await expect(page.locator("#environments-table tbody tr").first()).toBeVisible();
   await expect(page.locator("#environments-compare-table tbody tr").first()).toBeVisible();
-  // A column per tracked package is wider than a phone: the table scrolls across in its own box.
+  // A column per primary package is wider than a phone: the table scrolls across in its own box.
   await expectNoOverflowBesideScrollingTables(page);
 });

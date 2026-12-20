@@ -31,13 +31,13 @@ export interface EnvironmentGroup {
   timepoint: string | null;
   /** The day of its first run among all the results, or null where it never ran. */
   firstRun: string | null;
-  /** Its Python, PyNWB and HDMF versions, and as few of the other tracked packages as tell it from the others. */
+  /** Its Python, PyNWB and HDMF versions, and as few of the other primary packages as tell it from the others. */
   contents: string;
   /** Its short name: the paper's date, else its first run's (numbered where two first ran the same day). */
   label: string;
 }
 
-/** How a tracked package is written in a label, where not as its name. */
+/** How a primary package is written in a label, where not as its name. */
 const PACKAGE_LABELS: Record<string, string> = {
   pynwb: "PyNWB",
   hdmf: "HDMF",
@@ -45,7 +45,7 @@ const PACKAGE_LABELS: Record<string, string> = {
   lindi: "LINDI",
 };
 
-/** How a tracked package is written for a reader: PyNWB for pynwb. */
+/** How a primary package is written for a reader: PyNWB for pynwb. */
 export function packageLabel(name: string): string {
   return PACKAGE_LABELS[name] ?? name;
 }
@@ -132,7 +132,7 @@ function distinguishing(group: Unlabelled, alike: readonly Unlabelled[]): string
 }
 
 /** Describes each group by Python, PyNWB and HDMF, and, where that would describe another alike, the fewest
- * other tracked packages that tell it apart; then names it by the paper's date or its first run's. */
+ * other primary packages that tell it apart; then names it by the paper's date or its first run's. */
 function labelGroups(groups: Unlabelled[]): EnvironmentGroup[] {
   const alike = collect(groups, (group) => describe(group, HEADLINE_PACKAGES));
   const described = groups.map((group) => {
