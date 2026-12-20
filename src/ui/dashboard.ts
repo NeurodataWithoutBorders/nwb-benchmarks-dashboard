@@ -349,7 +349,6 @@ export function createDashboard(
       radio.checked = radio.value === (manuscript ? "all" : view);
       radio.disabled = manuscript;
     }
-    els.family.note.hidden = !manuscript;
   }
 
   function renderAll(): void {

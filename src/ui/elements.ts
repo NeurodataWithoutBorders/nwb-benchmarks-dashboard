@@ -54,7 +54,6 @@ export function getElements() {
       all: required<HTMLInputElement>("family-all"),
       backend: required<HTMLInputElement>("family-backend"),
       pynwb: required<HTMLInputElement>("family-pynwb"),
-      note: required<HTMLParagraphElement>("family-note"),
     },
 
     rankings: {

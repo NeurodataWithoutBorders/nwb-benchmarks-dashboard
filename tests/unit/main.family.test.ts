@@ -41,7 +41,6 @@ describe("main.ts boot with the Backend / PyNWB switch", () => {
     el("manuscript-toggle").click();
     expect(el<HTMLInputElement>("family-all").checked).toBe(true);
     expect(el<HTMLInputElement>("family-pynwb").disabled).toBe(true);
-    expect(el("family-note").hidden).toBe(false);
     expect(el("incremental-card").hidden).toBe(false);
   });
 });

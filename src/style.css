@@ -144,22 +144,20 @@
   gap: 0.5rem;
 }
 
-/* Wide enough for the subtitle on one line under the title, beside the taller logo. */
+/* The title and subtitle, with the manuscript toggle beside them, apart from the header's everyday controls.
+   The empty first column matches the toggle's, so the title stays centered on the page; the cap leaves the
+   subtitle one line under the title, beside the taller logo. */
 .site-title {
-  max-width: 40rem;
-}
-
-/* The title with the manuscript toggle beside it, apart from the header's everyday controls. The empty
-   first column matches the toggle's, so the title stays centered over the subtitle. */
-.site-title-row {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   column-gap: 0.75rem;
+  max-width: 47.5rem;
 }
 
-.site-title-row h1 {
+.site-title-text {
   grid-column: 2;
+  min-width: 0;
 }
 
 /* The manuscript toggle, and the tooltip that says what it does, shown on hover or keyboard focus. The
@@ -637,12 +635,6 @@
 .family-label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--muted);
-}
-
-.family-note {
-  margin: 0;
-  font-size: 0.85rem;
   color: var(--muted);
 }
 
