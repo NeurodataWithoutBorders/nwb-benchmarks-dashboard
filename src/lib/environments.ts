@@ -1,11 +1,11 @@
 // Which software environments count as one. An environment file is named by a hash of its contents, so the
 // same packages turn up under several IDs: re-hashed when the file gained its `runtime` section, or built for
 // another platform, with other transitive versions. Files whose package lists are identical are one
-// environment; environments with the same Python and the same versions of the libraries the benchmarks
-// exercise (ENVIRONMENT_DEFINING_PACKAGES) form a group, which the search and the comparison across versions
-// show as one software environment, named by those versions.
+// environment; environments with the same Python and the same versions of every package the analysis tracks
+// (PACKAGES_OF_INTEREST, the libraries the benchmarks call and those they call through) form a group, which
+// the search and the comparison across versions show as one software environment, named by those versions.
 
-import { ENVIRONMENT_DEFINING_PACKAGES, TIMEPOINT_BY_ENVIRONMENT } from "./curation";
+import { PACKAGES_OF_INTEREST, TIMEPOINT_BY_ENVIRONMENT } from "./curation";
 import { numericVersion } from "./versions";
 
 /** What an environment file says that decides which environments it counts as one with. */
@@ -32,15 +32,12 @@ export interface EnvironmentGroup {
   label: string;
 }
 
-/** How each defining package is written in a label. */
+/** How a tracked package is written in a label, where not as its name. */
 const PACKAGE_LABELS: Record<string, string> = {
   pynwb: "PyNWB",
   hdmf: "HDMF",
-  h5py: "h5py",
-  zarr: "zarr",
-  fsspec: "fsspec",
+  "hdmf-zarr": "HDMF-Zarr",
   lindi: "LINDI",
-  remfile: "remfile",
 };
 
 /** The packages every label names; the others are named only where they tell two groups apart. */
@@ -81,7 +78,7 @@ export function canonicalEnvironmentIds(environments: Iterable<EnvironmentConten
 /** The release numbers of the defining packages an environment has (2.7.1 for 2.7.1.dev3+g9f92f234). */
 export function definingVersions(environment: EnvironmentContents): Record<string, string> {
   const versions: Record<string, string> = {};
-  for (const name of ENVIRONMENT_DEFINING_PACKAGES) {
+  for (const name of PACKAGES_OF_INTEREST) {
     const version = numericVersion(environment.packages[name])?.replace(/\.+$/, "");
     if (version) versions[name] = version;
   }
@@ -90,7 +87,7 @@ export function definingVersions(environment: EnvironmentContents): Record<strin
 
 function groupKey(environment: EnvironmentContents): string {
   const versions = definingVersions(environment);
-  return JSON.stringify([environment.pythonVersion, ...ENVIRONMENT_DEFINING_PACKAGES.map((name) => versions[name])]);
+  return JSON.stringify([environment.pythonVersion, ...PACKAGES_OF_INTEREST.map((name) => versions[name])]);
 }
 
 function contents(group: Omit<EnvironmentGroup, "label">, names: readonly string[]): string {
@@ -101,25 +98,37 @@ function contents(group: Omit<EnvironmentGroup, "label">, names: readonly string
   return parts.join(" · ");
 }
 
-/** The packages past PyNWB and HDMF that tell alike groups apart: those whose versions differ among them, in
- * ENVIRONMENT_DEFINING_PACKAGES order, until every group's name is its own. */
-function distinguishing(alike: Omit<EnvironmentGroup, "label">[]): string[] {
-  const names = [...HEADLINE_PACKAGES];
-  for (const name of ENVIRONMENT_DEFINING_PACKAGES) {
-    if (new Set(alike.map((group) => contents(group, names))).size === alike.length) break;
-    if (!names.includes(name) && new Set(alike.map((group) => group.packages[name])).size > 1) names.push(name);
+type Unlabelled = Omit<EnvironmentGroup, "label">;
+
+/** The packages that set a group apart from the others its headline names alike: PyNWB and HDMF, then each
+ * time the package it has whose version differs from the most of those still alike, until none is. Only
+ * packages it has, as a label names no package it lacks. */
+function distinguishing(group: Unlabelled, alike: readonly Unlabelled[]): string[] {
+  const extra: string[] = [];
+  let others = alike.filter((other) => other !== group);
+  const differing = (name: string): number =>
+    others.filter((other) => other.packages[name] !== group.packages[name]).length;
+  while (others.length > 0) {
+    const best = PACKAGES_OF_INTEREST.filter(
+      (name) => name in group.packages && !HEADLINE_PACKAGES.includes(name) && !extra.includes(name),
+    )
+      .sort((a, b) => differing(b) - differing(a))
+      .at(0);
+    if (best === undefined || differing(best) === 0) break;
+    extra.push(best);
+    others = others.filter((other) => other.packages[best] === group.packages[best]);
   }
-  return names;
+  return [...HEADLINE_PACKAGES, ...PACKAGES_OF_INTEREST.filter((name) => extra.includes(name))];
 }
 
 /** Names each group by Python, PyNWB and HDMF, leading with the paper's date where it has one. An undated
- * group that this would name like another adds the fewest other defining packages that tell them apart. */
-function labelGroups(groups: Omit<EnvironmentGroup, "label">[]): EnvironmentGroup[] {
+ * group that this would name like another adds the fewest other tracked packages that tell it apart. */
+function labelGroups(groups: Unlabelled[]): EnvironmentGroup[] {
   const alike = collect(groups, (group) => contents(group, HEADLINE_PACKAGES));
   return groups.map((group) => {
     const headline = contents(group, HEADLINE_PACKAGES);
     if (group.timepoint) return { ...group, label: `${group.timepoint} · ${headline}` };
-    return { ...group, label: contents(group, distinguishing(alike.get(headline) ?? [group])) };
+    return { ...group, label: contents(group, distinguishing(group, alike.get(headline) ?? [group])) };
   });
 }
 

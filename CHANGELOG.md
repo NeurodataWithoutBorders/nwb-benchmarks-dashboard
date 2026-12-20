@@ -4,7 +4,7 @@
 
 #### 🚀 Enhancement
 
-- Environments with the same Python and benchmarked library versions count as one, named by those versions, such as `Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0` ([#25](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/25))
+- Environments with the same Python and tracked package versions count as one, named by those versions, such as `Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0` ([#25](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/25))
 
 ## 0.5.0
 

@@ -196,7 +196,11 @@ describe("versions", () => {
       ["Python 3.11.7 · PyNWB 3.1.2", "HDMF 4.1.0 · fsspec 2025.7.0"],
     ],
     ["unknown environment (17958d7)", ["unknown environment (17958d7)"]],
-  ])("sets the group label %s on lines at its parts", (label, lines) => {
+    [
+      "Python 3.11.7 · PyNWB 3.1.2 · HDMF 4.1.0 · dandi 0.71.3 · fsspec 2025.7.0",
+      ["Python 3.11.7 · PyNWB 3.1.2 · HDMF 4.1.0", "dandi 0.71.3 · fsspec 2025.7.0"],
+    ],
+  ])("sets the group label %s on at most two lines, at its parts", (label, lines) => {
     expect(tickLines(label)).toEqual(lines);
   });
 

@@ -38,16 +38,18 @@ function pointHover(method: string, group: string, point: VersionPoint): string 
   ]);
 }
 
-/** The most characters a line of a group's tick label takes, before its next " · " part starts another. */
+/** The most characters a group's tick label takes on one line before it goes on two. */
 const TICK_LINE = 28;
 
-/** A group's label set on lines at its " · " parts, as many to a line as fit in TICK_LINE characters. */
+/** A group's label on one line, or on two split at the " · " that balances them, as more would run into the
+ * labels beside it. */
 export function tickLines(label: string): string[] {
-  const lines: string[] = [];
-  for (const part of label.split(" · ")) {
-    const last = lines.at(-1);
-    if (last !== undefined && last.length + 3 + part.length <= TICK_LINE) lines[lines.length - 1] = `${last} · ${part}`;
-    else lines.push(part);
+  const parts = label.split(" · ");
+  let lines = [label];
+  if (label.length <= TICK_LINE) return lines;
+  for (let index = 1; index < parts.length; index++) {
+    const split = [parts.slice(0, index).join(" · "), parts.slice(index).join(" · ")];
+    if (Math.max(...split.map((line) => line.length)) < Math.max(...lines.map((line) => line.length))) lines = split;
   }
   return lines;
 }

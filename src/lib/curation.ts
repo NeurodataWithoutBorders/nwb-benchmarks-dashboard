@@ -37,10 +37,8 @@ export const TIMEPOINT_BY_ENVIRONMENT: Record<string, string> = Object.fromEntri
   Object.entries(ENVIRONMENT_TIMEPOINTS).map(([date, id]) => [id, date]),
 );
 
-/** The libraries the benchmarks exercise. Environments with the same Python and the same versions of these
- * are one software environment (environments.ts), whatever their platform or transitive packages. */
-export const ENVIRONMENT_DEFINING_PACKAGES = ["pynwb", "hdmf", "h5py", "zarr", "fsspec", "lindi", "remfile"];
-
+/** The packages the analysis tracks. Environments with the same Python and the same versions of these are one
+ * software environment (environments.ts), whatever their platform or other packages. */
 export const PACKAGES_OF_INTEREST = [
   "h5py",
   "dandi",

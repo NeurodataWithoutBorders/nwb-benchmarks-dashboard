@@ -54,12 +54,13 @@ describe("groupEnvironments", () => {
     environment("older-b", { ...CURRENT, pynwb: "3.1.2", hdmf: "4.1.0", h5py: "3.15.1" }, { python: "3.11.7" }),
     environment("bare", {}, { python: "3.9.1" }),
     environment("newer-zarr", { ...CURRENT, zarr: "3.1.0 (pyh0)" }),
+    environment("newer-aiohttp", { ...CURRENT, aiohttp: "3.14.5 (pypi_0)" }),
   ];
   const canonical = new Map([...environments.map((each): [string, string] => [each.id, each.id]), ["alias", DATED]]);
   const { groups, groupOf } = groupEnvironments(environments, canonical);
 
-  it("groups environments by Python and the benchmarked libraries, whatever their platform", () => {
-    expect(groups.size).toBe(5);
+  it("groups environments by Python and the tracked packages, whatever their platform", () => {
+    expect(groups.size).toBe(6);
     expect(groups.get(DATED)?.environmentIds).toEqual([DATED, "alias", "linux-a", "linux-b"].sort());
     expect(groupOf.get("linux-b")).toBe(DATED);
     expect(groupOf.get("alias")).toBe(DATED);
@@ -76,6 +77,7 @@ describe("groupEnvironments", () => {
   it("names each group by its versions, after the paper's date, and tells alike groups apart", () => {
     expect(groups.get(DATED)?.label).toBe("2026-10-07 · Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0");
     expect(groups.get("newer-zarr")?.label).toBe("Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0 · zarr 3.1.0");
+    expect(groups.get("newer-aiohttp")?.label).toBe("Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0 · aiohttp 3.14.5");
     expect(groups.get("older-a")?.label).toBe("Python 3.11.7 · PyNWB 3.1.2 · HDMF 4.1.0 · h5py 3.14.0");
     expect(groups.get("older-b")?.label).toBe("Python 3.11.7 · PyNWB 3.1.2 · HDMF 4.1.0 · h5py 3.15.1");
     expect(groups.get("bare")?.label).toBe("Python 3.9.1");
