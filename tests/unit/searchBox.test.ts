@@ -91,7 +91,7 @@ describe("the search box", () => {
   it("hands the search on once typing pauses", () => {
     type("environment:2026");
     expect(onQuery).not.toHaveBeenCalled();
-    expect(options()[0]).toContain("2026-10-07 (42bfe71)");
+    expect(options()[0]).toContain("2026-10-07 · Python 3.13.16");
     vi.advanceTimersByTime(QUERY_DELAY_MS);
     expect(onQuery).toHaveBeenCalledWith("environment:2026");
   });

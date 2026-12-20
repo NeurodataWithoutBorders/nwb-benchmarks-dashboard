@@ -38,22 +38,41 @@ function pointHover(method: string, group: string, point: VersionPoint): string 
   ]);
 }
 
+/** The most characters a line of a group's tick label takes, before its next " · " part starts another. */
+const TICK_LINE = 28;
+
+/** A group's label set on lines at its " · " parts, as many to a line as fit in TICK_LINE characters. */
+export function tickLines(label: string): string[] {
+  const lines: string[] = [];
+  for (const part of label.split(" · ")) {
+    const last = lines.at(-1);
+    if (last !== undefined && last.length + 3 + part.length <= TICK_LINE) lines[lines.length - 1] = `${last} · ${part}`;
+    else lines.push(part);
+  }
+  return lines;
+}
+
 export function versionsFigure(
   figure: PerformanceAcrossVersions,
   axisLabel: string,
   { width, theme, letters }: FigureOptions,
 ): FigureSpec {
-  const labels = new Map(figure.groups.map((group) => [group.key, plotText(group.label)]));
+  const lines = new Map(figure.groups.map((group) => [group.key, tickLines(group.label)]));
+  const labels = new Map([...lines].map(([key, text]) => [key, text.map(plotText).join("<br>")]));
   const categories = figure.groups.map((group) => labels.get(group.key) as string);
   const count = figure.panels.length;
   const columns = Math.max(1, Math.min(count, Math.floor(width / 320)));
-  const longest = Math.max(...figure.groups.map((group) => group.label.length));
-  // Long labels (environment labels; package versions are short) turn to fit.
+  const longest = Math.max(...[...lines.values()].flat().map((line) => line.length));
+  const extraLines = Math.max(...[...lines.values()].map((text) => text.length)) - 1;
+  // Long labels (environment labels; package versions are short) turn to fit: upright where they take
+  // several lines, which would otherwise run into their neighbours'.
   const slanted = longest * 6.5 > (width / columns - 90) / Math.max(1, figure.groups.length);
+  const tickAngle = slanted ? (extraLines > 0 ? -90 : -35) : 0;
+  const slant = (-tickAngle * Math.PI) / 180;
   const padding = {
     top: 32,
     right: 14,
-    bottom: 50 + (slanted ? Math.ceil(longest * 6 * Math.sin((35 * Math.PI) / 180)) : 0),
+    bottom: 50 + Math.ceil(longest * 6 * Math.sin(slant) + extraLines * 14 * Math.cos(slant)),
     left: 60,
   };
   const plotWidth = width / columns - padding.left - padding.right;
@@ -75,7 +94,7 @@ export function versionsFigure(
       type: "category",
       categoryorder: "array",
       categoryarray: categories,
-      tickangle: slanted ? -35 : 0,
+      tickangle: tickAngle,
       showgrid: false,
     });
     layout[names.yaxis] = axis(theme, domain.y, names.x, "Time (s)", { rangemode: "tozero" });

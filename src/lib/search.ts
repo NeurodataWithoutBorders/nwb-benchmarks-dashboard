@@ -156,6 +156,8 @@ export interface SearchValue {
   label: string;
   /** How many results files have it. */
   count: number;
+  /** Other IDs it answers to, by their start, as a software environment answers to its environment files'. */
+  aliases?: string[];
 }
 
 /** Each key's values in a database, most common first, so the search can match and suggest them. */
@@ -172,7 +174,10 @@ export function buildSearchIndex(db: Database): SearchIndex {
     index.set(
       facet.key,
       [...counts.entries()]
-        .map(([id, count]) => ({ id, label: facet.labelOf(id, db), count }))
+        .map(([id, count]) => {
+          const aliases = facet.aliasesOf?.(id, db).filter((alias) => alias !== id);
+          return { id, label: facet.labelOf(id, db), count, ...(aliases?.length ? { aliases } : {}) };
+        })
         .sort((a, b) => b.count - a.count || facet.compare(a.id, b.id, db)),
     );
   }
@@ -222,10 +227,13 @@ export function facetValueMatches(typed: string, value: SearchValue, versioned: 
   );
 }
 
-/** Whether a typed value picks a facet value: by its label, or by the start of its ID. */
+/** Whether a typed value picks a facet value: by its label, or by the start of its ID or of an alias. */
 export function valueMatches(typed: string, value: SearchValue): boolean {
   const wanted = normalize(typed);
-  return normalize(value.label).includes(wanted) || normalize(value.id).startsWith(wanted);
+  return (
+    normalize(value.label).includes(wanted) ||
+    [value.id, ...(value.aliases ?? [])].some((id) => normalize(id).startsWith(wanted))
+  );
 }
 
 const ISO_DAY = 86_400_000;
@@ -529,7 +537,10 @@ export function suggestionGroups(
       .flatMap((filter) => valueSuggestions(filter, typed, [], index))
       .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
       .slice(0, MAX_VALUE_SUGGESTIONS);
-    groups.unshift({ label: "Matching values", suggestions: values });
+    // Values lead, unless what is typed starts a key: "pyt" is more likely python: than an environment's label.
+    const matching = { label: "Matching values", suggestions: values };
+    if (named.length) groups.push(matching);
+    else groups.unshift(matching);
   }
   return groups.filter((group) => group.suggestions.length > 0);
 }

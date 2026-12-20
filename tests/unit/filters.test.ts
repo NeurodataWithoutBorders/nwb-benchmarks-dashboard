@@ -172,7 +172,9 @@ describe("facets", () => {
     expect(facetValues(db, "commit")[0].label).toHaveLength(7);
     expect(facetValues(db, "python").map((value) => value.id)).toContain("3.11.7");
     expect(facetValues(db, "os").map((value) => value.label)).toContain("Darwin");
-    expect(facetValues(db, "environment").map((value) => value.label)).toContain("2024-06-30 (9e22511)");
+    expect(facetValues(db, "environment").map((value) => value.label)).toContain(
+      "2024-06-30 · Python 3.11.0 · PyNWB 3.1.2 · HDMF 4.1.2",
+    );
   });
 
   it("order versions numerically, unknown last", () => {

@@ -17,6 +17,7 @@ import {
   VERSIONS_COLUMNS,
   VERSION_CHANGES_COLUMNS,
   versionChangeRows,
+  tickLines,
   versionsFigure,
   versionsRows,
 } from "../../src/ui/figures/versions";
@@ -188,12 +189,27 @@ describe("versions", () => {
     expect(values.slice(0, 2)).toEqual(["3.14.0", "3.16.0"]);
   });
 
-  it("slants group labels too long for a narrow panel", () => {
-    const environments = versionsFigure(performanceAcrossVersions(dataset, "time_remote_file_reading"), "x", {
-      ...narrow,
-      width: 200,
-    });
-    expect((environments.layout.xaxis as { tickangle: number }).tickangle).toBe(-35);
+  it.each([
+    ["2026-10-07", ["2026-10-07"]],
+    [
+      "Python 3.11.7 · PyNWB 3.1.2 · HDMF 4.1.0 · fsspec 2025.7.0",
+      ["Python 3.11.7 · PyNWB 3.1.2", "HDMF 4.1.0 · fsspec 2025.7.0"],
+    ],
+    ["unknown environment (17958d7)", ["unknown environment (17958d7)"]],
+  ])("sets the group label %s on lines at its parts", (label, lines) => {
+    expect(tickLines(label)).toEqual(lines);
+  });
+
+  it("slants group labels too long for a narrow panel, and stands those of several lines upright", () => {
+    const figure = performanceAcrossVersions(dataset, "time_remote_file_reading");
+    const environments = versionsFigure(figure, "x", { ...narrow, width: 200 });
+    expect((environments.layout.xaxis as { tickangle: number }).tickangle).toBe(-90);
+    const oneLine = {
+      ...figure,
+      groups: figure.groups.map((group, index) => ({ ...group, label: `unknown ${index}` })),
+    };
+    const unknown = versionsFigure(oneLine, "x", { ...narrow, width: 200 });
+    expect((unknown.layout.xaxis as { tickangle: number }).tickangle).toBe(-35);
     const versions = versionsFigure(
       performanceAcrossVersions(dataset, "time_remote_file_reading", "pkg-h5py"),
       "h5py version",

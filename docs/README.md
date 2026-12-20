@@ -33,6 +33,14 @@ Free text has to appear in one of a record's values.
 The suggestions explain what the search could not use, with examples drawn from the data.
 The language is `src/lib/search.ts`; the search is kept in the URL as `?q=`.
 
+## Software environments
+
+An environment file is named by a hash of its contents, so the same packages turn up under several IDs: re-hashed when the file gained its `runtime` section, or built for another platform with other transitive versions.
+Files whose package lists are identical count as one, under the paper's dated ID where one of them is dated.
+Environments with the same Python and the same versions of the libraries the benchmarks exercise (`ENVIRONMENT_DEFINING_PACKAGES` in `src/lib/curation.ts`) form one software environment, whatever their platform, which `os:` still tells apart.
+A software environment is named by its Python, PyNWB and HDMF versions, after the paper's date where it holds a dated environment, and by as many of the other libraries as it takes to tell it from another named alike.
+`environment:` finds one by its name or by the start of any of its files' IDs; `src/lib/environments.ts` holds the rule.
+
 ## Older results formats
 
 The dashboard reads every record in the bundle, including those written before format 3.0.0, which `generate_figures` leaves out.

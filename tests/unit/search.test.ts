@@ -227,14 +227,15 @@ describe("suggestions", () => {
     expect(suggestionGroups(term("com"), index)).toEqual([]);
     expect(suggestionGroups(term("commit:"), index)[0].suggestions.length).toBeGreaterThan(0);
     expect(suggestionGroups(term("h"), index).map((group) => group.label)).toEqual([PACKAGE_VERSIONS]);
-    expect(suggestionGroups(term("pyt"), index).map((group) => group.label)).toEqual(["Filters"]);
+    // A typed key's start keeps the filters first, ahead of the values whose labels hold it too.
+    expect(suggestionGroups(term("pyt"), index).map((group) => group.label)).toEqual(["Filters", "Matching values"]);
     expect(suggestionGroups(term("2026"), index).map((group) => group.label)).toEqual(["Matching values"]);
   });
 
   it("offers a filter's values once its key is typed", () => {
     const [group] = suggestionGroups(term("environment:2026"), index);
     expect(group.label).toBe("Software environment");
-    expect(group.suggestions[0].text).toBe('environment:"2026-10-07 (42bfe71)"');
+    expect(group.suggestions[0].text).toBe('environment:"2026-10-07 · Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0"');
     expect(group.suggestions[0].complete).toBe(true);
     const [exclusions] = suggestionGroups(term("exclusions:"), index);
     expect(exclusions.suggestions.map((suggestion) => suggestion.hint)).toEqual(["left out", "kept"]);
@@ -251,10 +252,11 @@ describe("suggestions", () => {
   it("replaces the term at the caret with the chosen suggestion", () => {
     const [group] = suggestionGroups(term("date:>=2025 environment:2026"), index);
     expect(applySuggestion("date:>=2025 environment:2026", 28, group.suggestions[0])).toEqual({
-      query: 'date:>=2025 environment:"2026-10-07 (42bfe71)" ',
-      caret: 47,
+      query: 'date:>=2025 environment:"2026-10-07 · Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0" ',
+      caret: 81,
     });
-    const filter = suggestionGroups(term("envi"), index)[1].suggestions[0];
+    // "envi" starts a key, so the filters come before the values that hold it.
+    const filter = suggestionGroups(term("envi"), index)[0].suggestions[0];
     expect(applySuggestion("envi  pynwb:3", 4, filter)).toEqual({ query: "environment:  pynwb:3", caret: 12 });
   });
 });

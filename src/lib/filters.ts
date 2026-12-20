@@ -14,7 +14,8 @@ import {
   PAPER_REFERENCE_TIMEPOINT,
   isExcludedSample,
 } from "./curation";
-import { environmentLabel, machineLabel, type Database, type Run, type Sample } from "./database";
+import { machineLabel, type Database, type Run, type Sample } from "./database";
+import { environmentGroupLabel } from "./environments";
 import { compareVersions, isAtLeast } from "./versions";
 
 export interface FacetDefinition {
@@ -26,6 +27,8 @@ export interface FacetDefinition {
   compare: (a: string, b: string, db: Database) => number;
   /** Whether its values are versions, which the search can then compare, as in `pynwb:>=3.1`. */
   versioned?: boolean;
+  /** Other IDs a value also answers to, such as the environment files a software environment groups. */
+  aliasesOf?: (value: string, db: Database) => string[];
 }
 
 const UNKNOWN = "unknown";
@@ -37,9 +40,9 @@ const byVersion = (a: string, b: string): number => {
 const asIs = (value: string): string => value;
 
 function environmentSortKey(id: string, db: Database): string {
-  const environment = db.environments.get(id);
+  const group = db.environmentGroups.get(id);
   // Paper environments first, by date; then the rest by their label.
-  return environment?.timepoint ? `0 ${environment.timepoint}` : `1 ${environmentLabel(environment, id)}`;
+  return group?.timepoint ? `0 ${group.timepoint}` : `1 ${environmentGroupLabel(group, id)}`;
 }
 
 export const FACETS: FacetDefinition[] = [
@@ -67,9 +70,10 @@ export const FACETS: FacetDefinition[] = [
   {
     key: "environment",
     label: "Software environment",
-    valueOf: (run) => run.environmentId,
-    labelOf: (value, db) => environmentLabel(db.environments.get(value), value),
+    valueOf: (run) => run.environmentGroupId,
+    labelOf: (value, db) => environmentGroupLabel(db.environmentGroups.get(value), value),
     compare: (a, b, db) => environmentSortKey(a, db).localeCompare(environmentSortKey(b, db)),
+    aliasesOf: (value, db) => db.environmentGroups.get(value)?.environmentIds ?? [],
   },
   {
     key: "python",
@@ -195,7 +199,7 @@ function runText(run: Run, db: Database): string {
     text = normalize(
       FACETS.map((facet) => {
         const value = facet.valueOf(run, db);
-        return `${facet.labelOf(value, db)} ${value}`;
+        return [facet.labelOf(value, db), value, ...(facet.aliasesOf?.(value, db) ?? [])].join(" ");
       }).join(" "),
     );
     runTexts.set(run, text);
@@ -316,9 +320,9 @@ export class Dataset {
     return rows;
   }
 
-  /** The distinct environments among the selected runs. */
-  environmentIds(): string[] {
-    return [...new Set(this.runs.map((run) => run.environmentId))];
+  /** The distinct software environments among the selected runs. */
+  environmentGroupIds(): string[] {
+    return [...new Set(this.runs.map((run) => run.environmentGroupId))];
   }
 }
 
@@ -375,7 +379,7 @@ export function datasetTotals(dataset: Dataset): Totals {
   return {
     runs: dataset.runs.length,
     machines: new Set(dataset.runs.map((run) => run.machineId)).size,
-    environments: dataset.environmentIds().length,
+    environments: dataset.environmentGroupIds().length,
     benchmarks: new Set(dataset.samples.map((sample) => sample.benchmarkName)).size,
     cases: dataset.samples.length,
     excluded: dataset.excluded,
