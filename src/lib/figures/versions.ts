@@ -3,11 +3,12 @@
 // preload state, at the largest slice only), with a 95 % bootstrap interval, and the change from
 // each environment to the next (`_write_performance_change_table`). The Python code fixes the x axis
 // to the paper's dated environments; here it is whichever environments the filters select, or the
-// version of any tracked package or of Python, so the same figure can ask "what changed with h5py 3.16?".
+// version of any primary package or of Python, so the same figure can ask "what changed with h5py 3.16?".
 
 import { MODALITY_ORDER, type Modality } from "../benchmarkNames";
 import { PACKAGES_OF_INTEREST } from "../curation";
 import type { Database } from "../database";
+import { environmentGroupLabel } from "../environments";
 import type { Dataset, Row } from "../filters";
 import { PYNWB_READ_ORDER, orderMethods } from "../methods";
 import { bootstrapMeanInterval, groupBy, mean, summarize, type Summary } from "../stats";
@@ -94,24 +95,24 @@ export interface PerformanceAcrossVersions {
   changes: VersionChange[];
 }
 
-/** The date of each environment's first run in the selection. */
+/** The date of each software environment's first run in the selection. */
 function firstRunDates(dataset: Dataset): Map<string, string> {
   const dates = new Map<string, string>();
   for (const run of dataset.runs) {
     const date = run.timestamp.slice(0, 10);
-    const known = dates.get(run.environmentId);
-    if (known === undefined || date < known) dates.set(run.environmentId, date);
+    const known = dates.get(run.environmentGroupId);
+    if (known === undefined || date < known) dates.set(run.environmentGroupId, date);
   }
   return dates;
 }
 
-function groupOf(row: Row, axis: string, db: Database, firstRuns: Map<string, string>): VersionGroup {
+function groupOf(row: Row, axis: string, db: Database): VersionGroup {
   const environmentId = row.sample.run.environmentId;
   const environment = db.environments.get(environmentId);
   if (axis === "environment") {
-    // An environment the paper does not date is dated, as the paper dated its latest, by its first run.
-    const label = environment?.timepoint ?? `${firstRuns.get(environmentId)} (${environmentId.slice(0, 7)})`;
-    return { key: environmentId, label };
+    const groupId = row.sample.run.environmentGroupId;
+    const group = db.environmentGroups.get(groupId);
+    return { key: groupId, label: environmentGroupLabel(group, groupId) };
   }
   const version = axis === "python" ? environment?.pythonVersion : environment?.packagesOfInterest[axis.slice(4)];
   const label = version ?? (environment ? "not installed" : "unknown");
@@ -203,15 +204,24 @@ export function performanceAcrossVersions(
   const slicing = benchmark === "time_remote_slicing";
   const rows = pynwbRows(dataset, benchmark, slicing);
   const groupLabels = new Map<string, string>();
-  const firstRuns = firstRunDates(dataset);
   const keyed = rows.map((row) => {
-    const group = groupOf(row, axis, dataset.db, firstRuns);
+    const group = groupOf(row, axis, dataset.db);
     groupLabels.set(group.key, group.label);
     return { row, group: group.key };
   });
+  // Software environments in the order of the days they are named for: the paper's date, else the first run.
+  const firstRuns = firstRunDates(dataset);
+  const when = (key: string): string => {
+    const group = dataset.db.environmentGroups.get(key);
+    return group?.timepoint ?? group?.firstRun ?? firstRuns.get(key) ?? "";
+  };
   const groups = [...groupLabels.entries()]
     .map(([key, label]) => ({ key, label }))
-    .sort((a, b) => (axis === "environment" ? a.label.localeCompare(b.label) : compareVersions(a.label, b.label)));
+    .sort((a, b) =>
+      axis === "environment"
+        ? when(a.key).localeCompare(when(b.key)) || a.label.localeCompare(b.label)
+        : compareVersions(a.label, b.label),
+    );
   const methods = orderMethods(rows.map((row) => row.clean));
   const preloadStates: (boolean | null)[] = slicing ? [false, true] : [null];
   const cells = groupBy(keyed, ({ row, group }) => [row.modality, row.isPreloaded, row.clean, group] as const);
@@ -243,7 +253,7 @@ export function performanceAcrossVersions(
     row.modality,
     row.isPreloaded,
     row.clean,
-    groupOf(row, axis, dataset.db, firstRuns).key,
+    groupOf(row, axis, dataset.db).key,
     row.variable,
   ])) {
     network.set(id, mean(cell.items.map((row) => row.value)));

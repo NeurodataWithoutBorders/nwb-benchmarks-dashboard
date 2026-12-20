@@ -118,7 +118,7 @@ describe("main.ts boot", () => {
     expect(el("rankings-note").textContent).toContain("No remote file-opening or slicing results match the search.");
     expect(el("traffic-note").textContent).toContain("No pairs of network-tracking and timing results");
     expect(el("incremental-note").textContent).toContain("No incremental slicing results");
-    expect(el<HTMLButtonElement>("rankings-csv-btn").disabled).toBe(true);
+    expect(el<HTMLButtonElement>("rankings-tsv-btn").disabled).toBe(true);
     expect(annotations("versions-plot")).toEqual(["No PyNWB timing results match the search."]);
 
     search("");
@@ -154,7 +154,7 @@ describe("main.ts boot", () => {
     expect(toggle.getAttribute("aria-label")).toBe("Show the manuscript's figures");
     expect(toggle.getAttribute("aria-describedby")).toBe("manuscript-tooltip");
     expect(el("manuscript-tooltip-text").textContent).toBe(
-      "Searches for the records the NWB Benchmarks manuscript draws its figures from.",
+      "Search for the exact combination of records used in the official manuscript.",
     );
     expect(annotations("rankings-plot")).not.toContain("<b>a)</b>");
 
@@ -185,7 +185,7 @@ describe("main.ts boot", () => {
     const createObjectURL = vi.fn(() => "blob:x");
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-    el("rankings-csv-btn").click();
+    el("rankings-tsv-btn").click();
     expect(click).toHaveBeenCalledTimes(1);
     click.mockRestore();
 
@@ -201,17 +201,17 @@ describe("main.ts boot", () => {
     expect(el("versions-table-view").hidden).toBe(true);
     expect(el("versions-changes-view").hidden).toBe(false);
     expect(el("versions-changes-table").querySelectorAll("tbody tr").length).toBeGreaterThan(0);
-    expect(el<HTMLButtonElement>("versions-changes-csv-btn").disabled).toBe(false);
+    expect(el<HTMLButtonElement>("versions-changes-tsv-btn").disabled).toBe(false);
 
     const createObjectURL = vi.fn(() => "blob:x");
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-    el("versions-changes-csv-btn").click();
+    el("versions-changes-tsv-btn").click();
     expect(click).toHaveBeenCalledTimes(1);
     click.mockRestore();
 
     search("machine:nobody");
-    expect(el<HTMLButtonElement>("versions-changes-csv-btn").disabled).toBe(true);
+    expect(el<HTMLButtonElement>("versions-changes-tsv-btn").disabled).toBe(true);
     search("");
 
     el<HTMLInputElement>("versions-view-plot").click();

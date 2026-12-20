@@ -41,7 +41,7 @@ describe("main.ts boot at ?manuscript", () => {
     expect(window.location.search).toBe("");
     expect(el<HTMLTextAreaElement>("search-input").value).toBe("");
     expect(el("manuscript-tooltip-text").textContent).toBe(
-      "Searches for the records the NWB Benchmarks manuscript draws its figures from.",
+      "Search for the exact combination of records used in the official manuscript.",
     );
   });
 });

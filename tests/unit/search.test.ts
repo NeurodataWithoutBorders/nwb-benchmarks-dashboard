@@ -234,7 +234,7 @@ describe("suggestions", () => {
   it("offers a filter's values once its key is typed", () => {
     const [group] = suggestionGroups(term("environment:2026"), index);
     expect(group.label).toBe("Software environment");
-    expect(group.suggestions[0].text).toBe('environment:"2026-10-07 (42bfe71)"');
+    expect(group.suggestions[0].text).toBe("environment:2026-10-07");
     expect(group.suggestions[0].complete).toBe(true);
     const [exclusions] = suggestionGroups(term("exclusions:"), index);
     expect(exclusions.suggestions.map((suggestion) => suggestion.hint)).toEqual(["left out", "kept"]);
@@ -251,8 +251,8 @@ describe("suggestions", () => {
   it("replaces the term at the caret with the chosen suggestion", () => {
     const [group] = suggestionGroups(term("date:>=2025 environment:2026"), index);
     expect(applySuggestion("date:>=2025 environment:2026", 28, group.suggestions[0])).toEqual({
-      query: 'date:>=2025 environment:"2026-10-07 (42bfe71)" ',
-      caret: 47,
+      query: "date:>=2025 environment:2026-10-07 ",
+      caret: 35,
     });
     const filter = suggestionGroups(term("envi"), index)[1].suggestions[0];
     expect(applySuggestion("envi  pynwb:3", 4, filter)).toEqual({ query: "environment:  pynwb:3", caret: 12 });

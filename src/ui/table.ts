@@ -1,8 +1,8 @@
 // A figure's numbers as a table (its card's Table view, and the keyboard and screen-reader route to
-// every value a hover shows) and as a CSV download.
+// every value a hover shows) and as a TSV download.
 
 import { h } from "@brain-bbqs/ui";
-import { toCsv, type CellValue, type Column } from "../lib/csv";
+import { toTsv, type CellValue, type Column } from "../lib/tsv";
 import { formatG } from "../lib/format";
 
 function display(value: CellValue): string {
@@ -13,20 +13,46 @@ function display(value: CellValue): string {
   return value;
 }
 
+/** Whether a column holds only numbers where it holds anything, so its heading lines up with them. */
+function isNumeric<T>(column: Column<T>, rows: readonly T[]): boolean {
+  const values = rows.map(column.value).filter((value) => value !== null && value !== undefined);
+  return values.length > 0 && values.every((value) => typeof value === "number");
+}
+
+/** A row over the headings that names each run of columns sharing a group, blank over the others. */
+function groupRow<T>(columns: readonly Column<T>[]): HTMLTableRowElement {
+  const row = h("tr", "group-row");
+  for (let start = 0; start < columns.length;) {
+    const group = columns[start].group;
+    let end = start + 1;
+    while (group && columns[end]?.group === group) end++;
+    const cell = h("th", group ? "group" : null, group ?? "");
+    if (end - start > 1) cell.colSpan = end - start;
+    row.append(cell);
+    start = end;
+  }
+  return row;
+}
+
 /** Puts the rows into a table inside `container`, replacing what it held. */
 export function fillTable<T>(container: HTMLElement, columns: readonly Column<T>[], rows: readonly T[]): void {
-  const table = h("table", "data-table");
+  const grouped = columns.some((column) => column.group);
+  const numeric = columns.map((column) => isNumeric(column, rows));
+  const table = h("table", grouped ? "data-table grouped" : "data-table");
   const head = h("tr");
-  for (const column of columns) head.append(h("th", null, column.label));
+  columns.forEach((column, index) => head.append(h("th", numeric[index] ? "num" : null, column.label)));
   table.append(h("thead"), h("tbody"));
+  if (grouped) table.tHead?.append(groupRow(columns));
   table.tHead?.append(head);
   for (const row of rows) {
     const tr = h("tr");
-    for (const column of columns) {
+    for (const [index, column] of columns.entries()) {
       const value = column.value(row);
-      tr.append(
-        h("td", typeof value === "number" ? "num" : null, column.format ? column.format(value) : display(value)),
-      );
+      const classes = [
+        typeof value === "number" || numeric[index] ? "num" : "",
+        column.highlight?.(row) ? "changed" : "",
+      ];
+      tr.append(h("td", classes.join(" ").trim() || null, column.format ? column.format(value) : display(value)));
     }
     table.tBodies[0].append(tr);
   }
@@ -45,6 +71,6 @@ export function downloadText(filename: string, text: string, type: string): void
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-export function downloadCsv<T>(filename: string, columns: readonly Column<T>[], rows: readonly T[]): void {
-  downloadText(filename, toCsv(columns, rows), "text/csv");
+export function downloadTsv<T>(filename: string, columns: readonly Column<T>[], rows: readonly T[]): void {
+  downloadText(filename, toTsv(columns, rows), "text/tab-separated-values");
 }

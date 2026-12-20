@@ -44,6 +44,14 @@ describe("main.ts boot with ?test&mock_data", () => {
     expect(el("versions-note").hidden).toBe(true);
   });
 
+  it("shows the benchmarks page, with a link to the software environments that keeps the search", () => {
+    expect(el("benchmarks-page").hidden).toBe(false);
+    expect(el("environments-page").hidden).toBe(true);
+    expect(el("page-link-benchmarks").getAttribute("aria-current")).toBe("page");
+    expect(el<HTMLAnchorElement>("page-link-environments").href).toMatch(/\?test&mock_data&view=environments$/);
+    expect(document.title).toBe("NWB Benchmarks Dashboard");
+  });
+
   it("keeps the mock data on a refresh", async () => {
     el("refresh-btn").click();
     await vi.waitFor(() => expect(el<HTMLButtonElement>("refresh-btn").disabled).toBe(false));

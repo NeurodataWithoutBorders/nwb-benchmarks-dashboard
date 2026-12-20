@@ -1,4 +1,5 @@
 import { test, expect } from "@chromatic-com/playwright";
+import type { Page } from "@playwright/test";
 import { expectNoHorizontalOverflow, forEachViewport } from "@brain-bbqs/test-utils/playwright";
 
 // forEachViewport registers each state once per viewport, sized and named in the title, since
@@ -55,4 +56,30 @@ forEachViewport(test, "Main page - figure settings open", async ({ page }) => {
   await page.locator("#traffic-settings-btn").click();
   await expect(page.locator("#traffic-settings")).toBeVisible();
   await expectNoHorizontalOverflow(page);
+});
+
+/** The page does not scroll sideways, and nothing reaches past its right edge but what a table's own scrolling
+ * box clips: expectNoHorizontalOverflow counts those too, as it looks at each element's box alone. */
+async function expectNoOverflowBesideScrollingTables(page: Page): Promise<void> {
+  const { scrollWidth, clientWidth, offenders } = await page.evaluate(() => {
+    const root = document.documentElement;
+    const offenders = [...document.querySelectorAll("body *")]
+      .filter((el) => !el.closest(".data-table-wrapper > *") && !(el instanceof SVGElement && el.ownerSVGElement))
+      .filter((el) => {
+        const { width, right } = el.getBoundingClientRect();
+        return width > 0 && right > root.clientWidth + 1;
+      })
+      .map((el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}`);
+    return { scrollWidth: root.scrollWidth, clientWidth: root.clientWidth, offenders };
+  });
+  expect(offenders, `Elements past the right edge of the ${clientWidth}px viewport`).toEqual([]);
+  expect(scrollWidth, `Page scrolls sideways at ${clientWidth}px`).toBeLessThanOrEqual(clientWidth + 1);
+}
+
+forEachViewport(test, "Software environments page", async ({ page }) => {
+  await page.goto("/?test&mock_data&view=environments");
+  await expect(page.locator("#environments-table tbody tr").first()).toBeVisible();
+  await expect(page.locator("#environments-compare-table tbody tr").first()).toBeVisible();
+  // A column per primary package is wider than a phone: the table scrolls across in its own box.
+  await expectNoOverflowBesideScrollingTables(page);
 });

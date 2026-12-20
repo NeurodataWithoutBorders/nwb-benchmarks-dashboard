@@ -22,6 +22,6 @@ describe("main.ts boot with filters in the URL", () => {
     expect(el("traffic-note").textContent).toContain("No pairs of network-tracking and timing results");
     expect(el("versions-note").textContent).toContain("No PyNWB timing results");
     expect(el("incremental-note").textContent).toContain("No incremental slicing results");
-    expect(el<HTMLButtonElement>("rankings-csv-btn").disabled).toBe(true);
+    expect(el<HTMLButtonElement>("rankings-tsv-btn").disabled).toBe(true);
   });
 });

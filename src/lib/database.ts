@@ -1,10 +1,12 @@
 // Reads a results bundle (every JSON file of nwb-benchmarks-results, keyed by its path in that
 // repository) into machines, environments, runs and samples: what nwb-benchmarks' `Machine`,
 // `Environment` and `Results` models and `_preprocess_results` produce, minus the filtering, which
-// lives in filters.ts so that it can change without reading the bundle again.
+// lives in filters.ts so that it can change without reading the bundle again. Which environments count
+// as one is environments.ts's to say.
 
 import { benchmarkNameParts, modalityOf, scalingValueOf, type Modality } from "./benchmarkNames";
-import { PACKAGES_OF_INTEREST, TIMEPOINT_BY_ENVIRONMENT, canonicalEnvironmentId } from "./curation";
+import { PACKAGES_OF_INTEREST, TIMEPOINT_BY_ENVIRONMENT } from "./curation";
+import { canonicalEnvironmentIds, groupEnvironments, type EnvironmentGroup } from "./environments";
 import { parseParameterCase, type PyDict } from "./pyLiteral";
 import { numericVersion } from "./versions";
 
@@ -28,6 +30,8 @@ export interface Environment {
   id: string;
   /** The interpreter banner the environment file is keyed by. */
   preamble: string;
+  /** The banner and the conda list, without the `runtime` section: identical for files that differ only there. */
+  listing: string;
   pythonVersion: string | null;
   /** Every package with its version (and conda build, where conda listed it). */
   packages: Record<string, string>;
@@ -43,7 +47,10 @@ export interface Run {
   /** `YYYY-MM-DD-HH-MM-SS`, as in the results file. */
   timestamp: string;
   commitHash: string;
+  /** The environment the run counts under, among those with identical package lists. */
   environmentId: string;
+  /** The group of environments with the same Python and benchmarked libraries (environments.ts). */
+  environmentGroupId: string;
   machineId: string;
   databaseVersion: string;
 }
@@ -68,7 +75,9 @@ export interface Sample {
 
 export interface Database {
   machines: Map<string, Machine>;
+  /** One per set of identical package lists, under the ID runs count it by. */
   environments: Map<string, Environment>;
+  environmentGroups: Map<string, EnvironmentGroup>;
   runs: Run[];
   samples: Sample[];
   /** Results files that could not be read at all. */
@@ -153,6 +162,7 @@ export function readEnvironment(key: string, data: unknown): Environment | null 
   if (legacyKeys.length !== 1) return null;
   const preamble = legacyKeys[0];
   const packages = listedPackages(record[preamble]);
+  const listing = JSON.stringify([preamble, Object.entries(packages).sort(([a], [b]) => a.localeCompare(b))]);
   addRuntimePackages(packages, asRecord(record.runtime));
   if (Object.keys(packages).length === 0) return null;
   const id = idFromKey(key, "environment-");
@@ -164,6 +174,7 @@ export function readEnvironment(key: string, data: unknown): Environment | null 
   return {
     id,
     preamble,
+    listing,
     pythonVersion: numericVersion("python" in packages ? packages.python : preamble),
     packages,
     packagesOfInterest,
@@ -199,7 +210,8 @@ const UNKNOWN_ID = "unknown";
  * and environment by hash, and leave out the format version or the IDs altogether. */
 function readRun(key: string, data: unknown): { run: Run; results: Record<string, unknown> } | null {
   const record = asRecord(data);
-  const timestamp = asString(record.timestamp) ?? fromKey(key, "timestamp");
+  // Format 2 wrote its timestamps with underscores, as 2024_02_17_00_59_37.
+  const timestamp = (asString(record.timestamp) ?? fromKey(key, "timestamp"))?.replace(/_/g, "-") ?? null;
   if (timestamp === null) return null;
   const machineId = asString(record.machine_id) ?? asString(record.machine_hash) ?? fromKey(key, "machine");
   const environmentId =
@@ -209,7 +221,8 @@ function readRun(key: string, data: unknown): { run: Run; results: Record<string
       key,
       timestamp,
       commitHash: asString(record.commit_hash) ?? "",
-      environmentId: canonicalEnvironmentId(environmentId ?? UNKNOWN_ID),
+      environmentId: environmentId ?? UNKNOWN_ID,
+      environmentGroupId: environmentId ?? UNKNOWN_ID,
       machineId: machineId ?? UNKNOWN_ID,
       databaseVersion: asString(record.database_version) ?? UNKNOWN_ID,
     },
@@ -296,17 +309,17 @@ export function readDatabase(bundle: Bundle): Database {
   }
   inferModalities(samples);
   runs.sort((a, b) => a.timestamp.localeCompare(b.timestamp) || a.key.localeCompare(b.key));
-  return { machines, environments, runs, samples, skipped };
-}
-
-/** A short, readable name for an environment: its paper date, or its Python and PyNWB versions. */
-export function environmentLabel(environment: Environment | undefined, id: string): string {
-  const short = id.slice(0, 7);
-  if (!environment) return `unknown environment (${short})`;
-  if (environment.timepoint) return `${environment.timepoint} (${short})`;
-  const pynwb = environment.packagesOfInterest.pynwb;
-  const python = environment.pythonVersion ? `Python ${environment.pythonVersion}` : "Python ?";
-  return `${python}${pynwb ? `, PyNWB ${pynwb}` : ""} (${short})`;
+  const canonical = canonicalEnvironmentIds(environments.values());
+  for (const [id, to] of canonical) if (id !== to) environments.delete(id);
+  const firstRuns = new Map<string, string>();
+  for (const run of runs) {
+    run.environmentId = canonical.get(run.environmentId) ?? run.environmentId;
+    // Runs are in time order, so the first seen is the first run.
+    if (!firstRuns.has(run.environmentId)) firstRuns.set(run.environmentId, run.timestamp.slice(0, 10));
+  }
+  const { groups, groupOf } = groupEnvironments(environments.values(), canonical, firstRuns);
+  for (const run of runs) run.environmentGroupId = groupOf.get(run.environmentId) ?? run.environmentId;
+  return { machines, environments, environmentGroups: groups, runs, samples, skipped };
 }
 
 /** A short, readable name for a machine: its friendly name and the start of its ID. */

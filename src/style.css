@@ -701,8 +701,15 @@
   margin-top: 0;
 }
 
-.figure-table-view button {
-  margin-top: 0.75rem;
+#environments-page .card-heading button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* A table's download sits at its top right. */
+.table-download {
+  display: block;
+  margin: 0 0 0.5rem auto;
 }
 
 .data-table-wrapper {
@@ -733,9 +740,319 @@
   background: var(--card);
 }
 
+.data-table th.num,
 .data-table td.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* With a row of group headings over the column headings, the head sticks as one so neither row slides
+   under the other. Its lines are inset shadows: a collapsed border stays where the table drew it, so it
+   would leave a gap that the rows scrolled beneath show through. */
+.data-table.grouped thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--card);
+}
+
+.data-table.grouped th {
+  position: static;
+  top: auto;
+  border-bottom: none;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+.data-table .group-row th {
+  padding-bottom: 0.15rem;
+  box-shadow: none;
+}
+
+.data-table .group-row th.group {
+  box-shadow: inset 0 -2px 0 var(--border);
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* A value that changed from the one before it, as a package's version from one environment to the next. */
+.data-table td.changed {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+/* The software environments page is as wide as the screen allows, for a column per primary package. */
+body[data-page="environments"] {
+  --page-max-width: 1840px;
+}
+
+#environments-page .data-table-wrapper {
+  max-height: 70vh;
+}
+
+#environments-page .data-table {
+  font-size: 0.85rem;
+}
+
+/* Every column of the environments table starts at its left edge, counts included, so text and numbers
+   read alike across the row. */
+.environment-table .data-table th.num,
+.environment-table .data-table td.num {
+  text-align: left;
+}
+
+/* Each environment keeps its name in view as the table scrolls across. */
+.environment-table .data-table th:first-child,
+.environment-table .data-table td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--card);
+  font-weight: 600;
+}
+
+.environment-table .data-table th:first-child {
+  z-index: 1;
+}
+
+/* Benchmarks | Software environments, after dandi-compute-page's switch between its views: links, so each
+   page has an address. */
+.page-nav {
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 1.25rem;
+  flex-wrap: wrap;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.page-nav a {
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--muted);
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.page-nav a:hover {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+.page-nav a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--card);
+}
+
+.page-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* From ⇄ To, each named above its list, with the swap and the switch that hides unchanged packages on their line. */
+.environment-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.environment-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.environment-picker select {
+  min-width: 10rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+.environment-pickers .comparison-mode {
+  margin-left: auto;
+  min-height: 2rem;
+}
+
+/* After bbqs-uploader's "Compare with EMBER" switch: a slide switch over a semantic checkbox. */
+.switch-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.switch-toggle input {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 1.15rem;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--border);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.switch-toggle input::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 0.8rem;
+  height: 0.8rem;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 1px 2px var(--shadow);
+  transition: left 0.15s ease;
+}
+
+.switch-toggle input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.switch-toggle input:checked::after {
+  left: calc(100% - 0.8rem - 2px);
+}
+
+.switch-toggle input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-toggle input,
+  .switch-toggle input::after {
+    transition: none;
+  }
+}
+
+.swap-btn {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+}
+
+/* The comparison's kinds of change, each in the theme's own colour for it. */
+.change-upgraded {
+  --change: var(--ok);
+  --change-soft: var(--ok-soft);
+}
+
+.change-downgraded {
+  --change: var(--warn);
+  --change-soft: var(--warn-soft);
+}
+
+.change-added {
+  --change: var(--accent);
+  --change-soft: var(--accent-soft);
+}
+
+.change-removed {
+  --change: var(--err);
+  --change-soft: var(--err-soft);
+}
+
+.change-changed {
+  --change: var(--scan);
+  --change-soft: var(--scan-soft);
+}
+
+.change-same {
+  --change: var(--muted);
+}
+
+.comparison-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin: 0 0 0.6rem;
+  font-size: 0.88rem;
+}
+
+.change-chip {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--change-soft);
+  color: var(--change);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.comparison-table .comparison-section th {
+  position: static;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.comparison-count {
+  margin-left: 0.5rem;
+  font-weight: 400;
+}
+
+.comparison-package {
+  font-weight: 500;
+}
+
+.comparison-versions {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.version-old,
+.version-same {
+  color: var(--muted);
+}
+
+.version-arrow {
+  margin: 0 0.4rem;
+  color: var(--change);
+  font-family: var(--font);
+}
+
+.change-badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: var(--change-soft);
+  color: var(--change);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.change-same.change-badge {
+  background: none;
+  font-weight: 500;
+}
+
+.comparison-same .comparison-package {
+  color: var(--muted);
+  font-weight: 400;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  environmentLabel,
   latestRunDate,
   machineLabel,
   modalityOfObject,
@@ -9,6 +8,7 @@ import {
   readEnvironment,
   readMachine,
 } from "../../src/lib/database";
+import { environmentGroupLabel } from "../../src/lib/environments";
 import { readParityBundle } from "./helpers/parity";
 
 describe("readMachine", () => {
@@ -120,7 +120,9 @@ describe("readDatabase", () => {
 
   it("reads every kind of file", () => {
     expect(db.machines.size).toBe(4);
-    expect(db.environments.size).toBe(5);
+    // e833ef39 lists the same packages as the dated 42bfe711, which it counts as.
+    expect(db.environments.size).toBe(4);
+    expect(db.environments.has("e833ef393e1bef9cf9915915b1604a87c7b004dc")).toBe(false);
     expect(db.runs.length).toBeGreaterThan(20);
     expect(db.samples.length).toBeGreaterThan(1000);
     expect(db.runs.map((run) => run.timestamp)).toEqual([...db.runs.map((run) => run.timestamp)].sort());
@@ -151,7 +153,7 @@ describe("readDatabase", () => {
       },
       // No format version; the machine and environment named by hash.
       "results/timestamp-2024-02-17-00-59-37_machine-m-old_environment-e-old_results.json": {
-        timestamp: "2024-02-17-00-59-37",
+        timestamp: "2024_02_17_00_59_37",
         machine_hash: "m-old",
         environment_hash: "e-old",
         results: {
@@ -169,6 +171,7 @@ describe("readDatabase", () => {
       },
     });
     expect(older.skipped).toEqual({ unreadable: 0 });
+    expect(older.runs[0].timestamp).toBe("2024-02-17-00-59-37");
     expect(older.runs.map((run) => [run.machineId, run.environmentId, run.databaseVersion])).toEqual([
       ["m-old", "e-old", "unknown"],
       ["unknown", "e-2", "2.0.0"],
@@ -189,13 +192,10 @@ describe("readDatabase", () => {
       ),
     ).toBe("ExultantMoonflower (a853f2f)");
     expect(machineLabel(undefined, "1234567890")).toBe("unknown machine (1234567)");
-    const timepoint = db.environments.get("052cb4d925793bbbc270d9384a60bc24023025b7");
-    expect(environmentLabel(timepoint, "052cb4d925793bbbc270d9384a60bc24023025b7")).toBe("2025-09-01 (052cb4d)");
-    const other = db.environments.get("e833ef393e1bef9cf9915915b1604a87c7b004dc");
-    expect(environmentLabel(other, "e833ef393e1bef9cf9915915b1604a87c7b004dc")).toBe(
-      "Python 3.13.16, PyNWB 4.2.0 (e833ef3)",
-    );
-    expect(environmentLabel(undefined, "abcdefghij")).toBe("unknown environment (abcdefg)");
+    const timepoint = db.environmentGroups.get("052cb4d925793bbbc270d9384a60bc24023025b7");
+    expect(environmentGroupLabel(timepoint, "052cb4d925793bbbc270d9384a60bc24023025b7")).toBe("2025-09-01");
+    expect(timepoint?.contents).toMatch(/^Python 3\.11\.7 · PyNWB 3\.1\.2 · HDMF 4\.1\.0/);
+    expect(environmentGroupLabel(undefined, "abcdefghij")).toBe("unknown environment (abcdefg)");
     expect(latestRunDate(db.runs)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(latestRunDate([])).toBe(null);
   });

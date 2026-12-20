@@ -1,7 +1,7 @@
 // The method rankings: one heatmap per task, cells annotated with the mean, the fastest method of
 // each modality starred, as nwb-benchmarks' `plot_method_rankings` draws them.
 
-import type { Column } from "../../lib/csv";
+import type { Column } from "../../lib/tsv";
 import { formatG, formatSeconds } from "../../lib/format";
 import type { HeatmapPanel } from "../../lib/figures/rankings";
 import { methodLabel } from "../../lib/methods";

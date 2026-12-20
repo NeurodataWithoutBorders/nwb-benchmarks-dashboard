@@ -20,7 +20,7 @@ function figureCard(prefix: string) {
     plot: required<HTMLDivElement>(`${prefix}-plot`),
     tableView: required<HTMLDivElement>(`${prefix}-table-view`),
     table: required<HTMLDivElement>(`${prefix}-table`),
-    csvBtn: required<HTMLButtonElement>(`${prefix}-csv-btn`),
+    tsvBtn: required<HTMLButtonElement>(`${prefix}-tsv-btn`),
   };
 }
 
@@ -74,14 +74,36 @@ export function getElements() {
       viewChanges: required<HTMLInputElement>("versions-view-changes"),
       changesView: required<HTMLDivElement>("versions-changes-view"),
       changesTable: required<HTMLDivElement>("versions-changes-table"),
-      changesCsvBtn: required<HTMLButtonElement>("versions-changes-csv-btn"),
+      changesTsvBtn: required<HTMLButtonElement>("versions-changes-tsv-btn"),
     },
     incremental: {
       ...figureCard("incremental"),
       scale: required<HTMLSelectElement>("incremental-scale"),
       environments: required<HTMLSelectElement>("incremental-environments"),
     },
+    pages: {
+      benchmarks: required<HTMLDivElement>("benchmarks-page"),
+      environments: required<HTMLDivElement>("environments-page"),
+      benchmarksLink: required<HTMLAnchorElement>("page-link-benchmarks"),
+      environmentsLink: required<HTMLAnchorElement>("page-link-environments"),
+    },
+    environments: {
+      card: required<HTMLElement>("environments-card"),
+      compareCard: required<HTMLElement>("environments-compare-card"),
+      note: required<HTMLParagraphElement>("environments-note"),
+      table: required<HTMLDivElement>("environments-table"),
+      tsvBtn: required<HTMLButtonElement>("environments-tsv-btn"),
+      compareFrom: required<HTMLSelectElement>("environments-compare-from"),
+      compareTo: required<HTMLSelectElement>("environments-compare-to"),
+      compareSwap: required<HTMLButtonElement>("environments-compare-swap"),
+      compareSummary: required<HTMLParagraphElement>("environments-compare-summary"),
+      compareHideSame: required<HTMLInputElement>("environments-compare-hide-same"),
+      compareNote: required<HTMLParagraphElement>("environments-compare-note"),
+      compareTable: required<HTMLDivElement>("environments-compare-table"),
+      compareTsvBtn: required<HTMLButtonElement>("environments-compare-tsv-btn"),
+    },
   };
 }
 
 export type AppElements = ReturnType<typeof getElements>;
+export type EnvironmentsElements = AppElements["environments"];

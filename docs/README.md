@@ -33,6 +33,15 @@ Free text has to appear in one of a record's values.
 The suggestions explain what the search could not use, with examples drawn from the data.
 The language is `src/lib/search.ts`; the search is kept in the URL as `?q=`.
 
+## Software environments
+
+An environment file is named by a hash of its contents, so the same packages turn up under several IDs: re-hashed when the file gained its `runtime` section, or built for another platform with other transitive versions.
+Files whose package lists are identical count as one, under the paper's dated ID where one of them is dated.
+Environments with the same Python and the same versions of every package the analysis tracks (`PACKAGES_OF_INTEREST` in `src/lib/curation.ts`, the libraries the benchmarks call directly and those they call through) form one software environment, whatever their platform, which `os:` still tells apart.
+A software environment is named by a date: the paper's, where it holds a dated environment, else the day it first ran, with ` (2)` and on for others that first ran the same day.
+`environment:` finds one by its name or by the start of any of its files' IDs; `src/lib/environments.ts` holds the rule.
+The Software environments page (`?view=environments`, after dandi-compute-page's `?view=` pages) lists the environments a search selects, one row each with their Python and primary package versions, and compares the full package lists of any two (`src/lib/environmentDetails.ts`).
+
 ## Older results formats
 
 The dashboard reads every record in the bundle, including those written before format 3.0.0, which `generate_figures` leaves out.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { downloadCsv, downloadText, fillTable } from "../../src/ui/table";
+import { downloadTsv, downloadText, fillTable } from "../../src/ui/table";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -42,6 +42,64 @@ describe("fillTable", () => {
       ["d", "–", "no", "custom"],
     ]);
     expect(container.querySelector("td.num")?.textContent).toBe("1.235");
+    expect(container.querySelector("table")?.className).toBe("data-table");
+  });
+
+  it("lines a heading up with its column's numbers, empty cells included", () => {
+    const container = document.createElement("div");
+    fillTable(
+      container,
+      [
+        { label: "Name", value: (row: { name: string; count: number | null }) => row.name },
+        { label: "Count", value: (row) => row.count },
+        { label: "Nothing", value: () => null },
+      ],
+      [
+        { name: "a", count: 3 },
+        { name: "b", count: null },
+      ],
+    );
+    expect([...container.querySelectorAll("th")].map((cell) => cell.className)).toEqual(["", "num", ""]);
+    expect([...container.querySelectorAll("tbody tr")].map((row) => row.children[1].className)).toEqual(["num", "num"]);
+  });
+
+  it("spans each run of grouped columns with its group's heading, blank over the others", () => {
+    const container = document.createElement("div");
+    const column = (label: string, group?: string) => ({ label, value: () => label, group });
+    fillTable(
+      container,
+      [column("A"), column("B", "Pair"), column("C", "Pair"), column("D"), column("E", "Single")],
+      [{}],
+    );
+    expect(container.querySelector("table")?.className).toBe("data-table grouped");
+    const [groups, headings] = [...container.querySelectorAll("thead tr")];
+    expect(groups.className).toBe("group-row");
+    expect(
+      [...groups.children].map((cell) => [cell.className, cell.textContent, (cell as HTMLTableCellElement).colSpan]),
+    ).toEqual([
+      ["", "", 1],
+      ["group", "Pair", 2],
+      ["", "", 1],
+      ["group", "Single", 1],
+    ]);
+    expect([...headings.children].map((cell) => cell.textContent)).toEqual(["A", "B", "C", "D", "E"]);
+  });
+
+  it("marks the cells a column highlights", () => {
+    const container = document.createElement("div");
+    fillTable(
+      container,
+      [
+        { label: "Name", value: (row: { name: string; version: number }) => row.name, highlight: () => false },
+        { label: "Version", value: (row) => row.version, highlight: (row) => row.name === "b" },
+      ],
+      [
+        { name: "a", version: 1 },
+        { name: "b", version: 2 },
+      ],
+    );
+    const classes = [...container.querySelectorAll("tbody td")].map((cell) => cell.className);
+    expect(classes).toEqual(["", "num", "", "num changed"]);
   });
 });
 
@@ -51,7 +109,7 @@ describe("downloads", () => {
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     downloadText("a.txt", "hello", "text/plain");
-    downloadCsv("b.csv", [{ label: "A", value: (row: number) => row }], [1]);
+    downloadTsv("b.tsv", [{ label: "A", value: (row: number) => row }], [1]);
     expect(click).toHaveBeenCalledTimes(2);
     expect(createObjectURL).toHaveBeenCalledTimes(2);
     expect(document.querySelector("a")).toBeNull();

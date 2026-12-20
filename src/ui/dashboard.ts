@@ -1,10 +1,11 @@
-// The dashboard once results are loaded: the summary, the search, and the four figure cards, each
-// recomputed from the filtered data whenever the search or its own controls change. The manuscript's
-// figures are a search like any other, which the header's toggle sets (and the old `?manuscript` link
-// leads to); while the search is that one, the toggle shows as on and the panels are lettered.
+// The dashboard once results are loaded: the summary, the search, and one of two pages, the four figure
+// cards or (at `?view=environments`) the software environments, each recomputed from the filtered data
+// whenever the search or its own controls change. The manuscript's figures are a search like any other,
+// which the header's toggle sets (and the old `?manuscript` link leads to); while the search is that one,
+// the toggle shows as on and the panels are lettered.
 
 import { h } from "@brain-bbqs/ui";
-import type { Column } from "../lib/csv";
+import type { Column } from "../lib/tsv";
 import { latestRunDate, type Database } from "../lib/database";
 import { familyFromSearch, familySearch, isFamilyView, showsFamily, type FamilyView } from "../lib/families";
 import { incrementalSlicing } from "../lib/figures/incremental";
@@ -28,11 +29,13 @@ import {
   type Totals,
 } from "../lib/filters";
 import { NETWORK_METRIC_LABELS } from "../lib/methods";
+import { pageFromSearch, pageSearch, pageTitle, type Page } from "../lib/pages";
 import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery, type SearchIndex } from "../lib/search";
 import { resultsFolderUrl, totalSourceLink } from "../lib/sourceLinks";
 import { clearFigure, drawFigure, emptyFigure, type FigureOptions, type FigureSpec } from "./charts/plot";
 import { readTheme } from "./charts/theme";
 import type { AppElements, FigureCardElements } from "./elements";
+import { createEnvironmentsPage } from "./environments";
 import { INCREMENTAL_COLUMNS, incrementalFigure, incrementalRows, type TimeAxis } from "./figures/incremental";
 import { RANKINGS_COLUMNS, rankingsFigure, rankingsRows, type HeatmapScale } from "./figures/rankings";
 import { TRAFFIC_COLUMNS, trafficFigure, trafficRows } from "./figures/traffic";
@@ -45,7 +48,7 @@ import {
 } from "./figures/versions";
 import { initSearch } from "./search";
 import { initSettings } from "./settings";
-import { downloadCsv, fillTable } from "./table";
+import { downloadTsv, fillTable } from "./table";
 
 /** Where the modebar's "View source data on GitHub" button goes: the records every figure is drawn from. */
 export const SOURCE_DATA_URL = resultsFolderUrl("results");
@@ -181,8 +184,8 @@ export function createDashboard(
     if (card.viewPlot.checked)
       drawFigure(card.plot, rows.length ? build(options) : emptyFigure(options.theme, empty), name, SOURCE_DATA_URL);
     fillTable(card.table, columns, rows);
-    card.csvBtn.disabled = rows.length === 0;
-    card.csvBtn.onclick = () => downloadCsv(`${name}.csv`, columns, rows);
+    card.tsvBtn.disabled = rows.length === 0;
+    card.tsvBtn.onclick = () => downloadTsv(`${name}.tsv`, columns, rows);
   }
 
   function renderRankingsCard(data: Dataset): void {
@@ -239,9 +242,9 @@ export function createDashboard(
     }
     const changes = versionChangeRows(figure);
     fillTable(card.changesTable, VERSION_CHANGES_COLUMNS, changes);
-    card.changesCsvBtn.disabled = changes.length === 0;
-    card.changesCsvBtn.onclick = () =>
-      downloadCsv("performance-across-versions-changes.csv", VERSION_CHANGES_COLUMNS, changes);
+    card.changesTsvBtn.disabled = changes.length === 0;
+    card.changesTsvBtn.onclick = () =>
+      downloadTsv("performance-across-versions-changes.tsv", VERSION_CHANGES_COLUMNS, changes);
   }
 
   function renderIncrementalCard(data: Dataset): void {
@@ -304,6 +307,27 @@ export function createDashboard(
     }
   }
 
+  const environmentsPage = createEnvironmentsPage(els.environments);
+
+  /** Shows the URL's page, and points each page's link at it with the search as it stands. */
+  function describePages(): Page {
+    const page = pageFromSearch(location.search);
+    els.pages.benchmarks.hidden = page !== "benchmarks";
+    els.pages.environments.hidden = page !== "environments";
+    document.body.dataset.page = page;
+    document.title = pageTitle(page);
+    const links: [Page, HTMLAnchorElement][] = [
+      ["benchmarks", els.pages.benchmarksLink],
+      ["environments", els.pages.environmentsLink],
+    ];
+    for (const [each, link] of links) {
+      link.href = `${location.pathname}${pageSearch(each, location.search)}${location.hash}`;
+      if (each === page) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    return page;
+  }
+
   function renderSummary(shown: Dataset): void {
     const totals = datasetTotals(shown);
     const row = h("tr");
@@ -339,22 +363,24 @@ export function createDashboard(
     );
     els.manuscriptTooltipText.textContent = on
       ? "The search selects the records the manuscript draws its figures from, panels lettered."
-      : "Searches for the records the NWB Benchmarks manuscript draws its figures from.";
+      : "Search for the exact combination of records used in the official manuscript.";
   }
 
-  /** The switch follows the URL, and is hidden while the search is the manuscript's. */
-  function describeFamilySwitch(): void {
+  /** The switch follows the URL, and is hidden while the search is the manuscript's or the page has no figures. */
+  function describeFamilySwitch(page: Page): void {
     const view = familyFromSearch(location.search);
     for (const radio of familyRadios) radio.checked = radio.value === view;
-    els.family.switch.hidden = manuscript;
+    els.family.switch.hidden = manuscript || page !== "benchmarks";
   }
 
   function renderAll(): void {
     if (!db || !dataset) return;
+    const page = describePages();
     describeManuscriptToggle();
-    describeFamilySwitch();
+    describeFamilySwitch(page);
     renderSummary(dataset);
-    for (const renderer of renderers) renderFigure(...renderer);
+    if (page === "environments") environmentsPage.render(db, dataset);
+    else for (const renderer of renderers) renderFigure(...renderer);
   }
 
   function navigate(search: string): void {
@@ -422,6 +448,20 @@ export function createDashboard(
     for (const [radio] of views) radio.addEventListener("change", showView);
   }
 
+  // A page's link switches in place, keeping the loaded results; Back and Forward return to the page and search
+  // their address holds.
+  for (const link of [els.pages.benchmarksLink, els.pages.environmentsLink]) {
+    link.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.pushState(null, "", link.href);
+      renderAll();
+    });
+  }
+  window.addEventListener("popstate", () => {
+    if (db) showLocation();
+  });
+
   els.summary.refreshBtn.addEventListener("click", () => {
     const button = els.summary.refreshBtn;
     button.disabled = true;
@@ -473,6 +513,11 @@ export function createDashboard(
     search.setIndex(index, loaded);
     const latest = latestRunDate(loaded.runs);
     els.summary.updated.textContent = latest ? `Last updated ${latest}` : "";
+    showLocation();
+  }
+
+  /** The page and search the address holds. */
+  function showLocation(): void {
     if (isManuscriptSearch(location.search)) showManuscript();
     else {
       const query = queryFromSearch(location.search);
