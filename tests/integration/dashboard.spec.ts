@@ -123,6 +123,22 @@ test.describe("the dashboard", () => {
     await expect(page.locator("#rankings-plot.js-plotly-plot .main-svg").first()).toBeVisible();
   });
 
+  test("opens the machines page from the header's count, keeping the search", async ({ page }) => {
+    await page.goto("/?test&mock_data&q=environment%3A2026-01-20");
+    await expect(page.locator("#rankings-plot.js-plotly-plot .main-svg").first()).toBeVisible();
+    await page.locator('#summary-totals a[title="Show these machines"]').click();
+    await expect(page).toHaveURL(/\?test&mock_data&q=environment%3A2026-01-20&view=machines$/);
+    await expect(page).toHaveTitle("Machines · NWB Benchmarks Dashboard");
+    await expect(page.locator("#benchmarks-page")).toBeHidden();
+    await expect(page.locator("#page-link-machines")).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("#machines-table tbody tr")).toHaveCount(1);
+    await expect(page.locator("#machines-table tbody tr td").first()).toHaveText("TestInjectionMachine");
+
+    await page.goBack();
+    await expect(page.locator("#machines-page")).toBeHidden();
+    await expect(page.locator("#rankings-plot.js-plotly-plot .main-svg").first()).toBeVisible();
+  });
+
   test("shows the manuscript's figures from the header, and leaves them for a search", async ({ page }) => {
     await serveParityBundle(page);
     await page.goto("/");

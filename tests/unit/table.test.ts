@@ -63,6 +63,24 @@ describe("fillTable", () => {
     expect([...container.querySelectorAll("tbody tr")].map((row) => row.children[1].className)).toEqual(["num", "num"]);
   });
 
+  it("links a cell where its column gives an address, in a new tab", () => {
+    const container = document.createElement("div");
+    fillTable(
+      container,
+      [{ label: "Name", value: (row: string) => row, link: (row) => (row === "a" ? "https://example.org/a" : null) }],
+      ["a", "b"],
+    );
+    const cells = [...container.querySelectorAll("tbody td")];
+    const link = cells[0].querySelector("a");
+    expect([link?.textContent, link?.href, link?.target, link?.rel]).toEqual([
+      "a",
+      "https://example.org/a",
+      "_blank",
+      "noopener",
+    ]);
+    expect([cells[1].querySelector("a"), cells[1].textContent]).toEqual([null, "b"]);
+  });
+
   it("spans each run of grouped columns with its group's heading, blank over the others", () => {
     const container = document.createElement("div");
     const column = (label: string, group?: string) => ({ label, value: () => label, group });

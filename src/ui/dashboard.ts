@@ -31,11 +31,12 @@ import {
 import { NETWORK_METRIC_LABELS } from "../lib/methods";
 import { pageFromSearch, pageSearch, pageTitle, type Page } from "../lib/pages";
 import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery, type SearchIndex } from "../lib/search";
-import { resultsFolderUrl, totalSourceLink } from "../lib/sourceLinks";
+import { recordsSourceLink, resultsFolderUrl } from "../lib/sourceLinks";
 import { clearFigure, drawFigure, emptyFigure, type FigureOptions, type FigureSpec } from "./charts/plot";
 import { readTheme } from "./charts/theme";
 import type { AppElements, FigureCardElements } from "./elements";
 import { createEnvironmentsPage } from "./environments";
+import { createMachinesPage } from "./machines";
 import { INCREMENTAL_COLUMNS, incrementalFigure, incrementalRows, type TimeAxis } from "./figures/incremental";
 import { RANKINGS_COLUMNS, rankingsFigure, rankingsRows, type HeatmapScale } from "./figures/rankings";
 import { TRAFFIC_COLUMNS, trafficFigure, trafficRows } from "./figures/traffic";
@@ -60,6 +61,12 @@ const TOTALS: [keyof Totals, string][] = [
   ["benchmarks", "Benchmarks"],
   ["cases", "Test cases"],
 ];
+
+/** The totals that open the page listing what they count, and the link's title. */
+const TOTAL_PAGES: Partial<Record<keyof Totals, [Page, string]>> = {
+  machines: ["machines", "Show these machines"],
+  environments: ["environments", "Show these software environments"],
+};
 
 function fillSelect(select: HTMLSelectElement, options: [string, string][], value: string): void {
   select.replaceChildren(
@@ -307,24 +314,39 @@ export function createDashboard(
     }
   }
 
+  const machinesPage = createMachinesPage(els.machines);
   const environmentsPage = createEnvironmentsPage(els.environments);
+  const pages: [Page, HTMLDivElement, HTMLAnchorElement][] = [
+    ["benchmarks", els.pages.benchmarks, els.pages.benchmarksLink],
+    ["machines", els.pages.machines, els.pages.machinesLink],
+    ["environments", els.pages.environments, els.pages.environmentsLink],
+  ];
+
+  function pageHref(page: Page): string {
+    return `${location.pathname}${pageSearch(page, location.search)}${location.hash}`;
+  }
+
+  /** A link to a page switches in place, keeping the loaded results; one opened with a modifier is the browser's. */
+  function openInPlace(link: HTMLAnchorElement): void {
+    link.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.pushState(null, "", link.href);
+      renderAll();
+    });
+  }
 
   /** Shows the URL's page, and points each page's link at it with the search as it stands. */
   function describePages(): Page {
     const page = pageFromSearch(location.search);
-    els.pages.benchmarks.hidden = page !== "benchmarks";
-    els.pages.environments.hidden = page !== "environments";
-    document.body.dataset.page = page;
-    document.title = pageTitle(page);
-    const links: [Page, HTMLAnchorElement][] = [
-      ["benchmarks", els.pages.benchmarksLink],
-      ["environments", els.pages.environmentsLink],
-    ];
-    for (const [each, link] of links) {
-      link.href = `${location.pathname}${pageSearch(each, location.search)}${location.hash}`;
+    for (const [each, div, link] of pages) {
+      div.hidden = each !== page;
+      link.href = pageHref(each);
       if (each === page) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
+    document.body.dataset.page = page;
+    document.title = pageTitle(page);
     return page;
   }
 
@@ -336,13 +358,21 @@ export function createDashboard(
         const item = row.cloneNode() as HTMLTableRowElement;
         const count = totals[key].toLocaleString("en-US");
         const cell = h("td");
-        if (key === "runs" || key === "machines" || key === "environments") {
-          const source = totalSourceLink(key, shown.runs);
+        const page = TOTAL_PAGES[key];
+        if (key === "runs") {
+          const source = recordsSourceLink(shown.runs);
           const link = h("a", "totals-link", count);
           link.href = source.url;
           link.target = "_blank";
           link.rel = "noopener";
           link.title = source.title;
+          cell.append(link);
+        } else if (page) {
+          const [target, title] = page;
+          const link = h("a", "totals-link", count);
+          link.href = pageHref(target);
+          link.title = title;
+          openInPlace(link);
           cell.append(link);
         } else {
           cell.textContent = count;
@@ -379,7 +409,8 @@ export function createDashboard(
     describeManuscriptToggle();
     describeFamilySwitch(page);
     renderSummary(dataset);
-    if (page === "environments") environmentsPage.render(db, dataset);
+    if (page === "machines") machinesPage.render(dataset);
+    else if (page === "environments") environmentsPage.render(db, dataset);
     else for (const renderer of renderers) renderFigure(...renderer);
   }
 
@@ -448,16 +479,8 @@ export function createDashboard(
     for (const [radio] of views) radio.addEventListener("change", showView);
   }
 
-  // A page's link switches in place, keeping the loaded results; Back and Forward return to the page and search
-  // their address holds.
-  for (const link of [els.pages.benchmarksLink, els.pages.environmentsLink]) {
-    link.addEventListener("click", (event) => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      history.pushState(null, "", link.href);
-      renderAll();
-    });
-  }
+  // Back and Forward return to the page and search their address holds.
+  for (const [, , link] of pages) openInPlace(link);
   window.addEventListener("popstate", () => {
     if (db) showLocation();
   });

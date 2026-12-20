@@ -701,6 +701,7 @@
   margin-top: 0;
 }
 
+#machines-page .card-heading button,
 #environments-page .card-heading button {
   flex-shrink: 0;
   white-space: nowrap;
@@ -783,40 +784,48 @@
   font-weight: 600;
 }
 
-/* The software environments page is as wide as the screen allows, for a column per primary package. */
+/* The machines and software environments pages are as wide as the screen allows, for a column per hardware
+   detail or primary package. */
+body[data-page="machines"],
 body[data-page="environments"] {
   --page-max-width: 1840px;
 }
 
+#machines-page .data-table-wrapper,
 #environments-page .data-table-wrapper {
   max-height: 70vh;
 }
 
+#machines-page .data-table,
 #environments-page .data-table {
   font-size: 0.85rem;
 }
 
-/* Every column of the environments table starts at its left edge, counts included, so text and numbers
-   read alike across the row. */
-.environment-table .data-table th.num,
-.environment-table .data-table td.num {
+/* Every column starts at its left edge, counts included, so text and numbers read alike across the row. */
+.details-table .data-table th.num,
+.details-table .data-table td.num {
   text-align: left;
 }
 
-/* Each environment keeps its name in view as the table scrolls across. */
-.environment-table .data-table th:first-child,
-.environment-table .data-table td:first-child {
+/* Each row keeps its name in view as the table scrolls across. */
+.details-table .data-table th:first-child,
+.details-table .data-table td:first-child {
   position: sticky;
   left: 0;
   background: var(--card);
   font-weight: 600;
 }
 
-.environment-table .data-table th:first-child {
+.details-table .data-table th:first-child {
   z-index: 1;
 }
 
-/* Benchmarks | Software environments, after dandi-compute-page's switch between its views: links, so each
+.details-table .data-table td a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+/* Benchmarks | Machines | Software environments, after dandi-compute-page's switch between its views: links, so each
    page has an address. */
 .page-nav {
   display: flex;

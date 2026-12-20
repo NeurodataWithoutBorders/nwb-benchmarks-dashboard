@@ -67,14 +67,17 @@ describe("main.ts boot", () => {
     expect(window.location.search).toBe("");
   });
 
-  it("links the record, machine and environment counts to their folders on GitHub", () => {
-    const links = [...el<HTMLTableElement>("summary-totals").querySelectorAll<HTMLAnchorElement>("a.totals-link")];
-    expect(links.map((link) => link.href)).toEqual(
-      ["results", "machines", "environments"].map(
-        (folder) => `https://github.com/NeurodataWithoutBorders/nwb-benchmarks-results/tree/HEAD/${folder}`,
-      ),
-    );
-    expect(links.every((link) => link.target === "_blank" && link.rel === "noopener")).toBe(true);
+  it("links the record count to the records on GitHub, and the machine and environment counts to their pages", () => {
+    const [records, machines, environments] = [
+      ...el<HTMLTableElement>("summary-totals").querySelectorAll<HTMLAnchorElement>("a.totals-link"),
+    ];
+    expect(records.href).toBe("https://github.com/NeurodataWithoutBorders/nwb-benchmarks-results/tree/HEAD/results");
+    expect([records.target, records.rel]).toEqual(["_blank", "noopener"]);
+    expect([machines.href, environments.href].map((href) => new URL(href).search)).toEqual([
+      "?view=machines",
+      "?view=environments",
+    ]);
+    expect([machines.target, environments.target]).toEqual(["", ""]);
   });
 
   it("draws every figure with Plotly, unlettered outside the manuscript's search", () => {

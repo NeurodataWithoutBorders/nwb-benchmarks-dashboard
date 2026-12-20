@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+// Boots under `?test&mock_data&view=machines`: the Machines page, reached too from the header's count.
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { bootMain, dashboardShown, el, search } from "./helpers/mainHarness";
+
+const rows = (id: string): string[][] =>
+  [...el(id).querySelectorAll("tbody tr")].map((row) => [...row.children].map((cell) => cell.textContent));
+
+const countLink = (title: string): HTMLAnchorElement => {
+  const link = el("summary-totals").querySelector<HTMLAnchorElement>(`a[title="${title}"]`);
+  if (!link) throw new Error(`no count links to "${title}"`);
+  return link;
+};
+
+beforeAll(async () => {
+  await bootMain("?test&mock_data&view=machines");
+  await dashboardShown();
+});
+
+describe("main.ts boot with ?view=machines", () => {
+  it("shows the machines page, wide, without the figures or their family switch", () => {
+    expect(el("machines-page").hidden).toBe(false);
+    expect(el("benchmarks-page").hidden).toBe(true);
+    expect(el("environments-page").hidden).toBe(true);
+    expect(el("family-switch").hidden).toBe(true);
+    expect(el("page-link-machines").getAttribute("aria-current")).toBe("page");
+    expect(document.body.dataset.page).toBe("machines");
+    expect(document.title).toBe("Machines · NWB Benchmarks Dashboard");
+  });
+
+  it("lists the search's machine with its hardware, linked to its file on GitHub", () => {
+    expect(rows("machines-table")).toEqual([
+      [
+        "TestInjectionMachine",
+        "test-injection-machine",
+        expect.stringMatching(/^\d+$/) as unknown as string,
+        expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) as unknown as string,
+        expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) as unknown as string,
+        "TestOS-1.0-x86_64",
+        "Test Injection CPU",
+        "8",
+        "32",
+        "–",
+        "–",
+      ],
+    ]);
+    expect(el("machines-table").querySelector("a")?.href).toBe(
+      "https://github.com/NeurodataWithoutBorders/nwb-benchmarks-results/blob/HEAD/machines/machine-test-injection-machine.json",
+    );
+    expect(el("machines-note").hidden).toBe(true);
+  });
+
+  it("downloads the table as TSV", () => {
+    const createObjectURL = vi.fn(() => "blob:x");
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    el("machines-tsv-btn").click();
+    expect(click).toHaveBeenCalledTimes(1);
+    click.mockRestore();
+  });
+
+  it("follows the search, and says so where it selects nothing", () => {
+    search("machine:nobody");
+    expect(el("machines-note").textContent).toBe("No records match the search.");
+    expect(el<HTMLButtonElement>("machines-tsv-btn").disabled).toBe(true);
+    search("");
+    expect(el("machines-note").hidden).toBe(true);
+  });
+
+  it("opens the environments and machines pages from the header's counts, keeping the search", () => {
+    expect(countLink("Show these software environments").href).toMatch(/\?test&mock_data&view=environments$/);
+    countLink("Show these software environments").dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true }),
+    );
+    expect(window.location.search).toBe("?test&mock_data&view=environments");
+    expect(el("environments-page").hidden).toBe(false);
+    expect(el("machines-page").hidden).toBe(true);
+    countLink("Show these machines").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(window.location.search).toBe("?test&mock_data&view=machines");
+    expect(el("machines-page").hidden).toBe(false);
+  });
+});

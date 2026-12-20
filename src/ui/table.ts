@@ -52,7 +52,17 @@ export function fillTable<T>(container: HTMLElement, columns: readonly Column<T>
         typeof value === "number" || numeric[index] ? "num" : "",
         column.highlight?.(row) ? "changed" : "",
       ];
-      tr.append(h("td", classes.join(" ").trim() || null, column.format ? column.format(value) : display(value)));
+      const text = column.format ? column.format(value) : display(value);
+      const cell = h("td", classes.join(" ").trim() || null);
+      const href = column.link?.(row);
+      if (href) {
+        const link = h("a", null, text);
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener";
+        cell.append(link);
+      } else cell.textContent = text;
+      tr.append(cell);
     }
     table.tBodies[0].append(tr);
   }

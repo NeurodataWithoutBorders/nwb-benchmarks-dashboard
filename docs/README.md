@@ -42,6 +42,13 @@ A software environment is named by a date: the paper's, where it holds a dated e
 `environment:` finds one by its name or by the start of any of its files' IDs; `src/lib/environments.ts` holds the rule.
 The Software environments page (`?view=environments`, after dandi-compute-page's `?view=` pages) lists the environments a search selects, one row each with their Python and primary package versions, and compares the full package lists of any two (`src/lib/environmentDetails.ts`).
 
+## Machines
+
+A machine file is named by a hash of everything nwb-benchmarks records about the machine, so one computer turns up under several IDs: re-hashed when ASV's machine name or platform string changed, or when macOS's dynamically allocated swap did.
+The dashboard counts each ID as a machine, as nwb-benchmarks does, until that data model changes upstream (NeurodataWithoutBorders/nwb-benchmarks#229).
+The Machines page (`?view=machines`) lists the machines a search selects, one row each with what its machine file records; those with the same system, architecture, CPU, core count and memory sit together, and a value that differs from the machine above in the same set is marked (`src/lib/machineDetails.ts`).
+The header's Machines and Environments counts open these two pages, keeping the search; its Records count still opens the records on GitHub.
+
 ## Older results formats
 
 The dashboard reads every record in the bundle, including those written before format 3.0.0, which `generate_figures` leaves out.

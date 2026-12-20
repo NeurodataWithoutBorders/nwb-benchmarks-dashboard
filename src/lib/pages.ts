@@ -1,18 +1,20 @@
-// The dashboard's pages, as dandi-compute-page splits its own: the benchmarks' figures, and
-// `?view=environments`, the software environments the search selects with their packages side by side.
+// The dashboard's pages, as dandi-compute-page splits its own: the benchmarks' figures, `?view=machines`,
+// the machines the search selects with their hardware, and `?view=environments`, the software environments
+// it selects with their packages side by side.
 
-export type Page = "benchmarks" | "environments";
+export type Page = "benchmarks" | "machines" | "environments";
 
-export const PAGES: [Page, string][] = [
-  ["benchmarks", "Benchmarks"],
-  ["environments", "Software environments"],
-];
+const PAGE_LABELS: Record<Page, string> = {
+  benchmarks: "Benchmarks",
+  machines: "Machines",
+  environments: "Software environments",
+};
 
-/** `?view=environments`; absent means the benchmarks. */
+/** `?view=machines` or `?view=environments`; absent means the benchmarks. */
 export const PAGE_PARAM = "view";
 
 export function isPage(value: string | null): value is Page {
-  return PAGES.some(([page]) => page === value);
+  return value !== null && Object.hasOwn(PAGE_LABELS, value);
 }
 
 export function pageFromSearch(search: string): Page {
@@ -31,5 +33,5 @@ export function pageSearch(page: Page, search: string): string {
 
 /** The browser tab's title on a page. */
 export function pageTitle(page: Page): string {
-  return page === "environments" ? "Software environments · NWB Benchmarks Dashboard" : "NWB Benchmarks Dashboard";
+  return page === "benchmarks" ? "NWB Benchmarks Dashboard" : `${PAGE_LABELS[page]} · NWB Benchmarks Dashboard`;
 }

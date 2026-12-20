@@ -11,6 +11,8 @@ export interface Column<T> {
   highlight?: (row: T) => boolean;
   /** A heading the on-page table spans over this column and its neighbours with the same group. */
   group?: string;
+  /** Where the on-page table's cell links to, in a new tab; the TSV carries the value alone. */
+  link?: (row: T) => string | null;
 }
 
 function tsvCell(value: CellValue): string {

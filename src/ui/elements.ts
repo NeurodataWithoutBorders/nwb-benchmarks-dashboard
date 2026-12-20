@@ -83,9 +83,17 @@ export function getElements() {
     },
     pages: {
       benchmarks: required<HTMLDivElement>("benchmarks-page"),
+      machines: required<HTMLDivElement>("machines-page"),
       environments: required<HTMLDivElement>("environments-page"),
       benchmarksLink: required<HTMLAnchorElement>("page-link-benchmarks"),
+      machinesLink: required<HTMLAnchorElement>("page-link-machines"),
       environmentsLink: required<HTMLAnchorElement>("page-link-environments"),
+    },
+    machines: {
+      card: required<HTMLElement>("machines-card"),
+      note: required<HTMLParagraphElement>("machines-note"),
+      table: required<HTMLDivElement>("machines-table"),
+      tsvBtn: required<HTMLButtonElement>("machines-tsv-btn"),
     },
     environments: {
       card: required<HTMLElement>("environments-card"),
@@ -107,3 +115,4 @@ export function getElements() {
 
 export type AppElements = ReturnType<typeof getElements>;
 export type EnvironmentsElements = AppElements["environments"];
+export type MachinesElements = AppElements["machines"];

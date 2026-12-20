@@ -5,8 +5,10 @@ describe("pages", () => {
   it.each([
     ["", "benchmarks"],
     ["?view=environments", "environments"],
+    ["?view=machines", "machines"],
     ["?q=machine%3Aa&view=environments", "environments"],
     ["?view=nonsense", "benchmarks"],
+    ["?view=toString", "benchmarks"],
   ])("reads %s as %s", (search, page) => {
     expect(pageFromSearch(search)).toBe(page);
   });
@@ -20,6 +22,7 @@ describe("pages", () => {
 
   it("names each page in the tab's title", () => {
     expect(pageTitle("benchmarks")).toBe("NWB Benchmarks Dashboard");
+    expect(pageTitle("machines")).toBe("Machines · NWB Benchmarks Dashboard");
     expect(pageTitle("environments")).toBe("Software environments · NWB Benchmarks Dashboard");
     expect(isPage(null)).toBe(false);
   });

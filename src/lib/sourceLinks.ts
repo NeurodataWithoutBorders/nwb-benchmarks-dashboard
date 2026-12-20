@@ -15,28 +15,13 @@ export function resultsFolderUrl(folder: string): string {
   return `${RESULTS_REPOSITORY_URL}/tree/HEAD/${folder}`;
 }
 
-export type LinkedTotal = "runs" | "machines" | "environments";
-
 export interface SourceLink {
   url: string;
   title: string;
 }
 
-/** Where a total's records live: the one file when the selection holds exactly one, else its folder.
- * Environment ids are curated after reading, so an environment links to its folder only. */
-export function totalSourceLink(total: LinkedTotal, runs: readonly Run[]): SourceLink {
-  if (total === "runs") {
-    if (runs.length === 1) return { url: resultsFileUrl(runs[0].key), title: "This record on GitHub" };
-    return { url: resultsFolderUrl("results"), title: "All records on GitHub" };
-  }
-  if (total === "machines") {
-    const ids = new Set(runs.map((run) => run.machineId));
-    if (ids.size === 1) {
-      const [id] = ids;
-      if (id !== "unknown")
-        return { url: resultsFileUrl(`machines/machine-${id}.json`), title: "This machine on GitHub" };
-    }
-    return { url: resultsFolderUrl("machines"), title: "All machines on GitHub" };
-  }
-  return { url: resultsFolderUrl("environments"), title: "All environments on GitHub" };
+/** Where the selection's records live: the one file when it holds exactly one, else the folder of them all. */
+export function recordsSourceLink(runs: readonly Run[]): SourceLink {
+  if (runs.length === 1) return { url: resultsFileUrl(runs[0].key), title: "This record on GitHub" };
+  return { url: resultsFolderUrl("results"), title: "All records on GitHub" };
 }
