@@ -24,9 +24,8 @@ export function fillTable<T>(container: HTMLElement, columns: readonly Column<T>
     const tr = h("tr");
     for (const column of columns) {
       const value = column.value(row);
-      tr.append(
-        h("td", typeof value === "number" ? "num" : null, column.format ? column.format(value) : display(value)),
-      );
+      const classes = [typeof value === "number" ? "num" : "", column.highlight?.(row) ? "changed" : ""];
+      tr.append(h("td", classes.join(" ").trim() || null, column.format ? column.format(value) : display(value)));
     }
     table.tBodies[0].append(tr);
   }

@@ -81,6 +81,20 @@ export function getElements() {
       scale: required<HTMLSelectElement>("incremental-scale"),
       environments: required<HTMLSelectElement>("incremental-environments"),
     },
+    environments: {
+      card: required<HTMLElement>("environments-card"),
+      note: required<HTMLParagraphElement>("environments-note"),
+      viewPackages: required<HTMLInputElement>("environments-view-packages"),
+      viewCompare: required<HTMLInputElement>("environments-view-compare"),
+      packagesView: required<HTMLDivElement>("environments-packages-view"),
+      packagesTable: required<HTMLDivElement>("environments-packages-table"),
+      packagesCsvBtn: required<HTMLButtonElement>("environments-packages-csv-btn"),
+      compareView: required<HTMLDivElement>("environments-compare-view"),
+      compareFrom: required<HTMLSelectElement>("environments-compare-from"),
+      compareTo: required<HTMLSelectElement>("environments-compare-to"),
+      compareTable: required<HTMLDivElement>("environments-compare-table"),
+      compareCsvBtn: required<HTMLButtonElement>("environments-compare-csv-btn"),
+    },
   };
 }
 

@@ -7,6 +7,8 @@ export interface Column<T> {
   value: (row: T) => CellValue;
   /** How the on-page table shows the value; the CSV always carries it in full. */
   format?: (value: CellValue) => string;
+  /** Whether the on-page table marks the row's value, as one that changed from the column before. */
+  highlight?: (row: T) => boolean;
 }
 
 function csvCell(value: CellValue): string {

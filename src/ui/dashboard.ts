@@ -1,11 +1,21 @@
-// The dashboard once results are loaded: the summary, the search, and the four figure cards, each
-// recomputed from the filtered data whenever the search or its own controls change. The manuscript's
-// figures are a search like any other, which the header's toggle sets (and the old `?manuscript` link
-// leads to); while the search is that one, the toggle shows as on and the panels are lettered.
+// The dashboard once results are loaded: the summary, the search, the four figure cards and the
+// software environments card, each recomputed from the filtered data whenever the search or its own
+// controls change. The manuscript's figures are a search like any other, which the header's toggle sets
+// (and the old `?manuscript` link leads to); while the search is that one, the toggle shows as on and
+// the panels are lettered.
 
 import { h } from "@brain-bbqs/ui";
 import type { Column } from "../lib/csv";
 import { latestRunDate, type Database } from "../lib/database";
+import {
+  differenceColumns,
+  environmentColumns,
+  environmentLines,
+  environmentsNote,
+  packageDifferences,
+  selectedEnvironments,
+  type EnvironmentSummary,
+} from "../lib/environmentDetails";
 import { familyFromSearch, familySearch, isFamilyView, showsFamily, type FamilyView } from "../lib/families";
 import { incrementalSlicing } from "../lib/figures/incremental";
 import { methodRankings } from "../lib/figures/rankings";
@@ -304,6 +314,45 @@ export function createDashboard(
     }
   }
 
+  /** The environments the Software environments card shows, and those of them its comparison can take. */
+  let shownEnvironments: EnvironmentSummary[] = [];
+  let comparable: EnvironmentSummary[] = [];
+
+  /** The two environments the comparison takes, and what it finds between them. */
+  function renderComparison(): void {
+    const card = els.environments;
+    const from = comparable.find((each) => each.id === card.compareFrom.value);
+    const to = comparable.find((each) => each.id === card.compareTo.value);
+    const rows = db && from && to && from !== to ? packageDifferences(db, from, to) : [];
+    const columns = differenceColumns(from?.name ?? "From", to?.name ?? "To");
+    fillTable(card.compareTable, columns, rows);
+    card.compareCsvBtn.disabled = rows.length === 0;
+    card.compareCsvBtn.onclick = () => downloadCsv("software-environment-differences.csv", columns, rows);
+    const showing = { shown: shownEnvironments.length, comparable: comparable.length };
+    setNote(card.note, environmentsNote(showing, card.viewCompare.checked, from === to, rows.length));
+  }
+
+  /** The search's software environments side by side, and the comparison of two of them. */
+  function renderEnvironmentsCard(data: Dataset): void {
+    const card = els.environments;
+    shownEnvironments = selectedEnvironments(data);
+    // An environment whose files the results do not hold has no packages to compare.
+    comparable = shownEnvironments.filter((each) => each.files.length > 0);
+    const columns = environmentColumns(shownEnvironments);
+    const lines = shownEnvironments.length ? environmentLines(shownEnvironments) : [];
+    fillTable(card.packagesTable, columns, lines);
+    card.packagesCsvBtn.disabled = lines.length === 0;
+    card.packagesCsvBtn.onclick = () => downloadCsv("software-environments.csv", columns, lines);
+    // Keep the pair being compared while the search still holds it; otherwise compare the latest two.
+    const options: [string, string][] = comparable.map((each) => [each.id, each.name]);
+    const keep = (select: HTMLSelectElement, fallback: string): string =>
+      options.some(([id]) => id === select.value) ? select.value : fallback;
+    const latest = comparable.at(-1)?.id ?? "";
+    fillSelect(card.compareFrom, options, keep(card.compareFrom, comparable.at(-2)?.id ?? latest));
+    fillSelect(card.compareTo, options, keep(card.compareTo, latest));
+    renderComparison();
+  }
+
   function renderSummary(shown: Dataset): void {
     const totals = datasetTotals(shown);
     const row = h("tr");
@@ -355,6 +404,7 @@ export function createDashboard(
     describeFamilySwitch();
     renderSummary(dataset);
     for (const renderer of renderers) renderFigure(...renderer);
+    renderEnvironmentsCard(dataset);
   }
 
   function navigate(search: string): void {
@@ -421,6 +471,19 @@ export function createDashboard(
     };
     for (const [radio] of views) radio.addEventListener("change", showView);
   }
+
+  const environmentViews: [HTMLInputElement, HTMLElement][] = [
+    [els.environments.viewPackages, els.environments.packagesView],
+    [els.environments.viewCompare, els.environments.compareView],
+  ];
+  for (const [radio] of environmentViews) {
+    radio.addEventListener("change", () => {
+      for (const [each, view] of environmentViews) view.hidden = !each.checked;
+      renderComparison();
+    });
+  }
+  for (const select of [els.environments.compareFrom, els.environments.compareTo])
+    select.addEventListener("change", renderComparison);
 
   els.summary.refreshBtn.addEventListener("click", () => {
     const button = els.summary.refreshBtn;

@@ -210,7 +210,8 @@ const UNKNOWN_ID = "unknown";
  * and environment by hash, and leave out the format version or the IDs altogether. */
 function readRun(key: string, data: unknown): { run: Run; results: Record<string, unknown> } | null {
   const record = asRecord(data);
-  const timestamp = asString(record.timestamp) ?? fromKey(key, "timestamp");
+  // Format 2 wrote its timestamps with underscores, as 2024_02_17_00_59_37.
+  const timestamp = (asString(record.timestamp) ?? fromKey(key, "timestamp"))?.replace(/_/g, "-") ?? null;
   if (timestamp === null) return null;
   const machineId = asString(record.machine_id) ?? asString(record.machine_hash) ?? fromKey(key, "machine");
   const environmentId =
@@ -310,11 +311,14 @@ export function readDatabase(bundle: Bundle): Database {
   runs.sort((a, b) => a.timestamp.localeCompare(b.timestamp) || a.key.localeCompare(b.key));
   const canonical = canonicalEnvironmentIds(environments.values());
   for (const [id, to] of canonical) if (id !== to) environments.delete(id);
-  const { groups, groupOf } = groupEnvironments(environments.values(), canonical);
+  const firstRuns = new Map<string, string>();
   for (const run of runs) {
     run.environmentId = canonical.get(run.environmentId) ?? run.environmentId;
-    run.environmentGroupId = groupOf.get(run.environmentId) ?? run.environmentId;
+    // Runs are in time order, so the first seen is the first run.
+    if (!firstRuns.has(run.environmentId)) firstRuns.set(run.environmentId, run.timestamp.slice(0, 10));
   }
+  const { groups, groupOf } = groupEnvironments(environments.values(), canonical, firstRuns);
+  for (const run of runs) run.environmentGroupId = groupOf.get(run.environmentId) ?? run.environmentId;
   return { machines, environments, environmentGroups: groups, runs, samples, skipped };
 }
 

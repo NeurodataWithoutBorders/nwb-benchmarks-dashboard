@@ -112,7 +112,7 @@ function groupOf(row: Row, axis: string, db: Database): VersionGroup {
   if (axis === "environment") {
     const groupId = row.sample.run.environmentGroupId;
     const group = db.environmentGroups.get(groupId);
-    return { key: groupId, label: group?.timepoint ?? environmentGroupLabel(group, groupId) };
+    return { key: groupId, label: environmentGroupLabel(group, groupId) };
   }
   const version = axis === "python" ? environment?.pythonVersion : environment?.packagesOfInterest[axis.slice(4)];
   const label = version ?? (environment ? "not installed" : "unknown");
@@ -209,9 +209,12 @@ export function performanceAcrossVersions(
     groupLabels.set(group.key, group.label);
     return { row, group: group.key };
   });
-  // Software environments in time order: the paper's by its date, the others by their first run.
+  // Software environments in the order of the days they are named for: the paper's date, else the first run.
   const firstRuns = firstRunDates(dataset);
-  const when = (key: string): string => dataset.db.environmentGroups.get(key)?.timepoint ?? firstRuns.get(key) ?? "";
+  const when = (key: string): string => {
+    const group = dataset.db.environmentGroups.get(key);
+    return group?.timepoint ?? group?.firstRun ?? firstRuns.get(key) ?? "";
+  };
   const groups = [...groupLabels.entries()]
     .map(([key, label]) => ({ key, label }))
     .sort((a, b) =>

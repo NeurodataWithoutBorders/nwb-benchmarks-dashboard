@@ -56,3 +56,11 @@ forEachViewport(test, "Main page - figure settings open", async ({ page }) => {
   await expect(page.locator("#traffic-settings")).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
+
+forEachViewport(test, "Main page - software environments compared", async ({ page }) => {
+  await page.goto("/?test&mock_data");
+  await page.locator("label[for=environments-view-compare]").click();
+  await expect(page.locator("#environments-compare-table tbody tr").first()).toBeVisible();
+  await page.locator("#environments-card").scrollIntoViewIfNeeded();
+  await expectNoHorizontalOverflow(page);
+});

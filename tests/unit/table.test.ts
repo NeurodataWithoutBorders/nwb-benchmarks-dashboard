@@ -43,6 +43,23 @@ describe("fillTable", () => {
     ]);
     expect(container.querySelector("td.num")?.textContent).toBe("1.235");
   });
+
+  it("marks the cells a column highlights", () => {
+    const container = document.createElement("div");
+    fillTable(
+      container,
+      [
+        { label: "Name", value: (row: { name: string; version: number }) => row.name, highlight: () => false },
+        { label: "Version", value: (row) => row.version, highlight: (row) => row.name === "b" },
+      ],
+      [
+        { name: "a", version: 1 },
+        { name: "b", version: 2 },
+      ],
+    );
+    const classes = [...container.querySelectorAll("tbody td")].map((cell) => cell.className);
+    expect(classes).toEqual(["", "num", "", "num changed"]);
+  });
 });
 
 describe("downloads", () => {

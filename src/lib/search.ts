@@ -537,10 +537,7 @@ export function suggestionGroups(
       .flatMap((filter) => valueSuggestions(filter, typed, [], index))
       .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
       .slice(0, MAX_VALUE_SUGGESTIONS);
-    // Values lead, unless what is typed starts a key: "pyt" is more likely python: than an environment's label.
-    const matching = { label: "Matching values", suggestions: values };
-    if (named.length) groups.push(matching);
-    else groups.unshift(matching);
+    groups.unshift({ label: "Matching values", suggestions: values });
   }
   return groups.filter((group) => group.suggestions.length > 0);
 }

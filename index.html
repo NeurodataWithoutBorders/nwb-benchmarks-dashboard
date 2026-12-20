@@ -472,6 +472,44 @@
             <button type="button" id="incremental-csv-btn" class="small">Download CSV</button>
           </div>
         </section>
+        <section class="card figure-card" id="environments-card" aria-labelledby="environments-title">
+          <div class="card-heading">
+            <h2 id="environments-title">Software environments</h2>
+          </div>
+          <p class="figure-lead">
+            The software environments the search selects. Each gathers the environment files with the same Python and
+            the same versions of every tracked package, and is named by the paper's date or else the day it first ran.
+            Packages sets their versions side by side, marking each that changed from the environment before; Compare
+            lists every package whose version differs between two of them.
+          </p>
+          <div class="figure-controls">
+            <div class="radio-toggle" role="radiogroup" aria-label="View">
+              <input type="radio" id="environments-view-packages" name="environments-view" value="packages" checked />
+              <label for="environments-view-packages">Packages</label>
+              <input type="radio" id="environments-view-compare" name="environments-view" value="compare" />
+              <label for="environments-view-compare">Compare</label>
+            </div>
+          </div>
+          <p id="environments-note" class="figure-note" hidden></p>
+          <div id="environments-packages-view" class="figure-table-view">
+            <div id="environments-packages-table" class="data-table-wrapper environment-matrix"></div>
+            <button type="button" id="environments-packages-csv-btn" class="small">Download CSV</button>
+          </div>
+          <div id="environments-compare-view" class="figure-table-view" hidden>
+            <div class="environment-pickers">
+              <label class="settings-row">
+                <span>From</span>
+                <select id="environments-compare-from"></select>
+              </label>
+              <label class="settings-row">
+                <span>To</span>
+                <select id="environments-compare-to"></select>
+              </label>
+            </div>
+            <div id="environments-compare-table" class="data-table-wrapper"></div>
+            <button type="button" id="environments-compare-csv-btn" class="small">Download CSV</button>
+          </div>
+        </section>
       </div>
     </main>
 

@@ -57,7 +57,15 @@ describe("groupEnvironments", () => {
     environment("newer-aiohttp", { ...CURRENT, aiohttp: "3.14.5 (pypi_0)" }),
   ];
   const canonical = new Map([...environments.map((each): [string, string] => [each.id, each.id]), ["alias", DATED]]);
-  const { groups, groupOf } = groupEnvironments(environments, canonical);
+  const firstRuns = new Map([
+    ["alias", "2026-10-07"],
+    ["linux-a", "2026-10-09"],
+    ["newer-zarr", "2026-10-12"],
+    ["newer-aiohttp", "2026-10-12"],
+    ["older-a", "2025-08-29"],
+    ["bare", "2024-02-18"],
+  ]);
+  const { groups, groupOf } = groupEnvironments(environments, canonical, firstRuns);
 
   it("groups environments by Python and the tracked packages, whatever their platform", () => {
     expect(groups.size).toBe(6);
@@ -74,15 +82,34 @@ describe("groupEnvironments", () => {
     });
   });
 
-  it("names each group by its versions, after the paper's date, and tells alike groups apart", () => {
-    expect(groups.get(DATED)?.label).toBe("2026-10-07 · Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0");
-    expect(groups.get("newer-zarr")?.label).toBe("Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0 · zarr 3.1.0");
-    expect(groups.get("newer-aiohttp")?.label).toBe("Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0 · aiohttp 3.14.5");
-    expect(groups.get("older-a")?.label).toBe("Python 3.11.7 · PyNWB 3.1.2 · HDMF 4.1.0 · h5py 3.14.0");
-    expect(groups.get("older-b")?.label).toBe("Python 3.11.7 · PyNWB 3.1.2 · HDMF 4.1.0 · h5py 3.15.1");
-    expect(groups.get("bare")?.label).toBe("Python 3.9.1");
-    expect(environmentGroupLabel(groups.get("bare"), "bare")).toBe("Python 3.9.1");
+  it("names each group by the paper's date, else the day it first ran, numbering a day's second", () => {
+    expect(groups.get(DATED)?.firstRun).toBe("2026-10-07");
+    expect(
+      ["bare", "older-a", "older-b", DATED, "newer-aiohttp", "newer-zarr"].map((id) =>
+        environmentGroupLabel(groups.get(id), id),
+      ),
+    ).toEqual([
+      "2024-02-18",
+      "2025-08-29",
+      "Python 3.11.7 · PyNWB 3.1.2 · HDMF 4.1.0 · h5py 3.15.1",
+      "2026-10-07",
+      "2026-10-12",
+      "2026-10-12 (2)",
+    ]);
     expect(environmentGroupLabel(undefined, "abcdefghij")).toBe("unknown environment (abcdefg)");
+  });
+
+  it("describes each group by its versions, and as few others as tell it from those alike", () => {
+    expect(
+      ["bare", "older-a", "older-b", DATED, "newer-aiohttp", "newer-zarr"].map((id) => groups.get(id)?.contents),
+    ).toEqual([
+      "Python 3.9.1",
+      "Python 3.11.7 · PyNWB 3.1.2 · HDMF 4.1.0 · h5py 3.14.0",
+      "Python 3.11.7 · PyNWB 3.1.2 · HDMF 4.1.0 · h5py 3.15.1",
+      "Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0 · zarr 2.18.7",
+      "Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0 · aiohttp 3.14.5",
+      "Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0 · zarr 3.1.0",
+    ]);
   });
 });
 

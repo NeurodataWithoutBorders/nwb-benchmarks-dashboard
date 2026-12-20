@@ -3,7 +3,8 @@
 // another platform, with other transitive versions. Files whose package lists are identical are one
 // environment; environments with the same Python and the same versions of every package the analysis tracks
 // (PACKAGES_OF_INTEREST, the libraries the benchmarks call and those they call through) form a group, which
-// the search and the comparison across versions show as one software environment, named by those versions.
+// the search and the comparison across versions show as one software environment. Each is named by a date,
+// as the paper names its own: the paper's date where it holds a dated environment, else the day it first ran.
 
 import { PACKAGES_OF_INTEREST, TIMEPOINT_BY_ENVIRONMENT } from "./curation";
 import { numericVersion } from "./versions";
@@ -28,7 +29,11 @@ export interface EnvironmentGroup {
   packages: Record<string, string>;
   /** The paper's date for the group, or null where it holds none of the dated environments. */
   timepoint: string | null;
-  /** The versions that set it apart, after the paper's date where it has one. */
+  /** The day of its first run among all the results, or null where it never ran. */
+  firstRun: string | null;
+  /** Its Python, PyNWB and HDMF versions, and as few of the other tracked packages as tell it from the others. */
+  contents: string;
+  /** Its short name: the paper's date, else its first run's (numbered where two first ran the same day). */
   label: string;
 }
 
@@ -39,6 +44,11 @@ const PACKAGE_LABELS: Record<string, string> = {
   "hdmf-zarr": "HDMF-Zarr",
   lindi: "LINDI",
 };
+
+/** How a tracked package is written for a reader: PyNWB for pynwb. */
+export function packageLabel(name: string): string {
+  return PACKAGE_LABELS[name] ?? name;
+}
 
 /** The packages every label names; the others are named only where they tell two groups apart. */
 const HEADLINE_PACKAGES = ["pynwb", "hdmf"];
@@ -90,15 +100,15 @@ function groupKey(environment: EnvironmentContents): string {
   return JSON.stringify([environment.pythonVersion, ...PACKAGES_OF_INTEREST.map((name) => versions[name])]);
 }
 
-function contents(group: Omit<EnvironmentGroup, "label">, names: readonly string[]): string {
+function describe(group: Pick<EnvironmentGroup, "pythonVersion" | "packages">, names: readonly string[]): string {
   const parts = [`Python ${group.pythonVersion ?? "?"}`];
   for (const name of names) {
-    if (name in group.packages) parts.push(`${PACKAGE_LABELS[name] ?? name} ${group.packages[name]}`);
+    if (name in group.packages) parts.push(`${packageLabel(name)} ${group.packages[name]}`);
   }
   return parts.join(" · ");
 }
 
-type Unlabelled = Omit<EnvironmentGroup, "label">;
+type Unlabelled = Omit<EnvironmentGroup, "label" | "contents">;
 
 /** The packages that set a group apart from the others its headline names alike: PyNWB and HDMF, then each
  * time the package it has whose version differs from the most of those still alike, until none is. Only
@@ -121,33 +131,50 @@ function distinguishing(group: Unlabelled, alike: readonly Unlabelled[]): string
   return [...HEADLINE_PACKAGES, ...PACKAGES_OF_INTEREST.filter((name) => extra.includes(name))];
 }
 
-/** Names each group by Python, PyNWB and HDMF, leading with the paper's date where it has one. An undated
- * group that this would name like another adds the fewest other tracked packages that tell it apart. */
+/** Describes each group by Python, PyNWB and HDMF, and, where that would describe another alike, the fewest
+ * other tracked packages that tell it apart; then names it by the paper's date or its first run's. */
 function labelGroups(groups: Unlabelled[]): EnvironmentGroup[] {
-  const alike = collect(groups, (group) => contents(group, HEADLINE_PACKAGES));
-  return groups.map((group) => {
-    const headline = contents(group, HEADLINE_PACKAGES);
-    if (group.timepoint) return { ...group, label: `${group.timepoint} · ${headline}` };
-    return { ...group, label: contents(group, distinguishing(group, alike.get(headline) ?? [group])) };
+  const alike = collect(groups, (group) => describe(group, HEADLINE_PACKAGES));
+  const described = groups.map((group) => {
+    const headline = describe(group, HEADLINE_PACKAGES);
+    return { ...group, contents: describe(group, distinguishing(group, alike.get(headline) ?? [group])) };
+  });
+  const sameDay = collect(described, (group) => group.timepoint ?? group.firstRun ?? group.contents);
+  return described.map((group) => {
+    const name = group.timepoint ?? group.firstRun ?? group.contents;
+    const named = sameDay.get(name) ?? [group];
+    // The paper's own goes first among a day's, then the others by when they first ran and their ID.
+    const order = [...named].sort(
+      (a, b) =>
+        Number(b.timepoint !== null) - Number(a.timepoint !== null) ||
+        (a.firstRun ?? "").localeCompare(b.firstRun ?? "") ||
+        a.id.localeCompare(b.id),
+    );
+    const position = order.indexOf(group);
+    return { ...group, label: position > 0 ? `${name} (${position + 1})` : name };
   });
 }
 
 /** The groups the environments fall into, by Python and the defining packages' versions, with the group each
- * environment ID (identical ones included, by `canonical`) belongs to. */
+ * environment ID (identical ones included, by `canonical`) belongs to. `firstRuns` gives the day each
+ * environment ID first ran. */
 export function groupEnvironments(
   environments: Iterable<EnvironmentContents>,
   canonical: ReadonlyMap<string, string>,
+  firstRuns: ReadonlyMap<string, string> = new Map(),
 ): { groups: Map<string, EnvironmentGroup>; groupOf: Map<string, string> } {
   const unlabelled = [...collect(environments, groupKey).values()].map((members) => {
     const ids = [...canonical].filter(([, to]) => members.some((member) => member.id === to)).map(([id]) => id);
     const environmentIds = [...new Set([...ids, ...members.map((member) => member.id)])].sort();
     const id = representative(environmentIds);
+    const runDays = environmentIds.flatMap((each) => firstRuns.get(each) ?? []).sort();
     return {
       id,
       environmentIds,
       pythonVersion: members[0].pythonVersion,
       packages: definingVersions(members[0]),
       timepoint: TIMEPOINT_BY_ENVIRONMENT[id] ?? null,
+      firstRun: runDays.at(0) ?? null,
     };
   });
   const groups = new Map(labelGroups(unlabelled).map((group) => [group.id, group]));

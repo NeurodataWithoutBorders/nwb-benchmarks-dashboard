@@ -153,7 +153,7 @@ describe("readDatabase", () => {
       },
       // No format version; the machine and environment named by hash.
       "results/timestamp-2024-02-17-00-59-37_machine-m-old_environment-e-old_results.json": {
-        timestamp: "2024-02-17-00-59-37",
+        timestamp: "2024_02_17_00_59_37",
         machine_hash: "m-old",
         environment_hash: "e-old",
         results: {
@@ -171,6 +171,7 @@ describe("readDatabase", () => {
       },
     });
     expect(older.skipped).toEqual({ unreadable: 0 });
+    expect(older.runs[0].timestamp).toBe("2024-02-17-00-59-37");
     expect(older.runs.map((run) => [run.machineId, run.environmentId, run.databaseVersion])).toEqual([
       ["m-old", "e-old", "unknown"],
       ["unknown", "e-2", "2.0.0"],
@@ -192,9 +193,8 @@ describe("readDatabase", () => {
     ).toBe("ExultantMoonflower (a853f2f)");
     expect(machineLabel(undefined, "1234567890")).toBe("unknown machine (1234567)");
     const timepoint = db.environmentGroups.get("052cb4d925793bbbc270d9384a60bc24023025b7");
-    expect(environmentGroupLabel(timepoint, "052cb4d925793bbbc270d9384a60bc24023025b7")).toBe(
-      "2025-09-01 · Python 3.11.7 · PyNWB 3.1.2 · HDMF 4.1.0",
-    );
+    expect(environmentGroupLabel(timepoint, "052cb4d925793bbbc270d9384a60bc24023025b7")).toBe("2025-09-01");
+    expect(timepoint?.contents).toMatch(/^Python 3\.11\.7 · PyNWB 3\.1\.2 · HDMF 4\.1\.0/);
     expect(environmentGroupLabel(undefined, "abcdefghij")).toBe("unknown environment (abcdefg)");
     expect(latestRunDate(db.runs)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(latestRunDate([])).toBe(null);
