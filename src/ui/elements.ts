@@ -95,6 +95,8 @@ export function getElements() {
       tsvBtn: required<HTMLButtonElement>("environments-tsv-btn"),
       compareFrom: required<HTMLSelectElement>("environments-compare-from"),
       compareTo: required<HTMLSelectElement>("environments-compare-to"),
+      compareSwap: required<HTMLButtonElement>("environments-compare-swap"),
+      compareSummary: required<HTMLParagraphElement>("environments-compare-summary"),
       compareDiffering: required<HTMLInputElement>("environments-compare-differing"),
       compareAll: required<HTMLInputElement>("environments-compare-all"),
       compareNote: required<HTMLParagraphElement>("environments-compare-note"),

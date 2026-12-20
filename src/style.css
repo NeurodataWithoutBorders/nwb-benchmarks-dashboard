@@ -701,6 +701,11 @@
   margin-top: 0;
 }
 
+#environments-page .card-heading button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 /* A table's download sits at its top right. */
 .table-download {
   display: block;
@@ -812,12 +817,141 @@ body[data-page="environments"] {
   outline-offset: 2px;
 }
 
+/* From ⇄ To, each named above its list, with the swap and the Differences | Every package switch on their line. */
 .environment-pickers {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.environment-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.environment-picker select {
+  min-width: 10rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+.environment-pickers .comparison-mode {
+  margin-left: auto;
+}
+
+.swap-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem 1.5rem;
-  margin-bottom: 0.75rem;
+  color: var(--muted);
+}
+
+/* The comparison's kinds of change, each in the theme's own colour for it. */
+.change-upgraded {
+  --change: var(--ok);
+  --change-soft: var(--ok-soft);
+}
+
+.change-downgraded {
+  --change: var(--warn);
+  --change-soft: var(--warn-soft);
+}
+
+.change-added {
+  --change: var(--accent);
+  --change-soft: var(--accent-soft);
+}
+
+.change-removed {
+  --change: var(--err);
+  --change-soft: var(--err-soft);
+}
+
+.change-changed {
+  --change: var(--scan);
+  --change-soft: var(--scan-soft);
+}
+
+.change-same {
+  --change: var(--muted);
+}
+
+.comparison-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin: 0 0 0.6rem;
+  font-size: 0.88rem;
+}
+
+.change-chip {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--change-soft);
+  color: var(--change);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.comparison-table .comparison-section th {
+  position: static;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.comparison-count {
+  margin-left: 0.5rem;
+  font-weight: 400;
+}
+
+.comparison-package {
+  font-weight: 500;
+}
+
+.comparison-versions {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.version-old,
+.version-same {
+  color: var(--muted);
+}
+
+.version-arrow {
+  margin: 0 0.4rem;
+  color: var(--change);
+  font-family: var(--font);
+}
+
+.change-badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: var(--change-soft);
+  color: var(--change);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.change-same.change-badge {
+  background: none;
+  font-weight: 500;
+}
+
+.comparison-same .comparison-package {
+  color: var(--muted);
+  font-weight: 400;
 }
 
 @media (prefers-reduced-motion: reduce) {

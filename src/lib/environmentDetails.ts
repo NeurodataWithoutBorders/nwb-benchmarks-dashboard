@@ -6,6 +6,7 @@ import { PACKAGES_OF_INTEREST } from "./curation";
 import type { Database } from "./database";
 import { environmentGroupLabel, packageLabel } from "./environments";
 import type { Dataset } from "./filters";
+import { compareVersions } from "./versions";
 
 export interface EnvironmentSummary {
   /** The software environment's ID, or the environment ID of runs whose environment file is missing. */
@@ -122,6 +123,12 @@ export function environmentColumns(environments: readonly EnvironmentSummary[]):
   ];
 }
 
+/** How a package changed from one environment to the other; `same` where it did not. */
+export type Change = "upgraded" | "downgraded" | "added" | "removed" | "changed" | "same";
+
+/** The kinds of change, in the order the comparison counts them. */
+export const CHANGES: Exclude<Change, "same">[] = ["upgraded", "downgraded", "added", "removed", "changed"];
+
 export interface PackageDifference {
   name: string;
   /** Whether it is Python or a tracked package, which decide what counts as one software environment. */
@@ -129,7 +136,7 @@ export interface PackageDifference {
   /** Its versions in each environment's files, or null where none of them has it. */
   from: string | null;
   to: string | null;
-  differs: boolean;
+  change: Change;
 }
 
 /** Every package each environment file of a software environment lists, with the versions they give it. */
@@ -146,6 +153,18 @@ function packageVersions(db: Database, environment: EnvironmentSummary): Map<str
   return versions;
 }
 
+const newest = (versions: Set<string>): string => [...versions].sort(compareVersions).at(-1) ?? "";
+
+/** Up or down by the newest version each side's files give it; `changed` where those agree but the rest do not. */
+export function changeOf(before: Set<string> | undefined, after: Set<string> | undefined): Change {
+  if (!before) return "added";
+  if (!after) return "removed";
+  const order = compareVersions(newest(after), newest(before));
+  if (order > 0) return "upgraded";
+  if (order < 0) return "downgraded";
+  return [...before].sort().join() === [...after].sort().join() ? "same" : "changed";
+}
+
 /** The packages of two software environments, Python and the tracked ones first in the table's order: only
  * those whose versions differ, or every one. */
 export function packageDifferences(
@@ -158,11 +177,14 @@ export function packageDifferences(
   const after = packageVersions(db, to);
   const text = (set: Set<string> | undefined): string | null => (set ? [...set].sort().join(", ") : null);
   return [...new Set([...before.keys(), ...after.keys()])]
-    .map((name) => {
-      const versions = { from: text(before.get(name)), to: text(after.get(name)) };
-      return { name, tracked: VERSION_KEYS.includes(name), ...versions, differs: versions.from !== versions.to };
-    })
-    .filter((difference) => all || difference.differs)
+    .map((name) => ({
+      name,
+      tracked: VERSION_KEYS.includes(name),
+      from: text(before.get(name)),
+      to: text(after.get(name)),
+      change: changeOf(before.get(name), after.get(name)),
+    }))
+    .filter((difference) => all || difference.change !== "same")
     .sort(
       (a, b) =>
         Number(b.tracked) - Number(a.tracked) ||
@@ -170,14 +192,32 @@ export function packageDifferences(
     );
 }
 
-/** The comparison's columns, marking the versions that differ where it lists every package. */
-export function differenceColumns(from: string, to: string, markDifferences = false): Column<PackageDifference>[] {
-  const highlight = (row: PackageDifference): boolean => markDifferences && row.differs;
+/** How many packages changed in each way. */
+export function changeCounts(rows: readonly PackageDifference[]): Record<Change, number> {
+  const counts: Record<Change, number> = { upgraded: 0, downgraded: 0, added: 0, removed: 0, changed: 0, same: 0 };
+  for (const row of rows) counts[row.change]++;
+  return counts;
+}
+
+/** The line over the comparison: how many packages differ, and how many of them are tracked. */
+export function comparisonSummary(rows: readonly PackageDifference[]): string {
+  const differing = rows.filter((row) => row.change !== "same");
+  const tracked = differing.filter((row) => row.tracked).length;
+  const packages = (count: number): string => `${count} package${count === 1 ? "" : "s"}`;
+  const differ = differing.length === 1 ? "differs" : "differ";
+  if (rows.length > differing.length)
+    return `${packages(rows.length)}, of which ${differing.length} ${differ}, ${tracked} of them tracked`;
+  return `${packages(differing.length)} ${differ}, ${tracked} of them tracked`;
+}
+
+/** The comparison as a download: one row per package, its versions in each environment and how it changed. */
+export function differenceColumns(from: string, to: string): Column<PackageDifference>[] {
   return [
     { label: "Package", value: (row) => row.name },
     { label: "Tracked", value: (row) => row.tracked },
-    { label: from, value: (row) => row.from, highlight },
-    { label: to, value: (row) => row.to, highlight },
+    { label: from, value: (row) => row.from },
+    { label: to, value: (row) => row.to },
+    { label: "Change", value: (row) => row.change },
   ];
 }
 

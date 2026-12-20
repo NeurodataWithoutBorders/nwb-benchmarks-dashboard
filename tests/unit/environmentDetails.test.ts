@@ -3,8 +3,11 @@ import { ENVIRONMENT_TIMEPOINTS, PACKAGES_OF_INTEREST } from "../../src/lib/cura
 import { readDatabase, type Bundle } from "../../src/lib/database";
 import {
   VERSION_KEYS,
+  changeCounts,
+  changeOf,
   changedVersions,
   comparisonNote,
+  comparisonSummary,
   differenceColumns,
   environmentColumns,
   packageDifferences,
@@ -146,21 +149,29 @@ describe("environmentColumns", () => {
 });
 
 describe("packageDifferences", () => {
-  it("lists the packages whose versions differ, Python and the tracked ones first", () => {
+  it("lists the packages whose versions differ, Python and the tracked ones first, with how each changed", () => {
     expect(packageDifferences(db, old, recent)).toEqual([
-      { name: "python", tracked: true, from: "3.11.7", to: "3.13.5", differs: true },
-      { name: "pynwb", tracked: true, from: "3.1.2", to: "4.2.0", differs: true },
-      { name: "h5py", tracked: true, from: "3.14.0", to: "3.16.0", differs: true },
-      { name: "aiohttp", tracked: true, from: null, to: "3.14.5", differs: true },
-      { name: "numpy", tracked: false, from: "1.26.0, 1.26.4", to: "2.3.5", differs: true },
-      { name: "only-old", tracked: false, from: "1.0", to: null, differs: true },
+      { name: "python", tracked: true, from: "3.11.7", to: "3.13.5", change: "upgraded" },
+      { name: "pynwb", tracked: true, from: "3.1.2", to: "4.2.0", change: "upgraded" },
+      { name: "h5py", tracked: true, from: "3.14.0", to: "3.16.0", change: "upgraded" },
+      { name: "aiohttp", tracked: true, from: null, to: "3.14.5", change: "added" },
+      { name: "numpy", tracked: false, from: "1.26.0, 1.26.4", to: "2.3.5", change: "upgraded" },
+      { name: "only-old", tracked: false, from: "1.0", to: null, change: "removed" },
+    ]);
+    expect(packageDifferences(db, recent, old).map((row) => row.change)).toEqual([
+      "downgraded",
+      "downgraded",
+      "downgraded",
+      "removed",
+      "downgraded",
+      "added",
     ]);
   });
 
   it("lists every package where asked, those that agree included", () => {
     const every = packageDifferences(db, old, recent, { all: true });
     expect(every.map((row) => row.name)).toEqual(["python", "pynwb", "hdmf", "h5py", "aiohttp", "numpy", "only-old"]);
-    expect(every[2]).toEqual({ name: "hdmf", tracked: true, from: "4.1.0", to: "4.1.0", differs: false });
+    expect(every[2]).toEqual({ name: "hdmf", tracked: true, from: "4.1.0", to: "4.1.0", change: "same" });
     expect(packageDifferences(db, old, old, { all: true })).toHaveLength(6);
   });
 
@@ -169,15 +180,31 @@ describe("packageDifferences", () => {
   });
 
   it.each([
-    [false, [false, false]],
-    [true, [true, false]],
-  ])("titles the comparison's columns by the two environments, marking differences: %s", (mark, highlights) => {
-    const columns = differenceColumns("2026-01-02", "2026-01-05", mark);
-    expect(columns.map((column) => column.label)).toEqual(["Package", "Tracked", "2026-01-02", "2026-01-05"]);
-    const differs = { name: "numpy", tracked: false, from: "1", to: null, differs: true };
-    const agrees = { name: "hdmf", tracked: true, from: "4", to: "4", differs: false };
-    expect(columns.map((column) => column.value(differs))).toEqual(["numpy", false, "1", null]);
-    expect([differs, agrees].map((row) => columns[3].highlight?.(row))).toEqual(highlights);
+    [["1.0"], ["1.1"], "upgraded"],
+    [["2.0"], ["1.10"], "downgraded"],
+    [null, ["1.0"], "added"],
+    [["1.0"], null, "removed"],
+    [["1.0", "1.2"], ["1.2"], "changed"],
+    [["1.2", "1.0"], ["1.0", "1.2"], "same"],
+  ])("calls %j to %j %s, by the newest version of each", (before, after, change) => {
+    expect(changeOf(before ? new Set(before) : undefined, after ? new Set(after) : undefined)).toBe(change);
+  });
+
+  it("counts each kind of change, and says how many packages differ", () => {
+    const every = packageDifferences(db, old, recent, { all: true });
+    expect(changeCounts(every)).toEqual({ upgraded: 4, downgraded: 0, added: 1, removed: 1, changed: 0, same: 1 });
+    expect(comparisonSummary(every)).toBe("7 packages, of which 6 differ, 4 of them tracked");
+    expect(comparisonSummary(every.filter((row) => row.change !== "same"))).toBe(
+      "6 packages differ, 4 of them tracked",
+    );
+    expect(comparisonSummary(every.slice(0, 1))).toBe("1 package differs, 1 of them tracked");
+  });
+
+  it("downloads one row per package, with its versions in each environment and how it changed", () => {
+    const columns = differenceColumns("2026-01-02", "2026-01-05");
+    expect(columns.map((column) => column.label)).toEqual(["Package", "Tracked", "2026-01-02", "2026-01-05", "Change"]);
+    const row = { name: "numpy", tracked: false, from: "1", to: null, change: "removed" as const };
+    expect(columns.map((column) => column.value(row))).toEqual(["numpy", false, "1", null, "removed"]);
   });
 });
 

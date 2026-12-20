@@ -51,26 +51,37 @@ describe("main.ts boot with ?view=environments", () => {
 
   it("compares the latest two, offering as To every environment but From, and lists every package where asked", () => {
     const options = (id: string): string[] => [...el<HTMLSelectElement>(id).options].map((option) => option.value);
+    const packages = (): string[][] =>
+      [...el("environments-compare-table").querySelectorAll("tbody tr:not(.comparison-section)")].map((row) =>
+        [...row.children].map((cell) => cell.textContent),
+      );
     expect(options("environments-compare-from")).toEqual(["test-a-environment", "test-b-environment"]);
     expect(options("environments-compare-to")).toEqual(["test-b-environment"]);
     expect([
       el<HTMLSelectElement>("environments-compare-from").value,
       el<HTMLSelectElement>("environments-compare-to").value,
     ]).toEqual(["test-a-environment", "test-b-environment"]);
-    expect(rows("environments-compare-table")[0]).toEqual(["python", "yes", "3.11.7", "3.13.5"]);
+    expect(packages()[0]).toEqual(["Python", "3.11.7→3.13.5", "↑ upgraded"]);
+    expect(el("environments-compare-table").querySelector("th")?.textContent).toBe("Package");
+    expect(
+      [...el("environments-compare-table").querySelectorAll(".comparison-section th")].map((cell) => cell.textContent),
+    ).toEqual(["Tracked packages6"]);
+    expect(el("environments-compare-summary").textContent).toBe("6 packages differ, 6 of them tracked↑ 6 upgraded");
     expect(el("environments-compare-note").hidden).toBe(true);
-    expect(el("environments-compare-table").querySelectorAll("td.changed")).toHaveLength(0);
 
-    choose("environments-compare-from", "test-b-environment");
+    el("environments-compare-swap").click();
     expect(options("environments-compare-to")).toEqual(["test-a-environment"]);
-    expect(rows("environments-compare-table")[0]).toEqual(["python", "yes", "3.13.5", "3.11.7"]);
+    expect(packages()[0]).toEqual(["Python", "3.13.5→3.11.7", "↓ downgraded"]);
 
-    const differing = rows("environments-compare-table").length;
-    pick("environments-compare-all");
-    expect(rows("environments-compare-table").length).toBeGreaterThan(differing);
-    expect(el("environments-compare-table").querySelectorAll("td.changed").length).toBeGreaterThan(0);
-    pick("environments-compare-differing");
     choose("environments-compare-from", "test-a-environment");
+    expect(packages()[0]).toEqual(["Python", "3.11.7→3.13.5", "↑ upgraded"]);
+
+    const differing = packages().length;
+    pick("environments-compare-all");
+    expect(packages().length).toBeGreaterThan(differing);
+    expect(el("environments-compare-table").querySelectorAll(".comparison-same").length).toBeGreaterThan(0);
+    expect(el("environments-compare-summary").textContent).toMatch(/^7 packages, of which 6 differ, 6 of them tracked/);
+    pick("environments-compare-differing");
   });
 
   it("asks for a wider search where only one environment can be compared", () => {
@@ -79,6 +90,10 @@ describe("main.ts boot with ?view=environments", () => {
       "Only one of the search's software environments has environment files: widen the search to compare two.",
     );
     expect(el<HTMLButtonElement>("environments-compare-tsv-btn").disabled).toBe(true);
+    expect(el<HTMLButtonElement>("environments-compare-swap").disabled).toBe(true);
+    expect(el("environments-compare-summary").hidden).toBe(true);
+    expect(el("environments-compare-table").hidden).toBe(true);
+    el("environments-compare-swap").click();
     search("");
     expect(el("environments-compare-note").hidden).toBe(true);
   });
