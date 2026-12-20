@@ -796,6 +796,13 @@ body[data-page="environments"] {
   font-size: 0.85rem;
 }
 
+/* Every column of the environments table starts at its left edge, counts included, so text and numbers
+   read alike across the row. */
+.environment-table .data-table th.num,
+.environment-table .data-table td.num {
+  text-align: left;
+}
+
 /* Each environment keeps its name in view as the table scrolls across. */
 .environment-table .data-table th:first-child,
 .environment-table .data-table td:first-child {
