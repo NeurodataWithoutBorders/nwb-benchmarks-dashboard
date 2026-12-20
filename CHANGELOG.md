@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+#### 🚀 Enhancement
+
+- The manuscript button, beside the title, fills in the paper's search; dates take ranges like `2025-11..2026-03`; and two figures can show the paper's dated or the searched environments ([#24](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/24))
+
 ## 0.4.1
 
 #### 🐛 Bug Fix

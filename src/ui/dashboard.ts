@@ -1,7 +1,7 @@
 // The dashboard once results are loaded: the summary, the search, and the four figure cards, each
-// recomputed from the filtered data whenever the search or its own controls change. The manuscript
-// view (`?manuscript`, the header's toggle) instead draws each figure from the selection the
-// manuscript does, and any edit to the search leaves it.
+// recomputed from the filtered data whenever the search or its own controls change. The manuscript's
+// figures are a search like any other, which the header's toggle sets (and the old `?manuscript` link
+// leads to); while the search is that one, the toggle shows as on and the panels are lettered.
 
 import { h } from "@brain-bbqs/ui";
 import type { Column } from "../lib/csv";
@@ -13,21 +13,22 @@ import { DEFAULT_NETWORK_METRIC, fileOpenTraffic, slicingTraffic } from "../lib/
 import { VERSION_AXES, performanceAcrossVersions, type VersionsBenchmark } from "../lib/figures/versions";
 import {
   MANUSCRIPT_DESCRIPTION,
-  MANUSCRIPT_FIGURE_SELECTIONS,
-  MANUSCRIPT_SELECTIONS,
   applyFilters,
   datasetTotals,
+  isEnvironmentChoice,
   isManuscriptSearch,
-  manuscriptSearch,
   queryFromSearch,
   querySearch,
+  sameSelection,
+  withDatedEnvironments,
   type Dataset,
+  type EnvironmentChoice,
   type FigureId,
-  type ManuscriptSelection,
+  type FilterState,
   type Totals,
 } from "../lib/filters";
 import { NETWORK_METRIC_LABELS } from "../lib/methods";
-import { buildSearchIndex, compileQuery, type SearchIndex } from "../lib/search";
+import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery, type SearchIndex } from "../lib/search";
 import { resultsFolderUrl, totalSourceLink } from "../lib/sourceLinks";
 import { clearFigure, drawFigure, emptyFigure, type FigureOptions, type FigureSpec } from "./charts/plot";
 import { readTheme } from "./charts/theme";
@@ -85,7 +86,7 @@ export interface DashboardOptions {
 }
 
 export interface Dashboard {
-  /** Shows a newly loaded database: the manuscript view at `?manuscript`, else the URL's search. */
+  /** Shows a newly loaded database: the URL's search, or the manuscript's at an old `?manuscript` link. */
   show: (db: Database) => void;
   /** Says something about the results under the totals, such as that they could not be checked. */
   note: (text: string) => void;
@@ -99,11 +100,15 @@ export function createDashboard(
   let db: Database | null = null;
   let index: SearchIndex = new Map();
   let dataset: Dataset | null = null;
-  /** In the manuscript view each figure draws from its own selection (MANUSCRIPT_FIGURE_SELECTIONS). */
-  let manuscript: Map<ManuscriptSelection, Dataset> | null = null;
+  /** The search's selection across the paper's dated environments, computed when a card first asks. */
+  let dated: Dataset | null = null;
+  /** What the manuscript's search selects in the loaded results, to tell when the search is that one. */
+  let manuscriptState: FilterState | null = null;
+  /** Whether the search selects what the manuscript's does. */
+  let manuscript = false;
   const familyRadios = [els.family.all, els.family.backend, els.family.pynwb];
 
-  /** The Backend / PyNWB switch's choice; the manuscript view shows every panel whatever it says. */
+  /** The Backend / PyNWB switch's choice; the manuscript's search hides it and shows every panel. */
   function familyView(): FamilyView {
     if (manuscript) return "all";
     const value = familyRadios.find((radio) => radio.checked)?.value ?? "all";
@@ -140,6 +145,12 @@ export function createDashboard(
     VERSION_AXES.map((axis) => [axis.id, axis.label]),
     "environment",
   );
+  const environmentChoices: [EnvironmentChoice, string][] = [
+    ["dated", "The paper's dated ones"],
+    ["searched", "As searched"],
+  ];
+  fillSelect(els.versions.environments, environmentChoices, "dated");
+  fillSelect(els.incremental.environments, environmentChoices, "dated");
   fillSelect(
     els.incremental.scale,
     [
@@ -164,7 +175,7 @@ export function createDashboard(
     const options: FigureOptions = {
       width: figureWidth(card),
       theme: readTheme(),
-      letters: manuscript !== null,
+      letters: manuscript,
     };
     setNote(card.note, rows.length ? null : empty);
     if (card.viewPlot.checked)
@@ -248,6 +259,28 @@ export function createDashboard(
   /** The cards whose every panel is PyNWB, hidden when only the backend is shown. */
   const pynwbOnly = new Set<FigureId>(["versions", "incremental"]);
 
+  /** The cards that compare environments, each with the choice of which ones it draws. */
+  const environmentSelects = new Map<FigureId, HTMLSelectElement>([
+    ["versions", els.versions.environments],
+    ["incremental", els.incremental.environments],
+  ]);
+
+  /** Whether a card set to the dated environments has to draw the search's instead (figureData). */
+  function fallsBack(figure: FigureId): boolean {
+    const choice = environmentSelects.get(figure)?.value ?? "searched";
+    if (!db || !dataset || !isEnvironmentChoice(choice) || choice === "searched") return false;
+    dated ??= applyFilters(db, withDatedEnvironments(dataset.state));
+    return dated.runs.length === 0 && dataset.runs.length > 0;
+  }
+
+  /** The data a figure draws: the search's, or for a card set to the dated environments, the search's
+   * selection across those in place of whichever environment it names. A machine that never ran a
+   * dated environment would leave such a card empty, so it then draws the search's own. */
+  function figureData(figure: FigureId): Dataset | null {
+    const choice = environmentSelects.get(figure)?.value ?? "searched";
+    return choice === "searched" || fallsBack(figure) ? dataset : dated;
+  }
+
   const renderers: [FigureCardElements, (data: Dataset) => void, FigureId][] = [
     [els.rankings, renderRankingsCard, "rankings"],
     [els.traffic, renderTrafficCard, "traffic"],
@@ -256,12 +289,14 @@ export function createDashboard(
   ];
 
   function renderFigure(card: FigureCardElements, render: (data: Dataset) => void, figure: FigureId): void {
-    const data = manuscript?.get(MANUSCRIPT_FIGURE_SELECTIONS[figure]) ?? dataset;
+    const data = figureData(figure);
     if (!data) return;
     card.card.hidden = pynwbOnly.has(figure) && !showsFamily(familyView(), "pynwb");
     if (card.card.hidden) return;
     try {
       render(data);
+      if (card.note.hidden && fallsBack(figure))
+        setNote(card.note, "None of the paper's dated environments match the search, so this draws the search's own.");
     } catch (error) {
       console.error(error);
       clearFigure(card.plot);
@@ -296,32 +331,29 @@ export function createDashboard(
 
   /** The header button's state, and the tooltip that says what it does. */
   function describeManuscriptToggle(): void {
-    const on = manuscript !== null;
+    const on = manuscript;
     els.manuscriptToggle.setAttribute("aria-pressed", String(on));
     els.manuscriptToggle.setAttribute(
       "aria-label",
-      on ? "Leave the manuscript's figures for every record" : "Show the manuscript's figures",
+      on ? "Clear the manuscript's search for every record" : "Show the manuscript's figures",
     );
     els.manuscriptTooltipText.textContent = on
-      ? "Each figure is drawn as the manuscript draws it, panels lettered."
-      : "Draws each figure as the NWB Benchmarks manuscript does, panels lettered.";
+      ? "The search selects the records the manuscript draws its figures from, panels lettered."
+      : "Searches for the records the NWB Benchmarks manuscript draws its figures from.";
   }
 
-  /** The switch follows the URL, and is held at All in the manuscript view. */
+  /** The switch follows the URL, and is hidden while the search is the manuscript's. */
   function describeFamilySwitch(): void {
     const view = familyFromSearch(location.search);
-    for (const radio of familyRadios) {
-      radio.checked = radio.value === (manuscript ? "all" : view);
-      radio.disabled = manuscript !== null;
-    }
-    els.family.note.hidden = manuscript === null;
+    for (const radio of familyRadios) radio.checked = radio.value === view;
+    els.family.switch.hidden = manuscript;
   }
 
   function renderAll(): void {
     if (!db || !dataset) return;
     describeManuscriptToggle();
     describeFamilySwitch();
-    renderSummary(manuscript?.get("timepoints") ?? dataset);
+    renderSummary(dataset);
     for (const renderer of renderers) renderFigure(...renderer);
   }
 
@@ -330,36 +362,29 @@ export function createDashboard(
     renderAll();
   }
 
-  /** Shows the results a search selects, leaving the manuscript view. */
+  /** Shows the results a search selects, and whether they are the manuscript's. */
   function setQuery(query: string): void {
     if (!db) return;
-    manuscript = null;
     const compiled = compileQuery(query, index);
     dataset = applyFilters(db, compiled.state);
-    search.setNotes(compiled.problems, false);
-    navigate(querySearch(query, location.search));
+    dated = null;
+    manuscript = manuscriptState !== null && sameSelection(compiled.state, manuscriptState);
+    search.setNotes(manuscript ? [MANUSCRIPT_DESCRIPTION, ...compiled.problems] : compiled.problems);
+    navigate(querySearch(query, location.search, manuscript));
   }
 
-  /** The manuscript's figures, each from its own selection and with the manuscript's figure settings. */
+  /** The manuscript's figures: its search, with the manuscript's figure settings. */
   function showManuscript(): void {
-    if (!db) return;
-    const loaded = db;
-    manuscript = new Map(
-      Object.entries(MANUSCRIPT_SELECTIONS).map(([name, selection]) => [
-        name as ManuscriptSelection,
-        applyFilters(loaded, selection),
-      ]),
-    );
-    dataset = manuscript.get("reference") ?? null;
     els.rankings.scale.value = "paper";
     els.traffic.metric.value = DEFAULT_NETWORK_METRIC;
     els.traffic.preload.value = "false";
     els.versions.benchmark.value = "time_remote_file_reading";
     els.versions.axis.value = "environment";
+    els.versions.environments.value = "dated";
     els.incremental.scale.value = "log";
-    search.setQuery("");
-    search.setNotes([MANUSCRIPT_DESCRIPTION, "Type a search to leave them for every record."], true);
-    navigate(manuscriptSearch(location.search));
+    els.incremental.environments.value = "dated";
+    search.setQuery(MANUSCRIPT_QUERY);
+    setQuery(MANUSCRIPT_QUERY);
   }
 
   for (const radio of familyRadios) {
@@ -444,6 +469,7 @@ export function createDashboard(
   function show(loaded: Database): void {
     db = loaded;
     index = buildSearchIndex(loaded);
+    manuscriptState = compileQuery(MANUSCRIPT_QUERY, index).state;
     search.setIndex(index, loaded);
     const latest = latestRunDate(loaded.runs);
     els.summary.updated.textContent = latest ? `Last updated ${latest}` : "";

@@ -23,10 +23,10 @@ Add a row here for every injection the app grows, and read the `visual-snapshots
 
 The search box grows to fit a long search, wrapping it onto more lines.
 It takes free text and `key:value` filters, after the record search on [CodyCBakerPhD/website](https://github.com/CodyCBakerPhD/website), and suggests keys and values as you type.
-The keys are the run metadata (`machine:`, `os:`, `cpu:`, `environment:`, `python:`, one per package of interest such as `pynwb:`, listed together in one row, and `format:`), plus `date:` (`date:2025-11`, or a range such as `date:>=2025-11-01`) and `exclusions:off`, which keeps the curated outlier samples.
+The keys are the run metadata (`machine:`, `os:`, `cpu:`, `environment:`, `python:`, one per package of interest such as `pynwb:`, listed together in one row, and `format:`), plus `date:` (`date:2025-11`, or a range such as `date:2025-11-01..2026-11-10` or `date:>=2025-11-01`) and `exclusions:off`, which keeps the curated outlier samples.
 A value matches a facet's label anywhere in it, or the start of its ID, and values with spaces are quoted.
 Versions (`python:`, the packages and `format:`) also take a comparison, as in `pynwb:>=3.1.3` or `lindi:<0.4.6`.
-Different keys must all match, and a key is given once, any of several values joined by commas (`machine:a,b`); a second term of it is ignored, except `date:`, which may be repeated to bound a range.
+Different keys must all match, and a key is given once, any of several values joined by commas (`machine:a,b`) and a range of dates in one `date:` term; a second term of it is ignored.
 The suggestions offer only values that still find records alongside the rest of the search, and no key the search gives already.
 Free text has to appear in one of a record's values.
 `commit:` (the benchmark suite's commit) works too, but is not suggested, since `date:` is the way to pick results by time.
@@ -49,28 +49,12 @@ Only new bytes are read and drawn again; if the check fails, the summary says wh
 The refresh button always downloads anew.
 To start from nothing, clear the site's data in the browser.
 
-## The manuscript view
+## The manuscript's search
 
-`?manuscript`, which the header's document button toggles, is not a test injection but a view for people: it draws each figure from the selection nwb-benchmarks' `generate_figures` draws the manuscript's version from (`MANUSCRIPT_SELECTIONS` and `MANUSCRIPT_FIGURE_SELECTIONS` in `src/lib/filters.ts`), and letters the panels as the manuscript does.
-The method rankings and network traffic take the LBNL Mac's results since 2025-11-01 in the 2026-10-07 environment, and the comparison across versions and the incremental slicing figure take the same machine's results in all the dated environments.
-Typing a search leaves the view.
-
-## The comparison across versions
-
-Its slicing panels take the largest slice only, as the method rankings do and as `generate_figures` has since nwb-benchmarks [#231](https://github.com/NeurodataWithoutBorders/nwb-benchmarks/pull/231).
-Its Changes view is that pull request's `performance_over_<benchmark>_changes.csv`: each method's runtime and network traffic from one group to the next, the largest fold changes first and runtimes both under 10 ms (reads served from cache) last.
-It compares whichever groups the figure plots, so it follows the "Compare by" setting rather than only the dated environments.
-
-## Parity with the Python figures
-
-The figures port nwb-benchmarks' Python figure code (`src/nwb_benchmarks/database/_processing.py` and `_visualization.py`), and `tests/unit/parity.test.ts` checks the port number by number against that code.
-Its inputs are `tests/fixtures/parity-bundle.json.gz`, a small slice of the published results bundle, and `tests/fixtures/parity-expected.json`, what the Python code computed from that slice.
-
-Both are written by `tests/parity/generate_expected.py`, which runs the Python code itself; rerun it whenever the analysis in nwb-benchmarks changes:
-
-```bash
-python -I tests/parity/generate_expected.py --bundle path/to/bundle.json.gz --nwb-benchmarks path/to/nwb-benchmarks
-```
-
-The app itself never runs Python.
-The curation it shares with the Python code (the paper's machine IDs, environment dates and equivalent environments, and the excluded samples) lives in `src/lib/curation.ts` and has to be kept in step by hand.
+The header's document button sets the search that selects what nwb-benchmarks' `generate_figures` draws the manuscript's figures from (`MANUSCRIPT_QUERY` in `src/lib/search.ts`): the LBNL Mac's results from 2025-11-01 to 2026-11-10 in the 2026-10-07 environment.
+The end date is the manuscript's last day of results, which `generate_figures` does not set, so later runs leave the search's figures as they are.
+While the search selects exactly that, however it is written, the button shows as on and the panels are lettered as the manuscript letters them.
+The comparison across versions and the incremental slicing figure take the same search across all the dated environments, by the "Environments" choice in their figure settings: the paper's dated ones (the default, in place of whichever environment the search names) or as searched.
+Where a search holds none of the dated environments, those two figures draw the search's own and say so.
+While it is on, `manuscript=true` leads the URL and the Backend / PyNWB switch is hidden, since the manuscript shows every panel.
+A URL with `?manuscript=true`, or the bare `?manuscript` of older links, sets the search.

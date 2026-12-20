@@ -80,6 +80,12 @@ describe("dates", () => {
     ["<=2025", { from: null, to: "2025-12-31" }],
     ["< 2025", { from: null, to: "2024-12-31" }],
     ["=2025-01-02", { from: "2025-01-02", to: "2025-01-02" }],
+    ["2025-11-01..2026-11-10", { from: "2025-11-01", to: "2026-11-10" }],
+    ["2025-11..2026", { from: "2025-11-01", to: "2026-12-31" }],
+    ["2025-11..", { from: "2025-11-01", to: null }],
+    ["..2026-02", { from: null, to: "2026-02-28" }],
+    ["..", null],
+    ["2025..soon", null],
     ["2025-13", null],
     ["soon", null],
   ])("reads date:%s", (value, range) => {
@@ -129,6 +135,18 @@ describe("compiling a search", () => {
       "Ignored environment:2025-09-01, as environment: is given once: give several in one term, as in environment:2026-10-07,2025-09-01.",
     ],
     ["exclusions:off exclusions:on", "Ignored exclusions:on, as exclusions: is given once."],
+    [
+      "date:>=2025-11 date:<2026-11",
+      "Ignored date:<2026-11, as date: is given once: give a range in one term, as in date:2025-11-01..2026-10-31.",
+    ],
+    [
+      "date:>=2025-11 date:>=2026",
+      "Ignored date:>=2026, as date: is given once: give a range in one term, as in date:>=2026-01-01.",
+    ],
+    [
+      "date:<=2026 date:2027..",
+      "Ignored date:2027.., as date: is given once: give a range in one term, as in date:2025-11..2026-03.",
+    ],
   ])("ignores a second term of a key given once, in %s", (query, problem) => {
     const compiled = compileQuery(query, index);
     expect(compiled.problems).toEqual([problem]);
@@ -174,11 +192,15 @@ describe("compiling a search", () => {
     expect(compileQuery("unknown:thing", index).state.text).toEqual(["unknown:thing"]);
   });
 
-  it("narrows the dates, the tightest bound winning", () => {
-    const compiled = compileQuery("date:>=2025-11 date:>=2025-12-15 date:<2026-11", index);
-    expect(compiled.state.from).toBe("2025-12-15");
-    expect(compiled.state.to).toBe("2026-10-31");
-    expect(compileQuery("date:<=2026 date:<=2027", index).state.to).toBe("2026-12-31");
+  it.each([
+    ["date:2025-11..2026-03", "2025-11-01", "2026-03-31"],
+    ["date:>=2025-12-15", "2025-12-15", null],
+    ["date:<2026-11", null, "2026-10-31"],
+  ])("takes the dates of one term, in %s", (query, from, to) => {
+    expect(compileQuery(query, index).state).toMatchObject({ from, to });
+  });
+
+  it("says how to write a date it cannot read", () => {
     expect(compileQuery("date:soon", index).problems[0]).toContain("Write dates like");
   });
 
@@ -259,12 +281,9 @@ describe("suggestions given the rest of the search", () => {
     ["the values of a key the search gives already", "machine:ackermann machine:", []],
     ["the filters but those the search gives", "machine:ackermann ma", []],
     ["exclusions once", "exclusions:off exclusions:", []],
+    ["dates once", "date:2025-11..2026-03 date:", []],
   ])("does not offer %s", (_, query, groups) => {
     expect(offered(query)).toEqual(groups);
-  });
-
-  it("offers dates again, to bound a range", () => {
-    expect(offered("date:>=2025-11 date:")[0].label).toBe(SEARCH_FILTERS.find((f) => f.key === "date")?.description);
   });
 
   it("leaves out the filters and values of keys the search gives", () => {

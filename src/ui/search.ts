@@ -17,15 +17,14 @@ export interface SearchView {
   /** The values the search suggests, once results are loaded; with the database, only the values
    * that the rest of the search leaves records for. */
   setIndex: (index: SearchIndex, db?: Database) => void;
-  /** Shows a search without reporting it as typed: on load, or when the manuscript view clears it. */
+  /** Shows a search without reporting it as typed: on load, or when the manuscript button sets it. */
   setQuery: (query: string) => void;
   /** What the dropdown says above its suggestions: the parts of a search it could not use, or what
-   * the manuscript view shows (`manuscript`, which also says so in the empty box). */
-  setNotes: (notes: string[], manuscript: boolean) => void;
+   * the manuscript's search selects. */
+  setNotes: (notes: string[]) => void;
 }
 
 const PLACEHOLDER = "Search every record: machine:, environment:, date:, a package's version, or any text";
-const MANUSCRIPT_PLACEHOLDER = "Showing the manuscript's figures. Type a search to see every record instead";
 
 export function initSearch(els: SearchElements, onQuery: (query: string) => void): SearchView {
   const { form, input, list } = els;
@@ -230,9 +229,8 @@ export function initSearch(els: SearchElements, onQuery: (query: string) => void
       input.value = query;
       fit();
     },
-    setNotes(next, manuscript) {
+    setNotes(next) {
       notes = next;
-      input.placeholder = manuscript ? MANUSCRIPT_PLACEHOLDER : PLACEHOLDER;
       if (!list.hidden) openSuggestions();
     },
   };

@@ -18,7 +18,7 @@ describe("main.ts boot with ?test&mock_data", () => {
     expect(fetched?.calls).toEqual([]);
   });
 
-  it("starts from all results, outside the manuscript view", () => {
+  it("starts from all results, not the manuscript's search", () => {
     expect(el<HTMLTextAreaElement>("search-input").placeholder).toMatch(/^Search every record/);
     expect(el("manuscript-toggle").getAttribute("aria-pressed")).toBe("false");
     expect(window.location.search).toBe("?test&mock_data");
@@ -27,8 +27,21 @@ describe("main.ts boot with ?test&mock_data", () => {
   it("fills every figure", () => {
     for (const id of ["rankings", "traffic", "versions", "incremental"]) {
       expect(lastPlot(el(`${id}-plot`))?.data.length).toBeGreaterThan(0);
-      expect(el(`${id}-note`).hidden).toBe(true);
     }
+    expect(el("rankings-note").hidden).toBe(true);
+    expect(el("traffic-note").hidden).toBe(true);
+  });
+
+  it("draws the search's environments where it holds none of the paper's dated ones, and says so", () => {
+    for (const id of ["versions", "incremental"]) {
+      expect(el(`${id}-note`).textContent).toBe(
+        "None of the paper's dated environments match the search, so this draws the search's own.",
+      );
+    }
+    const environments = el<HTMLSelectElement>("versions-environments");
+    environments.value = "searched";
+    environments.dispatchEvent(new Event("change"));
+    expect(el("versions-note").hidden).toBe(true);
   });
 
   it("keeps the mock data on a refresh", async () => {

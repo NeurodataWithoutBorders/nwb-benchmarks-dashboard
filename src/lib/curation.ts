@@ -15,6 +15,10 @@ export const LBL_MAC_MACHINE_IDS = [
 /** Results older than this ran older versions of the benchmark suite; `generate_figures` drops them. */
 export const PAPER_EXCLUDE_OLDER = "2025-11-01";
 
+/** The last day of the LBNL Mac's results the manuscript's figures were drawn from. `generate_figures`
+ * has no end date, so the manuscript's search sets one, and later runs leave its figures as they are. */
+export const PAPER_EXCLUDE_NEWER = "2026-11-10";
+
 /** The software environments the paper compares, by the date their package versions represent. */
 export const ENVIRONMENT_TIMEPOINTS: Record<string, string> = {
   "2024-06-30": "9e225115ea6c99b60d419454a9457bb5db93c7b7",

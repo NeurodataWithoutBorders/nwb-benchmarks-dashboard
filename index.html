@@ -20,10 +20,10 @@
           <img class="header-logo" src="/src/assets/nwb-benchmarks-logo.png" alt="NWB Benchmarks" />
         </a>
         <div class="site-title">
-          <h1>NWB Benchmarks Dashboard</h1>
-          <p class="site-subtitle">The NWB Benchmarks results for all machines, environments, and time ranges</p>
-        </div>
-        <div class="header-actions">
+          <div class="site-title-text">
+            <h1>NWB Benchmarks Dashboard</h1>
+            <p class="site-subtitle">The NWB Benchmarks results for all machines, environments, and time ranges</p>
+          </div>
           <div class="header-control">
             <button
               type="button"
@@ -53,10 +53,12 @@
             </button>
             <div id="manuscript-tooltip" class="header-tooltip" role="tooltip">
               <span id="manuscript-tooltip-text"
-                >Draws each figure as the NWB Benchmarks manuscript does, panels lettered.</span
+                >Searches for the records the NWB Benchmarks manuscript draws its figures from.</span
               >
             </div>
           </div>
+        </div>
+        <div class="header-actions">
           <a
             class="theme-toggle data-link"
             href="https://github.com/NeurodataWithoutBorders/nwb-benchmarks-results"
@@ -202,7 +204,7 @@
             <ul id="search-suggestions" class="search-suggestions" role="listbox" aria-label="Suggestions" hidden></ul>
           </div>
         </form>
-        <div class="family-switch">
+        <div id="family-switch" class="family-switch">
           <span id="family-label" class="family-label">Results</span>
           <div class="radio-toggle" role="radiogroup" aria-labelledby="family-label">
             <input type="radio" id="family-all" name="family" value="all" checked />
@@ -212,7 +214,6 @@
             <input type="radio" id="family-pynwb" name="family" value="pynwb" />
             <label for="family-pynwb" title="PyNWB reading and slicing a file">PyNWB</label>
           </div>
-          <p id="family-note" class="family-note" hidden>The manuscript view shows every panel.</p>
         </div>
         <section class="card figure-card" id="rankings-card" aria-labelledby="rankings-title">
           <div class="card-heading">
@@ -341,7 +342,8 @@
           <p class="figure-lead">
             Mean runtime of each PyNWB method across software environments, or across versions of one package, with 95%
             bootstrap intervals; slicing shows the largest slice. Changes lists how each method's runtime and network
-            traffic moved from each environment or version to the next, largest first.
+            traffic moved from each environment or version to the next, largest first. Draws the paper's dated
+            environments unless the figure settings say to follow the search's.
           </p>
           <div class="figure-controls">
             <div class="radio-toggle" role="radiogroup" aria-label="View">
@@ -389,6 +391,10 @@
                   <span>Compare by</span>
                   <select id="versions-axis"></select>
                 </label>
+                <label class="settings-row">
+                  <span>Environments</span>
+                  <select id="versions-environments"></select>
+                </label>
               </div>
             </div>
           </div>
@@ -410,7 +416,7 @@
           <p class="figure-lead">
             Measured cumulative time to open a file and read its array slice by slice along the whole time axis,
             streaming (solid) against downloading first (dashed); a cross marks the first slice where streaming falls
-            behind.
+            behind. Draws the paper's dated environments unless the figure settings say to follow the search's.
           </p>
           <div class="figure-controls">
             <div class="radio-toggle" role="radiogroup" aria-label="View">
@@ -451,6 +457,10 @@
                 <label class="settings-row">
                   <span>Time axis</span>
                   <select id="incremental-scale"></select>
+                </label>
+                <label class="settings-row">
+                  <span>Environments</span>
+                  <select id="incremental-environments"></select>
                 </label>
               </div>
             </div>

@@ -51,10 +51,10 @@ export function getElements() {
       list: required<HTMLUListElement>("search-suggestions"),
     },
     family: {
+      switch: required<HTMLDivElement>("family-switch"),
       all: required<HTMLInputElement>("family-all"),
       backend: required<HTMLInputElement>("family-backend"),
       pynwb: required<HTMLInputElement>("family-pynwb"),
-      note: required<HTMLParagraphElement>("family-note"),
     },
 
     rankings: {
@@ -70,6 +70,7 @@ export function getElements() {
       ...figureCard("versions"),
       benchmark: required<HTMLSelectElement>("versions-benchmark"),
       axis: required<HTMLSelectElement>("versions-axis"),
+      environments: required<HTMLSelectElement>("versions-environments"),
       viewChanges: required<HTMLInputElement>("versions-view-changes"),
       changesView: required<HTMLDivElement>("versions-changes-view"),
       changesTable: required<HTMLDivElement>("versions-changes-table"),
@@ -78,6 +79,7 @@ export function getElements() {
     incremental: {
       ...figureCard("incremental"),
       scale: required<HTMLSelectElement>("incremental-scale"),
+      environments: required<HTMLSelectElement>("incremental-environments"),
     },
   };
 }

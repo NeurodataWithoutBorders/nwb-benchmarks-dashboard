@@ -7,6 +7,7 @@ import { installObserverStub, routeFetch, throwingStorage } from "@brain-bbqs/te
 import Plotly from "plotly.js-cartesian-dist-min";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { RESULTS_BUNDLE_URL } from "../../src/lib/bundle";
+import { MANUSCRIPT_QUERY } from "../../src/lib/search";
 import { THEME_KEY } from "../../src/lib/settings";
 import { bootMain, dashboardShown, el, publishedBundleFetch, search } from "./helpers/mainHarness";
 import { lastPlot, plotCount } from "./helpers/plotly";
@@ -76,7 +77,7 @@ describe("main.ts boot", () => {
     expect(links.every((link) => link.target === "_blank" && link.rel === "noopener")).toBe(true);
   });
 
-  it("draws every figure with Plotly, unlettered outside the manuscript view", () => {
+  it("draws every figure with Plotly, unlettered outside the manuscript's search", () => {
     expect(lastPlot(el("rankings-plot"))?.data.filter((trace) => trace.type === "heatmap")).toHaveLength(4);
     expect(lastPlot(el("traffic-plot"))?.config.modeBarButtonsToRemove).toEqual(["toImage", "sendChartToCloud"]);
     for (const id of ["rankings", "traffic", "versions", "incremental"]) {
@@ -106,8 +107,12 @@ describe("main.ts boot", () => {
       "There is no machin: filter. Did you mean machine:?",
     );
     expect(totals().Environments).toBe("1");
-    // One environment is nothing to compare across.
+    // The comparison across versions draws the dated environments whichever one the search names.
+    expect(el("versions-note").hidden).toBe(true);
+    // As searched, one environment is nothing to compare across.
+    select("versions-environments", "searched");
     expect(el("versions-note").textContent).toContain("widen the search to compare several");
+    select("versions-environments", "dated");
 
     search("machine:nobody");
     expect(el("rankings-note").textContent).toContain("No remote file-opening or slicing results match the search.");
@@ -120,16 +125,22 @@ describe("main.ts boot", () => {
     expect(window.location.search).toBe("");
   });
 
-  it("shows the manuscript figures from the header's toggle, and leaves them for any search", () => {
+  it("searches for the manuscript's figures from the header's toggle, and leaves them for any other search", () => {
     const toggle = el("manuscript-toggle");
+    select("versions-environments", "searched");
     toggle.click();
-    expect(window.location.search).toBe("?manuscript");
-    expect(toggle.getAttribute("aria-pressed")).toBe("true");
-    expect(el("manuscript-tooltip-text").textContent).toBe(
-      "Each figure is drawn as the manuscript draws it, panels lettered.",
+    expect(window.location.search).toBe(
+      "?manuscript=true&q=machine%3A87fee77%2Ca853f2f%2C16b244c+date%3A2025-11-01..2026-11-10+environment%3A2026-10-07",
     );
-    expect(el<HTMLTextAreaElement>("search-input").value).toBe("");
-    expect(el<HTMLTextAreaElement>("search-input").placeholder).toMatch(/^Showing the manuscript's figures/);
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(toggle.getAttribute("aria-label")).toBe("Clear the manuscript's search for every record");
+    expect(el("manuscript-tooltip-text").textContent).toBe(
+      "The search selects the records the manuscript draws its figures from, panels lettered.",
+    );
+    expect(el<HTMLTextAreaElement>("search-input").value).toBe(MANUSCRIPT_QUERY);
+    el("search-input").dispatchEvent(new Event("focus"));
+    expect(document.querySelector(".search-note")?.textContent).toMatch(/^The manuscript's search: the LBNL Mac/);
+    expect(el<HTMLSelectElement>("versions-environments").value).toBe("dated");
     expect(el<HTMLSelectElement>("rankings-scale").value).toBe("paper");
     expect(el<HTMLSelectElement>("traffic-metric").value).toBe("total_transfer_in_bytes");
     expect(el<HTMLSelectElement>("versions-axis").value).toBe("environment");
@@ -143,9 +154,16 @@ describe("main.ts boot", () => {
     expect(toggle.getAttribute("aria-label")).toBe("Show the manuscript's figures");
     expect(toggle.getAttribute("aria-describedby")).toBe("manuscript-tooltip");
     expect(el("manuscript-tooltip-text").textContent).toBe(
-      "Draws each figure as the NWB Benchmarks manuscript does, panels lettered.",
+      "Searches for the records the NWB Benchmarks manuscript draws its figures from.",
     );
     expect(annotations("rankings-plot")).not.toContain("<b>a)</b>");
+
+    // The same selection written another way is the manuscript's too.
+    search("environment:42bfe71 date:2025-11-01..2026-11-10 machine:16b244c,87fee77,a853f2f");
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(annotations("rankings-plot")).toContain("<b>a)</b>");
+    search("");
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
 
     toggle.click();
     search("pynwb:3");
