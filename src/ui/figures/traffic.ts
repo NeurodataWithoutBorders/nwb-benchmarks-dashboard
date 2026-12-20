@@ -2,7 +2,7 @@
 // joined across modalities) and for slicing (methods followed across slice sizes), as
 // nwb-benchmarks' network-runtime correlation plots draw them.
 
-import type { Column } from "../../lib/csv";
+import type { Column } from "../../lib/tsv";
 import { formatG, formatMetric, formatSeconds } from "../../lib/format";
 import type { FileOpenTraffic, SlicingTraffic, SlicingTrafficPanel, TrafficPoint } from "../../lib/figures/traffic";
 import {

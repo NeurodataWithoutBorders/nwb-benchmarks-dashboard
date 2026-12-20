@@ -1,0 +1,25 @@
+// Tab-separated values for a table, as its "Download TSV" button saves them.
+
+export type CellValue = string | number | boolean | null | undefined;
+
+export interface Column<T> {
+  label: string;
+  value: (row: T) => CellValue;
+  /** How the on-page table shows the value; the TSV always carries it in full. */
+  format?: (value: CellValue) => string;
+  /** Whether the on-page table marks the row's value, as one that changed from the one before it. */
+  highlight?: (row: T) => boolean;
+}
+
+function tsvCell(value: CellValue): string {
+  if (value === null || value === undefined || (typeof value === "number" && Number.isNaN(value))) return "";
+  const text = String(value);
+  // Quoted as CSV quotes, so pandas' read_csv(sep="\t") reads back a tab or line break inside a value.
+  return /["\t\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+export function toTsv<T>(columns: readonly Column<T>[], rows: readonly T[]): string {
+  const lines = [columns.map((column) => tsvCell(column.label)).join("\t")];
+  for (const row of rows) lines.push(columns.map((column) => tsvCell(column.value(row))).join("\t"));
+  return `${lines.join("\n")}\n`;
+}

@@ -2,7 +2,7 @@
 // range across runs as a band, and a cross where streaming first falls behind downloading, as
 // nwb-benchmarks' `plot_incremental_slicing_benchmarks` draws it.
 
-import type { Column } from "../../lib/csv";
+import type { Column } from "../../lib/tsv";
 import { formatSeconds } from "../../lib/format";
 import { incrementalOverview, type IncrementalOverview, type IncrementalPanel } from "../../lib/figures/incremental";
 import { axisNames, gridLayout, legendHeight } from "../charts/grid";

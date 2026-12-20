@@ -5,7 +5,7 @@
 // the toggle shows as on and the panels are lettered.
 
 import { h } from "@brain-bbqs/ui";
-import type { Column } from "../lib/csv";
+import type { Column } from "../lib/tsv";
 import { latestRunDate, type Database } from "../lib/database";
 import { familyFromSearch, familySearch, isFamilyView, showsFamily, type FamilyView } from "../lib/families";
 import { incrementalSlicing } from "../lib/figures/incremental";
@@ -48,7 +48,7 @@ import {
 } from "./figures/versions";
 import { initSearch } from "./search";
 import { initSettings } from "./settings";
-import { downloadCsv, fillTable } from "./table";
+import { downloadTsv, fillTable } from "./table";
 
 /** Where the modebar's "View source data on GitHub" button goes: the records every figure is drawn from. */
 export const SOURCE_DATA_URL = resultsFolderUrl("results");
@@ -184,8 +184,8 @@ export function createDashboard(
     if (card.viewPlot.checked)
       drawFigure(card.plot, rows.length ? build(options) : emptyFigure(options.theme, empty), name, SOURCE_DATA_URL);
     fillTable(card.table, columns, rows);
-    card.csvBtn.disabled = rows.length === 0;
-    card.csvBtn.onclick = () => downloadCsv(`${name}.csv`, columns, rows);
+    card.tsvBtn.disabled = rows.length === 0;
+    card.tsvBtn.onclick = () => downloadTsv(`${name}.tsv`, columns, rows);
   }
 
   function renderRankingsCard(data: Dataset): void {
@@ -242,9 +242,9 @@ export function createDashboard(
     }
     const changes = versionChangeRows(figure);
     fillTable(card.changesTable, VERSION_CHANGES_COLUMNS, changes);
-    card.changesCsvBtn.disabled = changes.length === 0;
-    card.changesCsvBtn.onclick = () =>
-      downloadCsv("performance-across-versions-changes.csv", VERSION_CHANGES_COLUMNS, changes);
+    card.changesTsvBtn.disabled = changes.length === 0;
+    card.changesTsvBtn.onclick = () =>
+      downloadTsv("performance-across-versions-changes.tsv", VERSION_CHANGES_COLUMNS, changes);
   }
 
   function renderIncrementalCard(data: Dataset): void {

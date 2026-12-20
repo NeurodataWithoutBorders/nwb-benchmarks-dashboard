@@ -97,9 +97,9 @@ test.describe("the dashboard", () => {
     await page.locator("label[for=rankings-view-table]").click();
     await expect(page.locator("#rankings-plot")).toBeHidden();
     await expect(page.locator("#rankings-table tbody tr").first()).toBeVisible();
-    const csv = page.waitForEvent("download");
-    await page.locator("#rankings-csv-btn").click();
-    expect((await csv).suggestedFilename()).toBe("method-rankings.csv");
+    const tsv = page.waitForEvent("download");
+    await page.locator("#rankings-tsv-btn").click();
+    expect((await tsv).suggestedFilename()).toBe("method-rankings.tsv");
     await page.locator("label[for=rankings-view-plot]").click();
     await expect(page.locator("#rankings-plot .main-svg").first()).toBeVisible();
   });

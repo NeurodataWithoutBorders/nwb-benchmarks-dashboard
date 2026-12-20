@@ -1,7 +1,7 @@
 // What the Software environments page shows: the environments a search selects, one row each, with the
 // versions of Python and every tracked package in each, and the packages of any two compared.
 
-import type { Column } from "./csv";
+import type { Column } from "./tsv";
 import { PACKAGES_OF_INTEREST } from "./curation";
 import type { Database } from "./database";
 import { environmentGroupLabel, packageLabel } from "./environments";

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { downloadCsv, downloadText, fillTable } from "../../src/ui/table";
+import { downloadTsv, downloadText, fillTable } from "../../src/ui/table";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -68,7 +68,7 @@ describe("downloads", () => {
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     downloadText("a.txt", "hello", "text/plain");
-    downloadCsv("b.csv", [{ label: "A", value: (row: number) => row }], [1]);
+    downloadTsv("b.tsv", [{ label: "A", value: (row: number) => row }], [1]);
     expect(click).toHaveBeenCalledTimes(2);
     expect(createObjectURL).toHaveBeenCalledTimes(2);
     expect(document.querySelector("a")).toBeNull();

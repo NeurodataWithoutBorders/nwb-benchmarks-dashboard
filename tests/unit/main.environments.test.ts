@@ -62,7 +62,7 @@ describe("main.ts boot with ?view=environments", () => {
       "Choose two different environments, or list every package of this one.",
     );
     expect(rows("environments-compare-table")).toHaveLength(0);
-    expect(el<HTMLButtonElement>("environments-compare-csv-btn").disabled).toBe(true);
+    expect(el<HTMLButtonElement>("environments-compare-tsv-btn").disabled).toBe(true);
 
     pick("environments-compare-all");
     expect(el("environments-compare-note").hidden).toBe(true);
@@ -78,8 +78,8 @@ describe("main.ts boot with ?view=environments", () => {
     const createObjectURL = vi.fn(() => "blob:x");
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-    el("environments-csv-btn").click();
-    el("environments-compare-csv-btn").click();
+    el("environments-tsv-btn").click();
+    el("environments-compare-tsv-btn").click();
     expect(click).toHaveBeenCalledTimes(2);
     click.mockRestore();
   });
@@ -87,7 +87,7 @@ describe("main.ts boot with ?view=environments", () => {
   it("follows the search, and says so where it selects nothing", () => {
     search("machine:nobody");
     expect(el("environments-note").textContent).toBe("No records match the search.");
-    expect(el<HTMLButtonElement>("environments-csv-btn").disabled).toBe(true);
+    expect(el<HTMLButtonElement>("environments-tsv-btn").disabled).toBe(true);
     expect(el("environments-compare-note").textContent).toBe(
       "None of the search's software environments has an environment file to compare.",
     );

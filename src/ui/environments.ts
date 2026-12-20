@@ -13,7 +13,7 @@ import {
 } from "../lib/environmentDetails";
 import type { Dataset } from "../lib/filters";
 import type { EnvironmentsElements } from "./elements";
-import { downloadCsv, fillTable } from "./table";
+import { downloadTsv, fillTable } from "./table";
 
 function setNote(note: HTMLElement, text: string | null): void {
   note.hidden = text === null;
@@ -51,8 +51,8 @@ export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsP
     const rows = db && from && to && (all || !sameChoice) ? packageDifferences(db, from, to, { all }) : [];
     const columns = differenceColumns(from?.name ?? "From", to?.name ?? "To", all && !sameChoice);
     fillTable(els.compareTable, columns, rows);
-    els.compareCsvBtn.disabled = rows.length === 0;
-    els.compareCsvBtn.onclick = () => downloadCsv("software-environment-packages.csv", columns, rows);
+    els.compareTsvBtn.disabled = rows.length === 0;
+    els.compareTsvBtn.onclick = () => downloadTsv("software-environment-packages.tsv", columns, rows);
     setNote(els.compareNote, comparisonNote(comparable.length, sameChoice, !all, rows.length));
   }
 
@@ -65,8 +65,8 @@ export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsP
     comparable = environments.filter((each) => each.files.length > 0);
     const columns = environmentColumns(environments);
     fillTable(els.table, columns, environments);
-    els.csvBtn.disabled = environments.length === 0;
-    els.csvBtn.onclick = () => downloadCsv("software-environments.csv", columns, environments);
+    els.tsvBtn.disabled = environments.length === 0;
+    els.tsvBtn.onclick = () => downloadTsv("software-environments.tsv", columns, environments);
     setNote(els.note, environments.length ? null : "No records match the search.");
     // Keep the pair being compared while the search still holds it; otherwise compare the latest two.
     const latest = comparable.at(-1)?.id ?? "";

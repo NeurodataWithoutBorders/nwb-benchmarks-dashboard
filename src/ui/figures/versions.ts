@@ -3,7 +3,7 @@
 // nwb-benchmarks' `plot_performance_across_versions` draws it, and the table of changes from each
 // group to the next that it writes beside the figure.
 
-import type { Column } from "../../lib/csv";
+import type { Column } from "../../lib/tsv";
 import { formatG, formatSeconds } from "../../lib/format";
 import type { PerformanceAcrossVersions, VersionChange, VersionPanel, VersionPoint } from "../../lib/figures/versions";
 import { NETWORK_METRIC_LABELS, methodColor, methodLabel, methodLineStyle, methodMarker } from "../../lib/methods";
