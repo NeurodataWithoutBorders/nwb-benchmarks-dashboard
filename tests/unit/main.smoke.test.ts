@@ -159,7 +159,7 @@ describe("main.ts boot", () => {
     expect(annotations("rankings-plot")).not.toContain("<b>a)</b>");
 
     // The same selection written another way is the manuscript's too.
-    search("environment:42bfe71 date:<=2026-11-10 date:>=2025-11-01 machine:16b244c,87fee77,a853f2f");
+    search("environment:42bfe71 date:2025-11-01..2026-11-10 machine:16b244c,87fee77,a853f2f");
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     expect(annotations("rankings-plot")).toContain("<b>a)</b>");
     search("");

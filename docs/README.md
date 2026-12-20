@@ -26,7 +26,7 @@ It takes free text and `key:value` filters, after the record search on [CodyCBak
 The keys are the run metadata (`machine:`, `os:`, `cpu:`, `environment:`, `python:`, one per package of interest such as `pynwb:`, listed together in one row, and `format:`), plus `date:` (`date:2025-11`, or a range such as `date:2025-11-01..2026-11-10` or `date:>=2025-11-01`) and `exclusions:off`, which keeps the curated outlier samples.
 A value matches a facet's label anywhere in it, or the start of its ID, and values with spaces are quoted.
 Versions (`python:`, the packages and `format:`) also take a comparison, as in `pynwb:>=3.1.3` or `lindi:<0.4.6`.
-Different keys must all match, and a key is given once, any of several values joined by commas (`machine:a,b`); a second term of it is ignored, except `date:`, which may be repeated to narrow a range further.
+Different keys must all match, and a key is given once, any of several values joined by commas (`machine:a,b`) and a range of dates in one `date:` term; a second term of it is ignored.
 The suggestions offer only values that still find records alongside the rest of the search, and no key the search gives already.
 Free text has to appear in one of a record's values.
 `commit:` (the benchmark suite's commit) works too, but is not suggested, since `date:` is the way to pick results by time.

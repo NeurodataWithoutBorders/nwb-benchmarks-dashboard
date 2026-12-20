@@ -142,11 +142,11 @@ const FILTER_BY_KEY = new Map(SEARCH_FILTERS.map((filter) => [filter.key, filter
  * and a suite commit says no more than that to a reader. Its values are still suggested once typed. */
 const UNLISTED: ReadonlySet<string> = new Set(["commit"]);
 
-/** The key of a term that a search gives once, if it is one: a run has one value of each facet, so a
- * second term could only find nothing. Dates may be repeated, to bound a range. */
+/** The key of a term that a search gives once, if it is one: a run has one value of each facet, and one
+ * date: term holds a whole range, so a second term could only narrow what the first already says. */
 function onceKey(term: Term): string | null {
   const filter = term.key === null ? undefined : FILTER_BY_KEY.get(term.key);
-  return filter && filter.kind !== "date" && term.value.trim() !== "" ? filter.key : null;
+  return filter && term.value.trim() !== "" ? filter.key : null;
 }
 
 export interface SearchValue {
@@ -314,8 +314,8 @@ function narrowDates(state: FilterState, value: string, problems: Set<string>): 
     problems.add("Write dates like date:2025-11, or date:2025-11-01..2026-11-10 or date:>=2025-11-01 for a range.");
     return;
   }
-  if (range.from !== null && (state.from === null || range.from > state.from)) state.from = range.from;
-  if (range.to !== null && (state.to === null || range.to < state.to)) state.to = range.to;
+  state.from = range.from;
+  state.to = range.to;
 }
 
 function setExclusions(state: FilterState, value: string, problems: Set<string>): void {
@@ -329,15 +329,34 @@ function unknownKey(key: string, value: string): string {
   return `There is no ${key}: filter${value ? ", so it was searched as text" : ""}.${suggestion ? ` Did you mean ${suggestion}:?` : ""}`;
 }
 
+/** The one date: value that bounds the results as both terms do, or an example of one where they do not meet. */
+function bothDates(first: Term, term: Term): string {
+  const one = dateRange(first.value);
+  const two = dateRange(term.value);
+  const from =
+    [one?.from, two?.from]
+      .filter((date) => date)
+      .sort()
+      .at(-1) ?? "";
+  const to = [one?.to, two?.to].filter((date) => date).sort()[0] ?? "";
+  if (!one || !two || (from && to && from > to)) return "2025-11..2026-03";
+  return from && to ? `${from}..${to}` : from ? `>=${from}` : `<=${to}`;
+}
+
 function repeatNote(first: Term, term: Term, query: string): string {
   const key = first.key as string;
-  const values = termValues(first);
-  for (const value of termValues(term)) {
-    if (!values.some((each) => normalize(each) === normalize(value))) values.push(value);
+  const kind = FILTER_BY_KEY.get(key)?.kind;
+  let instead = "";
+  if (kind === "facet") {
+    const values = termValues(first);
+    for (const value of termValues(term)) {
+      if (!values.some((each) => normalize(each) === normalize(value))) values.push(value);
+    }
+    instead = `: give several in one term, as in ${formatTerm(key, values)}`;
+  } else if (kind === "date") {
+    instead = `: give a range in one term, as in ${key}:${bothDates(first, term)}`;
   }
-  const several =
-    FILTER_BY_KEY.get(key)?.kind === "facet" ? `: give several in one term, as in ${formatTerm(key, values)}` : "";
-  return `Ignored ${query.slice(term.start, term.end)}, as ${key}: is given once${several}.`;
+  return `Ignored ${query.slice(term.start, term.end)}, as ${key}: is given once${instead}.`;
 }
 
 /** Adds one term to the state, or to the facet values it collects for narrowFacet. */
