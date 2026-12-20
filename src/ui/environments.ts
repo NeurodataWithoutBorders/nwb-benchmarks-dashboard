@@ -43,20 +43,29 @@ export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsP
   /** Those of the search's environments whose files the results hold: the others have no packages to compare. */
   let comparable: EnvironmentSummary[] = [];
 
+  /** The To list holds every comparable environment but the one chosen as From. */
+  function fillTo(): void {
+    const choices = comparable.filter((each) => each.id !== els.compareFrom.value);
+    fillChoices(els.compareTo, choices, choices.at(-1)?.id ?? "");
+  }
+
   function renderComparison(): void {
     const from = comparable.find((each) => each.id === els.compareFrom.value);
     const to = comparable.find((each) => each.id === els.compareTo.value);
     const all = els.compareAll.checked;
-    const sameChoice = from === to;
-    const rows = db && from && to && (all || !sameChoice) ? packageDifferences(db, from, to, { all }) : [];
-    const columns = differenceColumns(from?.name ?? "From", to?.name ?? "To", all && !sameChoice);
+    const rows = db && from && to ? packageDifferences(db, from, to, { all }) : [];
+    const columns = differenceColumns(from?.name ?? "From", to?.name ?? "To", all);
     fillTable(els.compareTable, columns, rows);
     els.compareTsvBtn.disabled = rows.length === 0;
     els.compareTsvBtn.onclick = () => downloadTsv("software-environment-packages.tsv", columns, rows);
-    setNote(els.compareNote, comparisonNote(comparable.length, sameChoice, !all, rows.length));
+    setNote(els.compareNote, comparisonNote(comparable.length, rows.length));
   }
 
-  for (const control of [els.compareFrom, els.compareTo, els.compareDiffering, els.compareAll])
+  els.compareFrom.addEventListener("change", () => {
+    fillTo();
+    renderComparison();
+  });
+  for (const control of [els.compareTo, els.compareDiffering, els.compareAll])
     control.addEventListener("change", renderComparison);
 
   function render(loaded: Database, data: Dataset): void {
@@ -71,7 +80,7 @@ export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsP
     // Keep the pair being compared while the search still holds it; otherwise compare the latest two.
     const latest = comparable.at(-1)?.id ?? "";
     fillChoices(els.compareFrom, comparable, comparable.at(-2)?.id ?? latest);
-    fillChoices(els.compareTo, comparable, latest);
+    fillTo();
     renderComparison();
   }
 

@@ -49,29 +49,38 @@ describe("main.ts boot with ?view=environments", () => {
     expect(el("environments-note").hidden).toBe(true);
   });
 
-  it("compares the latest two, lists every package of one, and asks for two to compare their differences", () => {
+  it("compares the latest two, offering as To every environment but From, and lists every package where asked", () => {
+    const options = (id: string): string[] => [...el<HTMLSelectElement>(id).options].map((option) => option.value);
+    expect(options("environments-compare-from")).toEqual(["test-a-environment", "test-b-environment"]);
+    expect(options("environments-compare-to")).toEqual(["test-b-environment"]);
     expect([
       el<HTMLSelectElement>("environments-compare-from").value,
       el<HTMLSelectElement>("environments-compare-to").value,
     ]).toEqual(["test-a-environment", "test-b-environment"]);
     expect(rows("environments-compare-table")[0]).toEqual(["python", "yes", "3.11.7", "3.13.5"]);
     expect(el("environments-compare-note").hidden).toBe(true);
-
-    choose("environments-compare-to", "test-a-environment");
-    expect(el("environments-compare-note").textContent).toBe(
-      "Choose two different environments, or list every package of this one.",
-    );
-    expect(rows("environments-compare-table")).toHaveLength(0);
-    expect(el<HTMLButtonElement>("environments-compare-tsv-btn").disabled).toBe(true);
-
-    pick("environments-compare-all");
-    expect(el("environments-compare-note").hidden).toBe(true);
-    expect(rows("environments-compare-table").length).toBeGreaterThan(5);
     expect(el("environments-compare-table").querySelectorAll("td.changed")).toHaveLength(0);
 
-    choose("environments-compare-to", "test-b-environment");
+    choose("environments-compare-from", "test-b-environment");
+    expect(options("environments-compare-to")).toEqual(["test-a-environment"]);
+    expect(rows("environments-compare-table")[0]).toEqual(["python", "yes", "3.13.5", "3.11.7"]);
+
+    const differing = rows("environments-compare-table").length;
+    pick("environments-compare-all");
+    expect(rows("environments-compare-table").length).toBeGreaterThan(differing);
     expect(el("environments-compare-table").querySelectorAll("td.changed").length).toBeGreaterThan(0);
     pick("environments-compare-differing");
+    choose("environments-compare-from", "test-a-environment");
+  });
+
+  it("asks for a wider search where only one environment can be compared", () => {
+    search("environment:2026-01-20");
+    expect(el("environments-compare-note").textContent).toBe(
+      "Only one of the search's software environments has environment files: widen the search to compare two.",
+    );
+    expect(el<HTMLButtonElement>("environments-compare-tsv-btn").disabled).toBe(true);
+    search("");
+    expect(el("environments-compare-note").hidden).toBe(true);
   });
 
   it("downloads either table", () => {

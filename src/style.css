@@ -701,8 +701,10 @@
   margin-top: 0;
 }
 
-.figure-table-view button {
-  margin-top: 0.75rem;
+/* A table's download sits at its top right. */
+.table-download {
+  display: block;
+  margin: 0 0 0.5rem auto;
 }
 
 .data-table-wrapper {
@@ -755,10 +757,6 @@ body[data-page="environments"] {
 
 #environments-page .data-table {
   font-size: 0.85rem;
-}
-
-#environments-page .card > button {
-  margin-top: 0.75rem;
 }
 
 /* Each environment keeps its name in view as the table scrolls across. */

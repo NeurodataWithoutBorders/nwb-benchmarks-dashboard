@@ -183,13 +183,11 @@ describe("packageDifferences", () => {
 
 describe("comparisonNote", () => {
   it.each([
-    [0, false, true, 0, "None of the search's software environments has an environment file to compare."],
-    [1, true, true, 0, "Choose two different environments, or list every package of this one."],
-    [3, true, false, 20, null],
-    [3, false, true, 0, "These two environments list the same packages at the same versions."],
-    [3, false, true, 4, null],
-  ])("for %i with files, the same choice %s, differences only %s and %i rows: %s", (...args) => {
-    const [comparable, sameChoice, onlyDiffering, rows, note] = args;
-    expect(comparisonNote(comparable, sameChoice, onlyDiffering, rows)).toBe(note);
+    [0, 0, "None of the search's software environments has an environment file to compare."],
+    [1, 0, "Only one of the search's software environments has environment files: widen the search to compare two."],
+    [3, 0, "These two environments list the same packages at the same versions."],
+    [3, 4, null],
+  ])("for %i environments with files and %i rows: %s", (comparable, rows, note) => {
+    expect(comparisonNote(comparable, rows)).toBe(note);
   });
 });

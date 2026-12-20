@@ -183,14 +183,10 @@ export function differenceColumns(from: string, to: string, markDifferences = fa
 
 /** What the comparison says in place of its table, or null where the table has something to show:
  * `comparable` counts the search's software environments whose files the results hold. */
-export function comparisonNote(
-  comparable: number,
-  sameChoice: boolean,
-  onlyDiffering: boolean,
-  rows: number,
-): string | null {
+export function comparisonNote(comparable: number, rows: number): string | null {
   if (comparable === 0) return "None of the search's software environments has an environment file to compare.";
-  if (onlyDiffering && sameChoice) return "Choose two different environments, or list every package of this one.";
+  if (comparable === 1)
+    return "Only one of the search's software environments has environment files: widen the search to compare two.";
   if (rows === 0) return "These two environments list the same packages at the same versions.";
   return null;
 }
