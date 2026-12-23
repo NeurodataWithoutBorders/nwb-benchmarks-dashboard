@@ -27,6 +27,7 @@ import { createBenchmarksPage } from "./benchmarks";
 import type { AppElements } from "./elements";
 import { createEnvironmentsPage } from "./environments";
 import { createMachinesPage } from "./machines";
+import { describeManuscriptToggle } from "./manuscriptToggle";
 import { setNote } from "./notes";
 import { initSearch } from "./search";
 
@@ -85,7 +86,6 @@ export function createDashboard(
   }
 
   const search = initSearch(els.search, (query) => setQuery(query));
-  describeManuscriptToggle();
 
   const benchmarksPage = createBenchmarksPage(els, { familyView, lettered: () => manuscript });
   const machinesPage = createMachinesPage(els.machines);
@@ -169,19 +169,6 @@ export function createDashboard(
     );
   }
 
-  /** The header button's state, and the tooltip that says what it does. */
-  function describeManuscriptToggle(): void {
-    const on = manuscript;
-    els.manuscriptToggle.setAttribute("aria-pressed", String(on));
-    els.manuscriptToggle.setAttribute(
-      "aria-label",
-      on ? "Clear the manuscript's search for every record" : "Show the manuscript's figures",
-    );
-    els.manuscriptTooltipText.textContent = on
-      ? "The search selects the records the manuscript draws its figures from, panels lettered."
-      : "Search for the exact combination of records used in the official manuscript.";
-  }
-
   /** The switch follows the URL, and is hidden while the search is the manuscript's or the page has no figures. */
   function describeFamilySwitch(page: Page): void {
     const view = familyFromSearch(location.search);
@@ -192,7 +179,7 @@ export function createDashboard(
   function renderAll(): void {
     if (!db || !dataset) return;
     const page = describePages();
-    describeManuscriptToggle();
+    describeManuscriptToggle(els, manuscript);
     describeFamilySwitch(page);
     renderSummary(dataset);
     pages[page].render(db, dataset);
@@ -227,6 +214,8 @@ export function createDashboard(
   }
 
   els.manuscriptToggle.addEventListener("click", () => {
+    // Until there are results, the address keeps the click for them (manuscriptToggle.ts).
+    if (!db) return;
     if (manuscript) {
       search.setQuery("");
       setQuery("");

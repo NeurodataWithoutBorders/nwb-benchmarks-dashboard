@@ -4,11 +4,13 @@ import { test, expect, type Page } from "@playwright/test";
 
 const PARITY_BUNDLE = resolve(process.cwd(), "tests/fixtures/parity-bundle.json.gz");
 
-/** Serves the parity fixture as the published bundle: no `?test` injection holds the paper machine's results. */
-async function serveParityBundle(page: Page): Promise<void> {
-  await page.route("https://raw.githubusercontent.com/**/bundle.json.gz", (route) =>
-    route.fulfill({ body: readFileSync(PARITY_BUNDLE), contentType: "application/octet-stream" }),
-  );
+/** Serves the parity fixture as the published bundle, once `ready`: no `?test` injection holds the paper machine's
+ * results. */
+async function serveParityBundle(page: Page, ready: Promise<void> = Promise.resolve()): Promise<void> {
+  await page.route("https://raw.githubusercontent.com/**/bundle.json.gz", async (route) => {
+    await ready;
+    await route.fulfill({ body: readFileSync(PARITY_BUNDLE), contentType: "application/octet-stream" });
+  });
 }
 
 test.describe("the dashboard", () => {
@@ -163,7 +165,7 @@ test.describe("the dashboard", () => {
   test("shows the manuscript's figures from the header, and leaves them for a search", async ({ page }) => {
     await serveParityBundle(page);
     await page.goto("/");
-    // The header is up before the results are, and a click on it until then is lost.
+    // From here on the dashboard answers the button; the next test clicks it earlier.
     await expect(page.locator("#dashboard")).toBeVisible();
     const toggle = page.locator("#manuscript-toggle");
     const tooltip = page.locator("#manuscript-tooltip");
@@ -195,6 +197,20 @@ test.describe("the dashboard", () => {
     await page.goto("/?manuscript");
     await expect(page).toHaveURL(/\?manuscript=true&q=machine%3A87fee77.*environment%3A2026-10-07$/);
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("keeps a click on the manuscript button made while the results load", async ({ page }) => {
+    let arrive = (): void => {};
+    await serveParityBundle(page, new Promise((resolve) => (arrive = resolve)));
+    await page.goto("/");
+    const toggle = page.locator("#manuscript-toggle");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#load-card")).toBeVisible();
+    arrive();
+    await expect(page).toHaveURL(/\?manuscript=true&q=machine%3A87fee77.*environment%3A2026-10-07$/);
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#rankings-plot")).toContainText("a)");
   });
 
   test("draws the results kept from the last visit, and says so when newer ones cannot be checked for", async ({

@@ -10,6 +10,7 @@ import { FROZEN_PROGRESS, INJECTED_LOAD_ERROR, readTestInjection } from "./lib/t
 import type { Dashboard } from "./ui/dashboard";
 import { getElements, getShell } from "./ui/elements";
 import { createLoader } from "./ui/loader";
+import { initManuscriptToggle } from "./ui/manuscriptToggle";
 
 const shell = getShell();
 const els = getElements();
@@ -35,6 +36,7 @@ const faked = Boolean(injection?.mockData || injection?.freezeLoading || injecti
 /** Where the last download is kept for the next visit: never a fake's, and only where the browser has it. */
 const storage: CacheStorage | undefined = !faked && "caches" in window ? window.caches : undefined;
 const loader = createLoader(els);
+initManuscriptToggle(els);
 let current: AbortController | null = null;
 
 /** Why a load failed. A fetch that never reached the server fails with a TypeError in the browser's own words. */

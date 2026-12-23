@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.14
+
+#### 🐛 Bug Fix
+
+- The manuscript button now also works while the results are still loading, and opens its figures once they are in ([#45](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/45))
+
 ## 0.7.13
 
 #### 🏠 Internal

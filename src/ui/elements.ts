@@ -115,6 +115,7 @@ export function getElements() {
 }
 
 export type AppElements = ReturnType<typeof getElements>;
+export type ManuscriptToggleElements = Pick<AppElements, "manuscriptToggle" | "manuscriptTooltipText" | "dashboard">;
 export type LoaderElements = Pick<
   AppElements,
   "loadStatus" | "loadProgress" | "loadProgressFill" | "loadError" | "retryLoadBtn"
