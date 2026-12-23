@@ -5,7 +5,7 @@
 
 import { MODALITY_ORDER, type Modality } from "./benchmarkNames";
 import type { Bundle } from "./database";
-import { FILE_OPEN_ORDER, PYNWB_READ_ORDER } from "./methods";
+import { toPynwbMethod, type BackendMethod } from "./methods";
 import { seededRandom } from "./stats";
 
 export const MOCK_MACHINE_ID = "test-injection-machine";
@@ -15,14 +15,93 @@ const MOCK_URL = "https://test-injection.invalid/asset.nwb";
 const MODALITY_FACTOR: Record<Modality, number> = { Ecephys: 1, Ophys: 0.8, Icephys: 1.6 };
 const SLICE_STOPS: Record<Modality, number> = { Ecephys: 262144, Ophys: 20, Icephys: 16384 };
 
-/** Typical seconds to open each backend method (h5py and zarr-python), by the order of FILE_OPEN_ORDER. */
-const OPEN_SECONDS = [0.7, 0.7, 1.2, 1.3, 5, 6, 1.6, 0.06, 0.15, 0.47];
-/** ...and through PyNWB, by the order of PYNWB_READ_ORDER. */
-const PYNWB_SECONDS = [5, 5.5, 55, 18, 260, 120, 45, 1.5, 9, 55];
-/** Seconds to read the smallest slice, by the order of PYNWB_READ_ORDER. */
-const SLICE_SECONDS = [2, 1.8, 2.2, 1.9, 8, 4, 1.2, 1.1, 0.8, 0.9];
-/** Bytes a method moves per second of runtime, roughly, by the same order. */
-const THROUGHPUT = [2e5, 2.5e5, 4e6, 6e6, 1e7, 1e7, 1.2e7, 3e4, 4e5, 3e4];
+/** What the mock results give one access method. */
+interface MockMethod {
+  /** Typical seconds to open a file with the backend library... */
+  open: number;
+  /** ...and through PyNWB. */
+  pynwb: number;
+  /** Seconds to read the smallest slice. */
+  slice: number;
+  /** Bytes it moves per second of runtime, roughly. */
+  throughput: number;
+  /** Its slicing benchmark classes, without and with preloading. */
+  sliceClasses: [string, string];
+}
+
+/** Every method's mock results. The seeded generator is drawn from in this order, so moving one changes the numbers. */
+const MOCK_METHODS: Record<BackendMethod, MockMethod> = {
+  "hdf5 h5py remfile no cache": {
+    open: 0.7,
+    pynwb: 5,
+    slice: 2,
+    throughput: 2e5,
+    sliceClasses: ["HDF5PyNWBRemfileNoCache", "HDF5PyNWBRemfilePreloadedNoCache"],
+  },
+  "hdf5 h5py remfile with cache": {
+    open: 0.7,
+    pynwb: 5.5,
+    slice: 1.8,
+    throughput: 2.5e5,
+    sliceClasses: ["HDF5PyNWBRemfileWithCache", "HDF5PyNWBRemfilePreloadedWithCache"],
+  },
+  "hdf5 h5py fsspec https no cache": {
+    open: 1.2,
+    pynwb: 55,
+    slice: 2.2,
+    throughput: 4e6,
+    sliceClasses: ["HDF5PyNWBFsspecHttpsNoCache", "HDF5PyNWBFsspecHttpsPreloadedNoCache"],
+  },
+  "hdf5 h5py fsspec https with cache": {
+    open: 1.3,
+    pynwb: 18,
+    slice: 1.9,
+    throughput: 6e6,
+    sliceClasses: ["HDF5PyNWBFsspecHttpsWithCache", "HDF5PyNWBFsspecHttpsPreloadedWithCache"],
+  },
+  "hdf5 h5py fsspec s3 no cache": {
+    open: 5,
+    pynwb: 260,
+    slice: 8,
+    throughput: 1e7,
+    sliceClasses: ["HDF5PyNWBFsspecS3NoCache", "HDF5PyNWBFsspecS3PreloadedNoCache"],
+  },
+  "hdf5 h5py fsspec s3 with cache": {
+    open: 6,
+    pynwb: 120,
+    slice: 4,
+    throughput: 1e7,
+    sliceClasses: ["HDF5PyNWBFsspecS3WithCache", "HDF5PyNWBFsspecS3PreloadedWithCache"],
+  },
+  "hdf5 h5py ros3": {
+    open: 1.6,
+    pynwb: 45,
+    slice: 1.2,
+    throughput: 1.2e7,
+    sliceClasses: ["HDF5PyNWBROS3", "HDF5PyNWBROS3Preloaded"],
+  },
+  "lindi h5py": {
+    open: 0.06,
+    pynwb: 1.5,
+    slice: 1.1,
+    throughput: 3e4,
+    sliceClasses: ["LindiLocalJSON", "LindiLocalJSONPreloaded"],
+  },
+  "zarr s3": {
+    open: 0.15,
+    pynwb: 9,
+    slice: 0.8,
+    throughput: 4e5,
+    sliceClasses: ["ZarrPyNWBS3", "ZarrPyNWBS3Preloaded"],
+  },
+  "zarr s3 force no consolidated": {
+    open: 0.47,
+    pynwb: 55,
+    slice: 0.9,
+    throughput: 3e4,
+    sliceClasses: ["ZarrPyNWBS3ForceNoConsolidated", "ZarrPyNWBS3ForceNoConsolidatedPreloaded"],
+  },
+};
 
 const fileReadClass = (method: string): string => {
   if (method.startsWith("lindi")) return "LindiLocalJSONFileReadBenchmark";
@@ -30,20 +109,6 @@ const fileReadClass = (method: string): string => {
   if (method.startsWith("zarr")) return "ZarrZarrPythonFileReadBenchmark";
   return method.includes("pynwb") ? "HDF5PyNWBFileReadBenchmark" : "HDF5H5pyFileReadBenchmark";
 };
-
-/** The slicing benchmark classes, without and with preloading, by the order of PYNWB_READ_ORDER. */
-const SLICE_CLASSES: [string, string][] = [
-  ["HDF5PyNWBRemfileNoCache", "HDF5PyNWBRemfilePreloadedNoCache"],
-  ["HDF5PyNWBRemfileWithCache", "HDF5PyNWBRemfilePreloadedWithCache"],
-  ["HDF5PyNWBFsspecHttpsNoCache", "HDF5PyNWBFsspecHttpsPreloadedNoCache"],
-  ["HDF5PyNWBFsspecHttpsWithCache", "HDF5PyNWBFsspecHttpsPreloadedWithCache"],
-  ["HDF5PyNWBFsspecS3NoCache", "HDF5PyNWBFsspecS3PreloadedNoCache"],
-  ["HDF5PyNWBFsspecS3WithCache", "HDF5PyNWBFsspecS3PreloadedWithCache"],
-  ["HDF5PyNWBROS3", "HDF5PyNWBROS3Preloaded"],
-  ["LindiLocalJSON", "LindiLocalJSONPreloaded"],
-  ["ZarrPyNWBS3", "ZarrPyNWBS3Preloaded"],
-  ["ZarrPyNWBS3ForceNoConsolidated", "ZarrPyNWBS3ForceNoConsolidatedPreloaded"],
-];
 
 const INCREMENTAL = [
   ["HDF5PyNWBLocalIncrementalSliceBenchmark", 0.07, 0.5],
@@ -184,15 +249,16 @@ export function synthesizeMockBundle(): Bundle {
           network[networkName][key] = networkResults(value, throughput, noise);
         }
       };
-      FILE_OPEN_ORDER.forEach((method, index) => addRead(method, OPEN_SECONDS[index], THROUGHPUT[index]));
-      PYNWB_READ_ORDER.forEach((method, index) => addRead(method, PYNWB_SECONDS[index], THROUGHPUT[index]));
+      const methods = Object.entries(MOCK_METHODS);
+      for (const [method, { open, throughput }] of methods) addRead(method, open, throughput);
+      for (const [method, { pynwb, throughput }] of methods) addRead(toPynwbMethod(method), pynwb, throughput);
       addRun(environmentIndex, reading);
       addRun(environmentIndex, network);
 
       const slicing: Record<string, Record<string, unknown>> = {};
       const slicingNetwork: Record<string, Record<string, unknown>> = {};
-      PYNWB_READ_ORDER.forEach((method, index) => {
-        SLICE_CLASSES[index].forEach((prefix, preloaded) => {
+      for (const [method, { slice, throughput, sliceClasses }] of methods) {
+        sliceClasses.forEach((prefix, preloaded) => {
           const timeName = `time_remote_slicing.${prefix}ContinuousSliceBenchmark.time_slice`;
           const networkName = `network_tracking_remote_slicing.${prefix}ContinuousSliceBenchmark.track_network_during_slice`;
           slicing[timeName] = {};
@@ -204,14 +270,13 @@ export function synthesizeMockBundle(): Bundle {
                 sliceRange(modality, size),
               );
               const cached = preloaded && method.includes("cache") && !method.includes("no cache");
-              const seconds =
-                SLICE_SECONDS[index] * size * MODALITY_FACTOR[modality] * regression(method) * (cached ? 0.15 : 1);
+              const seconds = slice * size * MODALITY_FACTOR[modality] * regression(method) * (cached ? 0.15 : 1);
               slicing[timeName][key] = [seconds * noise()];
-              slicingNetwork[networkName][key] = networkResults(seconds, cached ? 0 : THROUGHPUT[index] * 4, noise);
+              slicingNetwork[networkName][key] = networkResults(seconds, cached ? 0 : throughput * 4, noise);
             }
           }
         });
-      });
+      }
       addRun(environmentIndex, slicing);
       addRun(environmentIndex, slicingNetwork);
     }
