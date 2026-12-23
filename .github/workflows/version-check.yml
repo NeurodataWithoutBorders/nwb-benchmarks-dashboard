@@ -4,15 +4,11 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - "src/**"
-      - "configs/**"
-      - "index.html"
-      - "package.json"
-      - "package-lock.json"
 
 jobs:
   version-check:
+    # Dependabot cannot bump the version. A skipped job counts as passed.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -26,6 +22,12 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
+          # Decided here rather than by a `paths` filter: a workflow that never starts leaves this required
+          # check pending, which blocks the merge.
+          if git diff --quiet "origin/$BASE_REF...HEAD" -- src configs index.html package.json package-lock.json; then
+            echo "Nothing that needs a new version has changed ✓"
+            exit 0
+          fi
           PR_VERSION=$(node -p "require('./package.json').version")
           if ! git cat-file -e "origin/$BASE_REF:package.json" 2>/dev/null; then
             echo "No package.json on origin/$BASE_REF yet (this PR introduces it): nothing to compare against."
