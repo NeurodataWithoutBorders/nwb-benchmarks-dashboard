@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.6
+
+#### 🐛 Bug Fix
+
+- Two redraws of one figure begun at once no longer freeze the page ([#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34))
+
 ## 0.7.5
 
 #### 🏠 Internal

@@ -61,9 +61,11 @@ export function plotConfig(filename: string, sourceUrl: string): Partial<Plotly.
   };
 }
 
-/** Draws (or redraws in place) a figure into `target`. */
+/** Draws a figure into `target`, in place of any it holds. `Plotly.react` would draw it anew too, since each
+ * draw's config has buttons of its own, but then call itself again: two draws begun in one task would undo each
+ * other for good, freezing the page. */
 export function drawFigure(target: HTMLElement, spec: FigureSpec, filename: string, sourceUrl: string): void {
-  Plotly.react(
+  Plotly.newPlot(
     target,
     spec.data as Plotly.Data[],
     spec.layout as Partial<Plotly.Layout>,

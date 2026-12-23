@@ -56,7 +56,7 @@ function story(name: string, theme: "light" | "dark", figure: string, letters = 
     play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
       const plot = canvasElement.querySelector<HTMLElement>(".figure-plot") as HTMLElement;
       const spec = FIGURES[figure]({ width: WIDTH, theme: readTheme(), letters });
-      await Plotly.react(plot, spec.data as Plotly.Data[], spec.layout, plotConfig(figure, SOURCE_DATA_URL));
+      await Plotly.newPlot(plot, spec.data as Plotly.Data[], spec.layout, plotConfig(figure, SOURCE_DATA_URL));
     },
   };
 }

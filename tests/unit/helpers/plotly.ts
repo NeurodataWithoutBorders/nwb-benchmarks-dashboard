@@ -9,7 +9,7 @@ interface Drawn extends FigureSpec {
 
 /** The last figure drawn into `target`, or undefined if none was. */
 export function lastPlot(target: HTMLElement): Drawn | undefined {
-  const calls = vi.mocked(Plotly.react).mock.calls as unknown as [
+  const calls = vi.mocked(Plotly.newPlot).mock.calls as unknown as [
     HTMLElement,
     FigureSpec["data"],
     FigureSpec["layout"],
@@ -21,5 +21,5 @@ export function lastPlot(target: HTMLElement): Drawn | undefined {
 
 /** How many times a figure has been drawn into `target`. */
 export function plotCount(target: HTMLElement): number {
-  return vi.mocked(Plotly.react).mock.calls.filter(([element]) => element === target).length;
+  return vi.mocked(Plotly.newPlot).mock.calls.filter(([element]) => element === target).length;
 }

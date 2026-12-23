@@ -104,6 +104,27 @@ test.describe("the dashboard", () => {
     await expect(page.locator("#rankings-plot .main-svg").first()).toBeVisible();
   });
 
+  test("finishes two draws of one figure begun at once, drawing the later", async ({ page }) => {
+    // A page that freezes never answers, so do not wait out the default half minute for it.
+    test.setTimeout(15_000);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    await page.goto("/?test&mock_data");
+    await expect(page.locator("#incremental-plot")).toContainText("log scale");
+    await page.locator("#incremental-scale").evaluate((select: HTMLSelectElement) => {
+      for (const scale of ["log", "linear"]) {
+        select.value = scale;
+        select.dispatchEvent(new Event("change"));
+      }
+    });
+    await expect(page.locator("#incremental-plot")).not.toContainText("log scale");
+    await expect(page.locator("#incremental-plot")).toContainText("Cumulative time (s)");
+    expect(errors).toEqual([]);
+  });
+
   test("switches to the software environments page and back, keeping the search", async ({ page }) => {
     await page.goto("/?test&mock_data&q=environment%3A2026-01-20");
     await expect(page.locator("#rankings-plot.js-plotly-plot .main-svg").first()).toBeVisible();

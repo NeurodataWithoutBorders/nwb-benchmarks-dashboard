@@ -258,7 +258,7 @@ describe("main.ts boot", () => {
 
   it("says so in place of a figure that cannot be drawn", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.mocked(Plotly.react).mockImplementationOnce(() => {
+    vi.mocked(Plotly.newPlot).mockImplementationOnce(() => {
       throw new Error("no room");
     });
     select("incremental-scale", "log");

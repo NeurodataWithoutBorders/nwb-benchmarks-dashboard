@@ -20,7 +20,7 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; steps 1 to 4 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3) and [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), then [CON-2](#con-2) and [CON-1](#con-1) of step 5 in [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32) and [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33), and the findings they closed are tagged `APPLIED`.
+The review itself changed nothing; steps 1 to 4 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3) and [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), then [CON-2](#con-2) and [CON-1](#con-1) of step 5 in [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32) and [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), and the findings they closed are tagged `APPLIED`.
 
 No security-sensitive findings were withheld.
 
@@ -423,7 +423,6 @@ None: this is the first review of this repository.
 - **Applied**, as `createSetting` in `src/ui/settings.ts`: each setting reads as its own value, a boolean for preloading and the axis itself for the versions card.
   `isEnvironmentChoice` was left with no caller and went too.
   A test now changes all eight settings and checks that the manuscript button puts each back; before, only four were checked.
-  `reset()` must not dispatch `change`, for the reason in [NV-9](#nv-9).
 
 </details>
 
@@ -766,10 +765,10 @@ None: this is the first review of this repository.
 
 </details>
 
-#### NV-9: Drawing one figure twice in a task freezes the page <a id="nv-9"></a>
+#### NV-9: Drawing one figure twice in a task freezes the page (`APPLIED`) <a id="nv-9"></a>
 
 <details>
-<summary>Decide: keep one Plotly config per figure</summary>
+<summary>Decided: draw every figure with newPlot</summary>
 
 - **Location**: `src/ui/charts/plot.ts:36-61` (`plotConfig`), `:63-73` (`drawFigure`).
 - **Observation**: found on 2026-12-23 while applying [CON-1](#con-1), after the review.
@@ -779,7 +778,10 @@ None: this is the first review of this repository.
   Nothing in the app does so today: 148 choices and combinations of settings made one at a time, 105 changes queued without a pause and 288 held arrow keys all finished.
   In a throwaway build that kept one config object per figure, the same double draws finished too.
 - **Why it is not a quality change**: every redraw would update its figure in place rather than draw it anew, which could show in what a redraw keeps, such as a zoom.
-- **What a maintainer would need to decide**: whether to keep one config per figure, a few lines in `src/ui/charts/plot.ts`, which would also spare each redraw a second full plot.
+- **What a maintainer would need to decide**: whether to keep one config per figure, a few lines in `src/ui/charts/plot.ts`.
+- **Applied** at the maintainer's choice, by drawing with `Plotly.newPlot` rather than by keeping one config.
+  Under one config each redraw updated its figure in place, which left the traffic figure's legend 9 px too high after a resize at phone width and was no faster.
+  `newPlot` is what every redraw already came to: the page's markup and pixels are the same after 8 kinds of reader's action, at 3 widths and in both themes, and a browser test now draws one figure twice at once.
 
 </details>
 
@@ -790,7 +792,7 @@ None: this is the first review of this repository.
 
 Each pull request that touches `src/` bumps the version once and adds one changelog entry (`AGENTS.md:58-61`).
 Measured in a throwaway copy at `9172fc5`: groups 2 and 3 plus [ARC-2](#arc-2) and [CL-2](#cl-2) applied together give 793 passing tests in 45 files, coverage of 99.53% statements, 94.33% branches, 100% functions and 100% lines, and 14 passing Playwright tests.
-Steps 1 to 4, [CON-2](#con-2) and [CON-1](#con-1) are applied, which makes the baseline for [ARC-3](#arc-3): 804 unit tests in 47 files, coverage of 99.56% statements, 94.50% branches, 100% functions and 100% lines (floors 99.5, 94.5, 99.9 and 99.9), and 14 Playwright tests.
+Steps 1 to 4, [CON-2](#con-2) and [CON-1](#con-1) are applied, which makes the baseline for [ARC-3](#arc-3): 804 unit tests in 47 files, coverage of 99.56% statements, 94.50% branches, 100% functions and 100% lines (floors 99.5, 94.5, 99.9 and 99.9), and 15 Playwright tests.
 
 1. **Words only** (applied): [CL-1](#cl-1).
    Verify with `npm run format:check` and `pre-commit run --all-files`.
@@ -809,7 +811,7 @@ Steps 1 to 4, [CON-2](#con-2) and [CON-1](#con-1) are applied, which makes the b
 
 Independent of the order: [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story) touch nothing the version check watches.
 
-Not scheduled: the nine items under [Needs verification](#needs-verification), which need a decision first.
+Not scheduled: the eight items still open under [Needs verification](#needs-verification), which need a decision first.
 [NV-2](#nv-2) and [NV-4](#nv-4) are the ones with a clock on them.
 
 </details>
