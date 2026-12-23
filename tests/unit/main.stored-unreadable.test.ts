@@ -12,7 +12,7 @@ const fetched = publishedBundleFetch();
 
 beforeAll(async () => {
   storage.stored.set(BUNDLE_CACHE, new Map([[RESULTS_BUNDLE_URL, new Response("not a bundle")]]));
-  await bootMain({ fetch: fetched, beforeImport: () => vi.stubGlobal("caches", storage) });
+  await bootMain({ fetch: fetched, beforeImport: () => void vi.stubGlobal("caches", storage) });
   await dashboardShown();
 });
 

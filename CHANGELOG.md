@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.13
+
+#### 🏠 Internal
+
+- Type-checked the tests and stories along with the app, with no change to the page ([#44](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/44))
+
 ## 0.7.12
 
 #### 🏠 Internal

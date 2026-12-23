@@ -15,7 +15,7 @@ let keptTotals = "";
 beforeAll(async () => {
   const older = new TextEncoder().encode(JSON.stringify(synthesizeMockBundle()));
   await storeBundle(storage, RESULTS_BUNDLE_URL, older);
-  await bootMain({ fetch: publishedBundleFetch(), beforeImport: () => vi.stubGlobal("caches", storage) });
+  await bootMain({ fetch: publishedBundleFetch(), beforeImport: () => void vi.stubGlobal("caches", storage) });
   await dashboardShown();
   keptTotals = el("summary-totals").textContent;
 });

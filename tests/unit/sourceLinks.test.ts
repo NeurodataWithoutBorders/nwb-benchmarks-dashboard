@@ -5,7 +5,15 @@ import { RESULTS_REPOSITORY_URL, recordsSourceLink, resultsFileUrl, resultsFolde
 const REPO = "https://github.com/NeurodataWithoutBorders/nwb-benchmarks-results";
 
 function run(key: string, machineId: string): Run {
-  return { key, timestamp: "", commitHash: "", environmentId: "e", machineId, databaseVersion: "" };
+  return {
+    key,
+    timestamp: "",
+    commitHash: "",
+    environmentId: "e",
+    environmentGroupId: "e",
+    machineId,
+    databaseVersion: "",
+  };
 }
 
 const one = [run("results/a.json", "m1")];
