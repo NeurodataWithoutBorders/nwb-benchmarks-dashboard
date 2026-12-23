@@ -13,6 +13,7 @@ import {
   applyFilters,
   datasetTotals,
   isManuscriptSearch,
+  leftOutNote,
   queryFromSearch,
   querySearch,
   sameSelection,
@@ -137,8 +138,9 @@ export function createDashboard(
     return page;
   }
 
-  function renderSummary(shown: Dataset): void {
+  function renderSummary(loaded: Database, shown: Dataset): void {
     const totals = datasetTotals(shown);
+    setNote(els.summary.leftOut, leftOutNote(totals.excluded, loaded.skipped.unreadable));
     els.summary.totals.tBodies[0].replaceChildren(
       ...TOTALS.map(([key, label]) => {
         const item = h("tr");
@@ -181,7 +183,7 @@ export function createDashboard(
     const page = describePages();
     describeManuscriptToggle(els, manuscript);
     describeFamilySwitch(page);
-    renderSummary(dataset);
+    renderSummary(db, dataset);
     pages[page].render(db, dataset);
   }
 

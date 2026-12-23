@@ -344,6 +344,17 @@ export interface Totals {
   excluded: number;
 }
 
+/** What the totals leave out: test cases on the curated list of outliers, and results files that do not read.
+ * Null where that is nothing. */
+export function leftOutNote(outliers: number, unreadable: number): string | null {
+  const parts: string[] = [];
+  if (outliers === 1) parts.push("1 test case is left out as an outlier. Search exclusions:off to include it.");
+  if (outliers > 1)
+    parts.push(`${outliers} test cases are left out as outliers. Search exclusions:off to include them.`);
+  if (unreadable > 0) parts.push(`${unreadable} results ${unreadable === 1 ? "file" : "files"} could not be read.`);
+  return parts.length ? parts.join(" ") : null;
+}
+
 /** What a selection holds, for the summary's totals. */
 export function datasetTotals(dataset: Dataset): Totals {
   return {

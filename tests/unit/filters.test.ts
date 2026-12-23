@@ -9,6 +9,7 @@ import {
   applyFilters,
   datasetTotals,
   isManuscriptSearch,
+  leftOutNote,
   normalize,
   queryFromSearch,
   querySearch,
@@ -98,6 +99,20 @@ describe("applyFilters", () => {
     expect(kept.samples.length - dropped.samples.length).toBe(excluded.length);
     expect(datasetTotals(dropped).excluded).toBe(excluded.length);
     expect(datasetTotals(kept).excluded).toBe(0);
+  });
+
+  it.each<[number, number, string | null]>([
+    [0, 0, null],
+    [1, 0, "1 test case is left out as an outlier. Search exclusions:off to include it."],
+    [7, 0, "7 test cases are left out as outliers. Search exclusions:off to include them."],
+    [0, 1, "1 results file could not be read."],
+    [
+      2,
+      3,
+      "2 test cases are left out as outliers. Search exclusions:off to include them. 3 results files could not be read.",
+    ],
+  ])("says what the totals leave out: %i outliers and %i unreadable files", (outliers, unreadable, text) => {
+    expect(leftOutNote(outliers, unreadable)).toBe(text);
   });
 
   it("matches free text against every facet of a run, labels and raw values both", () => {
