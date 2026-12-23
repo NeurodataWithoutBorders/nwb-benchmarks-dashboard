@@ -2,7 +2,7 @@
 // The Plotly layer: the subplot grid, the theme's colors, and the wrapper with usage-page's modebar.
 import Plotly from "plotly.js-cartesian-dist-min";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { axisNames, gridLayout, legendHeight, legendWidth, modebarRoom } from "../../src/ui/charts/grid";
+import { axisNames, gridColumns, gridLayout, legendHeight, legendWidth, modebarRoom } from "../../src/ui/charts/grid";
 import {
   clearFigure,
   drawFigure,
@@ -20,9 +20,18 @@ import { lastPlot, plotCount } from "./helpers/plotly";
 describe("the subplot grid", () => {
   const padding = { top: 30, right: 10, bottom: 50, left: 60 };
 
+  it.each([
+    [1000, 3, 3],
+    [1000, 2, 2],
+    [650, 3, 2],
+    [250, 3, 1],
+    [1000, 0, 1],
+  ])("at %s pixels, puts %s panels at least 300 pixels wide in %s columns", (width, count, columns) => {
+    expect(gridColumns(width, count, 300)).toBe(columns);
+  });
+
   it("fits as many columns as the width allows, rows as tall as their tallest panel", () => {
     const grid = gridLayout({ width: 1000, panelHeights: [100, 200, 150], minPanelWidth: 300, padding, bottom: 40 });
-    expect(grid.columns).toBe(3);
     // Above the grid, room for the modebar; under it, for the legend.
     expect(grid.height).toBe(24 + 30 + 200 + 50 + 40);
     // Each panel's plot sits inside its cell, below the row's padding.
@@ -49,7 +58,6 @@ describe("the subplot grid", () => {
 
   it("stacks panels in one column when the width is narrow, under a modebar wrapped in two rows", () => {
     const grid = gridLayout({ width: 320, panelHeights: [100, 100], minPanelWidth: 400, padding, bottom: 0 });
-    expect(grid.columns).toBe(1);
     expect(grid.domains[1].y[1]).toBeLessThan(grid.domains[0].y[0]);
     expect(grid.margin.t).toBe(modebarRoom(320));
     expect(modebarRoom(320)).toBe(2 * modebarRoom(1000));

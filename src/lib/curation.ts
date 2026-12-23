@@ -37,8 +37,9 @@ export const TIMEPOINT_BY_ENVIRONMENT: Record<string, string> = Object.fromEntri
   Object.entries(ENVIRONMENT_TIMEPOINTS).map(([date, id]) => [id, date]),
 );
 
-/** The packages the analysis tracks. Environments with the same Python and the same versions of these are one
- * software environment (environments.ts), whatever their platform or other packages. */
+/** The primary packages, which the analysis tracks: the libraries the benchmarks call directly and those they
+ * call through. The search, the comparison across versions and the environments' table take their lists from
+ * here; which environments count as one is decided by the whole package list instead (environments.ts). */
 export const PACKAGES_OF_INTEREST = [
   "h5py",
   "dandi",

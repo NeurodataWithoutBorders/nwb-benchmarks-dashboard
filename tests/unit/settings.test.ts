@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 // A figure card's settings popup, against hand-built elements.
 import { beforeEach, describe, expect, it } from "vitest";
-import { initSettings, type SettingsPopup } from "../../src/ui/settings";
+import { initSettings } from "../../src/ui/settings";
 
 let button: HTMLButtonElement;
 let panel: HTMLDivElement;
 let outside: HTMLParagraphElement;
-let popup: SettingsPopup;
 
 beforeEach(() => {
   button = document.createElement("button");
@@ -15,7 +14,7 @@ beforeEach(() => {
   panel.append(document.createElement("select"));
   outside = document.createElement("p");
   document.body.replaceChildren(button, panel, outside);
-  popup = initSettings(button, panel);
+  initSettings(button, panel);
 });
 
 describe("the settings popup", () => {
@@ -50,8 +49,5 @@ describe("the settings popup", () => {
     outside.focus();
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(document.activeElement).toBe(outside);
-    button.click();
-    popup.close();
-    expect(panel.hidden).toBe(true);
   });
 });

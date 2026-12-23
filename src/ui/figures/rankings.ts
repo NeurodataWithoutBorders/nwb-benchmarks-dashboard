@@ -7,7 +7,7 @@ import type { HeatmapPanel } from "../../lib/figures/rankings";
 import { methodLabel } from "../../lib/methods";
 import { niceTicks } from "../../lib/scale";
 import type { Summary } from "../../lib/stats";
-import { axisNames, gridLayout } from "../charts/grid";
+import { axisNames, gridColumns, gridLayout } from "../charts/grid";
 import {
   axis,
   baseLayout,
@@ -53,7 +53,7 @@ export function rankingsFigure(
   { width, theme, letters }: FigureOptions,
 ): FigureSpec {
   const longest = Math.max(...panels.flatMap((panel) => panel.methods.map((method) => methodLabel(method).length)));
-  const columns = Math.max(1, Math.min(panels.length, Math.floor(width / MIN_PANEL_WIDTH)));
+  const columns = gridColumns(width, panels.length, MIN_PANEL_WIDTH);
   const cellWidth = width / columns;
   // Narrow panels (phones) set their text a size smaller, and give the method names at most 45 % of the panel.
   const compact = cellWidth < 460;

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   bootstrapMeanInterval,
   groupBy,
-  linearFit,
   mean,
   median,
   percentile,
@@ -31,20 +30,6 @@ describe("summary statistics, with pandas' conventions", () => {
 
   it("summarizes", () => {
     expect(summarize([1, 2, 3])).toEqual({ n: 3, mean: 2, median: 2, std: 1, min: 1, max: 3 });
-  });
-});
-
-describe("linearFit", () => {
-  it("fits a least-squares line", () => {
-    const fit = linearFit([0, 1, 2, 3], [1, 3, 5, 7]);
-    expect(fit?.slope).toBeCloseTo(2);
-    expect(fit?.intercept).toBeCloseTo(1);
-  });
-
-  it("skips non-finite points and refuses degenerate input", () => {
-    expect(linearFit([0, 1, Number.NaN], [0, 1, 5])?.slope).toBeCloseTo(1);
-    expect(linearFit([1], [1])).toBe(null);
-    expect(linearFit([2, 2, 2], [1, 2, 3])).toBe(null);
   });
 });
 

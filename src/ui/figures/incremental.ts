@@ -5,7 +5,7 @@
 import type { Column } from "../../lib/tsv";
 import { formatSeconds } from "../../lib/format";
 import { incrementalOverview, type IncrementalOverview, type IncrementalPanel } from "../../lib/figures/incremental";
-import { axisNames, gridLayout, legendHeight } from "../charts/grid";
+import { axisNames, gridColumns, gridLayout, legendHeight } from "../charts/grid";
 import {
   axis,
   baseLayout,
@@ -22,6 +22,8 @@ import { translucent } from "../charts/theme";
 
 export type TimeAxis = "linear" | "log";
 
+const MIN_PANEL_WIDTH = 320;
+
 export function incrementalFigure(
   panels: IncrementalPanel[],
   timeAxis: TimeAxis,
@@ -29,13 +31,13 @@ export function incrementalFigure(
 ): FigureSpec {
   const log = timeAxis === "log";
   const padding = { top: 32, right: 14, bottom: 50, left: 64 };
-  const columns = Math.max(1, Math.min(panels.length, Math.floor(width / 320)));
+  const columns = gridColumns(width, panels.length, MIN_PANEL_WIDTH);
   const plotWidth = width / columns - padding.left - padding.right;
   const curveLabels = new Set(panels.flatMap((panel) => panel.curves.map((curve) => curve.label)));
   const grid = gridLayout({
     width,
     panelHeights: panels.map(() => Math.round(Math.min(340, Math.max(220, plotWidth * 0.72)))),
-    minPanelWidth: 320,
+    minPanelWidth: MIN_PANEL_WIDTH,
     padding,
     bottom: legendHeight(curveLabels.size, width),
   });

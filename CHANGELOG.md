@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2
+
+#### 🏠 Internal
+
+- Removed duplicated and unused code and corrected outdated comments, with no change to the page ([#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30))
+
 ## 0.7.1
 
 #### 🐛 Bug Fix

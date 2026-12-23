@@ -20,7 +20,7 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-No changes have been applied.
+The review itself changed nothing; steps 1 to 3 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30), and the findings they closed are tagged `APPLIED`.
 
 No security-sensitive findings were withheld.
 
@@ -228,7 +228,7 @@ None: this is the first review of this repository.
 
 ### Dead code
 
-#### DC-1: Helpers that only their own unit tests call <a id="dc-1"></a>
+#### DC-1: Helpers that only their own unit tests call (`APPLIED`) <a id="dc-1"></a>
 
 <details>
 <summary>High confidence it's safe; src/lib/scale.ts, format.ts, stats.ts and their tests</summary>
@@ -248,7 +248,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### DC-2: Two shared stylesheets are imported for controls this app does not have <a id="dc-2"></a>
+#### DC-2: Two shared stylesheets are imported for controls this app does not have (`APPLIED`) <a id="dc-2"></a>
 
 <details>
 <summary>High confidence it's safe; src/style.css, 2 import lines and a comment</summary>
@@ -267,7 +267,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### DC-3: Fields that are computed and that nothing reads <a id="dc-3"></a>
+#### DC-3: Fields that are computed and that nothing reads (`APPLIED`) <a id="dc-3"></a>
 
 <details>
 <summary>High confidence it's safe; 6 fields in src/lib, plus 4 that only tests read</summary>
@@ -294,12 +294,14 @@ None: this is the first review of this repository.
   The same run showed why `Machine.version` is in the second list: removing it fails two tests.
 - **Verification**: `npm run typecheck && npm run test:coverage`.
   The type check covers `src/` only ([NV-3](#nv-3)), so the unchanged test count is the evidence for `tests/`.
+- **Applied** to the six fields, and to two of the four that only tests read: `GridLayout.columns` and `SettingsPopup.close`.
+  `Machine.version` stays, as part of what a machine file records, and `Environment.timepoint` waits for [NV-1](#nv-1).
 
 </details>
 
 ### Duplication
 
-#### DUP-1: Query params are written back by three copies of the same two lines <a id="dup-1"></a>
+#### DUP-1: Query params are written back by three copies of the same two lines (`APPLIED`) <a id="dup-1"></a>
 
 <details>
 <summary>High confidence it's safe; src/lib/filters.ts, families.ts, pages.ts</summary>
@@ -324,7 +326,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### DUP-2: The column-count formula is written five times <a id="dup-2"></a>
+#### DUP-2: The column-count formula is written five times (`APPLIED`) <a id="dup-2"></a>
 
 <details>
 <summary>High confidence it's safe; src/ui/charts/grid.ts and the 4 figure builders</summary>
@@ -342,7 +344,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### DUP-3: The shared `errorMessage` helper is written out by hand three times <a id="dup-3"></a>
+#### DUP-3: The shared `errorMessage` helper is written out by hand three times (`APPLIED`) <a id="dup-3"></a>
 
 <details>
 <summary>High confidence it's safe; src/main.ts and src/ui/dashboard.ts</summary>
@@ -361,7 +363,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### DUP-4: `setNote` exists twice, and a third time inline <a id="dup-4"></a>
+#### DUP-4: `setNote` exists twice, and a third time inline (`APPLIED`) <a id="dup-4"></a>
 
 <details>
 <summary>High confidence it's safe; src/ui/dashboard.ts, environments.ts, machines.ts</summary>
@@ -375,6 +377,7 @@ None: this is the first review of this repository.
   Applied in a throwaway copy; the boot suites assert the notes' text and visibility and passed.
   The `fillSelect` step was not applied.
 - **Verification**: `git grep -n 'function setNote' -- src` prints one line, then `npm run typecheck && npm run test:coverage`.
+- **Applied**, the `fillSelect` step included (`src/ui/select.ts`).
 
 </details>
 
@@ -460,7 +463,7 @@ None: this is the first review of this repository.
 
 ### Cleanup
 
-#### CL-1: Comments and docs that describe an earlier state <a id="cl-1"></a>
+#### CL-1: Comments and docs that describe an earlier state (`APPLIED`) <a id="cl-1"></a>
 
 <details>
 <summary>High confidence it's safe; 10 places, comments and prose only</summary>
@@ -480,6 +483,9 @@ None: this is the first review of this repository.
   For `AGENTS.md`, say "in the template" where a sentence describes a part this app dropped.
 - **Confidence it's safe**: **High**; no code changes.
 - **Verification**: `npm run format:check` and `pre-commit run --all-files`.
+- **Applied**, with two notes.
+  Item 7's comment was also wrong about tuples, whose every position is read, so it was reworded as well as moved.
+  `definingVersions` and the comments at `src/lib/environments.ts:26` and `:86` still call the primary packages "defining", and wait for [NV-1](#nv-1).
 
 </details>
 
@@ -754,13 +760,14 @@ None: this is the first review of this repository.
 
 Each pull request that touches `src/` bumps the version once and adds one changelog entry (`AGENTS.md:58-61`).
 Measured in a throwaway copy at `9172fc5`: groups 2 and 3 plus [ARC-2](#arc-2) and [CL-2](#cl-2) applied together give 793 passing tests in 45 files, coverage of 99.53% statements, 94.33% branches, 100% functions and 100% lines, and 14 passing Playwright tests.
+Steps 1 to 3 are applied, which makes the baseline for step 4: 802 unit tests in 47 files, coverage of 99.53% statements, 94.34% branches, 100% functions and 100% lines (floors 99.5, 94.3, 99.9 and 99.9), and 14 Playwright tests.
 
-1. **Words only**: [CL-1](#cl-1).
+1. **Words only** (applied): [CL-1](#cl-1).
    Verify with `npm run format:check` and `pre-commit run --all-files`.
-2. **Duplication**: [DUP-1](#dup-1), [DUP-2](#dup-2), [DUP-3](#dup-3), [DUP-4](#dup-4).
+2. **Duplication** (applied): [DUP-1](#dup-1), [DUP-2](#dup-2), [DUP-3](#dup-3), [DUP-4](#dup-4).
    Verify with `npm run typecheck && npm run lint && npm run test:coverage`.
    This group raises branch coverage (94.39% measured for the first three with DC-2), which the next group needs.
-3. **Dead code**: [DC-2](#dc-2), then [DC-1](#dc-1) and [DC-3](#dc-3).
+3. **Dead code** (applied): [DC-2](#dc-2), then [DC-1](#dc-1) and [DC-3](#dc-3).
    Verify with the Appendix check for DC-2, then `npm run test:coverage` (branches stay above 94.1) and `npm run test:integration`.
    Raise the thresholds in `configs/vitest.config.ts` to the new figures afterwards, as the ratchet asks.
 4. **Types and registries**: [ARC-2](#arc-2), [CL-2](#cl-2), [CL-3](#cl-3), [CL-4](#cl-4), [CL-7](#cl-7), [ARC-4](#arc-4), [CON-3](#con-3).

@@ -1,15 +1,13 @@
 /* The shell every BBQS companion app shares comes from @brain-bbqs/ui: the theme tokens (light,
    dark via the OS preference or the header toggle), the page defaults, the header and footer bar,
-   and the shared controls. Set a token or knob (see that
-   package's README) on :root below to change it. The app draws its own dropzone, so it skips the
-   package's dropzone.css.
+   and the shared controls. Set a token or knob (see that package's README) on :root below to change
+   it. The package's other sheets style parts this app does not have: a dropzone, a dataset picker, a
+   human-subjects banner and a What's New modal.
    CSS allows @import only at the top, so every rule below follows the shared ones. */
 @import "@brain-bbqs/ui/styles/tokens.css";
 @import "@brain-bbqs/ui/styles/base.css";
 @import "@brain-bbqs/ui/styles/shell.css";
 @import "@brain-bbqs/ui/styles/controls.css";
-@import "@brain-bbqs/ui/styles/dataset-picker.css";
-@import "@brain-bbqs/ui/styles/human-subjects.css";
 
 /* ------------------------------------------------------------------------------------------ */
 /* Tokens: the figures' palette. Light here; the two dark blocks below must stay identical.     */
@@ -622,7 +620,6 @@
   font-size: 0.85rem;
 }
 
-/* The Plot | Table switch, after dandi/usage-page's radio toggle. */
 /* The page's Backend / PyNWB switch, between the search and the figures. */
 .family-switch {
   display: flex;
@@ -638,6 +635,7 @@
   color: var(--muted);
 }
 
+/* A radio toggle, after dandi/usage-page's: the switch above and each card's Plot | Table switch. */
 .radio-toggle {
   display: inline-flex;
   flex-wrap: wrap;

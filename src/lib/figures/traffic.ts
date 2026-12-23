@@ -23,7 +23,6 @@ export interface TrafficPoint {
 export type FileOpenFamily = Family;
 
 export interface FileOpenTraffic {
-  family: FileOpenFamily;
   title: string;
   metric: string;
   methods: string[];
@@ -74,7 +73,6 @@ export function fileOpenTraffic(
       network,
     }));
   return {
-    family,
     title: family === "pynwb" ? "Remote File Opening - PyNWB" : "Remote File Opening",
     metric,
     methods: order.filter((method) => points.some((point) => point.method === method)),

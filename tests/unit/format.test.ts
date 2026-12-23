@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  formatCompact,
-  formatDecimalBytes,
-  formatG,
-  formatMetric,
-  formatSeconds,
-  formatTick,
-} from "../../src/lib/format";
+import { formatDecimalBytes, formatG, formatMetric, formatSeconds } from "../../src/lib/format";
 
 describe("formatG, Python's '.3g'", () => {
   it.each([
@@ -33,23 +26,7 @@ describe("formatG, Python's '.3g'", () => {
   });
 });
 
-describe("axis and value formats", () => {
-  it.each([
-    [0, "0"],
-    [0.5, "0.5"],
-    [10, "10"],
-    [1000, "1k"],
-    [12_000_000, "12M"],
-    [1e18, "1e+03P"],
-  ])("formatCompact(%s) → %s", (value, text) => {
-    expect(formatCompact(value)).toBe(text);
-  });
-
-  it("labels linear ticks plainly below a thousand", () => {
-    expect(formatTick(250)).toBe("250");
-    expect(formatTick(15000)).toBe("15k");
-  });
-
+describe("value formats", () => {
   it("formats seconds, bytes and metrics", () => {
     expect(formatSeconds(1.234)).toBe("1.23 s");
     expect(formatSeconds(Number.NaN)).toBe("–");

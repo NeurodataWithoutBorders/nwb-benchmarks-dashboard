@@ -2,6 +2,8 @@
 // the machines the search selects with their hardware, and `?view=environments`, the software environments
 // it selects with their packages side by side.
 
+import { writeParams } from "./url";
+
 export type Page = "benchmarks" | "machines" | "environments";
 
 const PAGE_LABELS: Record<Page, string> = {
@@ -27,8 +29,7 @@ export function pageSearch(page: Page, search: string): string {
   const params = new URLSearchParams(search);
   if (page === "benchmarks") params.delete(PAGE_PARAM);
   else params.set(PAGE_PARAM, page);
-  const text = params.toString().replace(/=(?=&|$)/g, "");
-  return text ? `?${text}` : "";
+  return writeParams(params);
 }
 
 /** The browser tab's title on a page. */

@@ -31,7 +31,6 @@ export interface Domain {
 
 export interface GridLayout {
   height: number;
-  columns: number;
   domains: Domain[];
   /** The figure's margins; the domains are fractions of what lies inside them. */
   margin: { l: number; r: number; t: number; b: number };
@@ -48,6 +47,12 @@ export function modebarRoom(width: number): number {
   return width < MODEBAR_WIDTH ? 48 : 24;
 }
 
+/** How many columns the panels take: as many as fit at their minimum width, and at least one. A figure that
+ * sizes its panels by their width needs this before it lays the grid out. */
+export function gridColumns(width: number, count: number, minPanelWidth: number): number {
+  return Math.max(1, Math.min(count, Math.floor(width / minPanelWidth)));
+}
+
 export function gridLayout({
   width: figureWidth,
   panelHeights,
@@ -59,7 +64,7 @@ export function gridLayout({
   const width = figureWidth - right;
   const above = modebarRoom(figureWidth);
   const count = panelHeights.length;
-  const columns = Math.max(1, Math.min(count, Math.floor(width / minPanelWidth)));
+  const columns = gridColumns(width, count, minPanelWidth);
   const rows = Math.ceil(count / columns);
   const rowHeights = Array.from({ length: rows }, (_row, row) =>
     Math.max(...panelHeights.slice(row * columns, row * columns + columns)),
@@ -82,7 +87,6 @@ export function gridLayout({
   });
   return {
     height: above + innerHeight + bottom,
-    columns,
     domains,
     margin: { l: 0, r: right, t: above, b: bottom },
     fx: (pixels) => pixels / width,
