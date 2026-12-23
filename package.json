@@ -44,8 +44,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@brain-bbqs/ui": "^0.3.0",
+    "@brain-bbqs/ui": "^0.4.0",
     "@brain-bbqs/utils": "^0.2.0",
-    "plotly.js-cartesian-dist-min": "^4.3.0"
+    "plotly.js-cartesian-dist-min": "^4.3.1"
   }
 }
