@@ -1,6 +1,6 @@
 {
   "name": "nwb-benchmarks-dashboard",
-  "version": "0.7.11",
+  "version": "0.7.12",
   "description": "The NWB Benchmarks results, drawn in the browser as the paper's figures, for any machine, environment or time range.",
   "type": "module",
   "license": "MIT",
@@ -26,7 +26,7 @@
   "devDependencies": {
     "@brain-bbqs/config": "^0.2.0",
     "@brain-bbqs/test-utils": "^0.3.0",
-    "@chromatic-com/playwright": "^0.14.11",
+    "@chromatic-com/playwright": "^1.1.2",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.48.0",
     "@storybook/html-vite": "^10.5.3",

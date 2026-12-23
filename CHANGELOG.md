@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.12
+
+#### 🏠 Internal
+
+- Updated the tool behind the page snapshots, which clears the last two security advisories and shows the heat maps' color bars in the snapshots ([#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40))
+
 ## 0.7.11
 
 #### 🏠 Internal
