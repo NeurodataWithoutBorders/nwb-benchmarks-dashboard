@@ -20,7 +20,7 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; steps 1 to 3 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30), and the findings they closed are tagged `APPLIED`.
+The review itself changed nothing; steps 1 to 4 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3) and [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), and the findings they closed are tagged `APPLIED`.
 
 No security-sensitive findings were withheld.
 
@@ -155,7 +155,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### ARC-2: A page is registered in parallel structures, and the compiler checks one <a id="arc-2"></a>
+#### ARC-2: A page is registered in parallel structures, and the compiler checks one (`APPLIED`) <a id="arc-2"></a>
 
 <details>
 <summary>High confidence it's safe; src/lib/pages.ts and src/ui/dashboard.ts</summary>
@@ -194,7 +194,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### ARC-4: Values that several modules must agree on are written out in each <a id="arc-4"></a>
+#### ARC-4: Values that several modules must agree on are written out in each (`APPLIED`) <a id="arc-4"></a>
 
 <details>
 <summary>High confidence it's safe; nine literals across src/lib and src/ui</summary>
@@ -223,6 +223,8 @@ None: this is the first review of this repository.
   Not applied during this review.
 - **Verification**: `npm run typecheck && npm run test:coverage`.
   The tests pin three of the strings: `tests/unit/figures.test.ts:46`, `tests/unit/main.environments.test.ts:111`, `tests/unit/main.machines.test.ts:64`.
+- **Applied**, with a version axis identified by its package's name alone, as the search's keys are, so the hidden option values lost their `pkg-`, and with the column label computed from the threshold.
+  One difference between two readers was kept, since closing it would show: for an environment whose Python version cannot be read, the search says "unknown" and the figure's Python axis "not installed".
 
 </details>
 
@@ -443,7 +445,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### CON-3: `MANUSCRIPT_SELECTIONS` is the tests' reference value, defined in `src` <a id="con-3"></a>
+#### CON-3: `MANUSCRIPT_SELECTIONS` is the tests' reference value, defined in `src` (`APPLIED`) <a id="con-3"></a>
 
 <details>
 <summary>High confidence it's safe; src/lib/filters.ts, read by 2 test files only</summary>
@@ -489,7 +491,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### CL-2: Casts where the type is already known <a id="cl-2"></a>
+#### CL-2: Casts where the type is already known (`APPLIED`) <a id="cl-2"></a>
 
 <details>
 <summary>High confidence it's safe; 9 casts in src/ui with a direct form, 9 more of the same family</summary>
@@ -509,10 +511,12 @@ None: this is the first review of this repository.
   The first is types only.
   Applied in a throwaway copy; the suite passed.
 - **Verification**: `npm run typecheck && npm run lint`; `@typescript-eslint/no-unnecessary-type-assertion` flags any cast left behind.
+- **Applied**, the follow-ups included, and `src/lib/search.ts:355`, whose key is now passed in.
+  `src/lib/search.ts:400` and `:519` look up a key taken from the map itself, which the types cannot say, and the modality casts of `src/lib/figures/traffic.ts` wait for [NV-6](#nv-6).
 
 </details>
 
-#### CL-3: 49 exports that nothing imports <a id="cl-3"></a>
+#### CL-3: 49 exports that nothing imports (`APPLIED`) <a id="cl-3"></a>
 
 <details>
 <summary>High confidence it's safe; 25 modules, 15 values and 34 types</summary>
@@ -527,10 +531,11 @@ None: this is the first review of this repository.
 - **Confidence it's safe**: **High**.
   Applied to all 49 in a throwaway copy: typecheck (with `noUnusedLocals`), lint and all 804 tests passed.
 - **Verification**: `npm run typecheck && npm test`.
+- **Applied** to the 45 left once the other findings were; a dead-export check is still for `@brain-bbqs/config` to add.
 
 </details>
 
-#### CL-4: One name for two things, and two names for one <a id="cl-4"></a>
+#### CL-4: One name for two things, and two names for one (`APPLIED`) <a id="cl-4"></a>
 
 <details>
 <summary>High confidence it's safe; 2 private renames, and 3 observations</summary>
@@ -545,6 +550,7 @@ None: this is the first review of this repository.
   The other three touch ids, fixtures or the address bar, so pick one spelling when those files are next changed; `?manuscript=` and the page's wording are public and stay.
 - **Confidence it's safe**: **High** for the two renames; both names are private to their module.
 - **Verification**: `npm run typecheck && npm test`.
+- **Applied** to the two renames; the other three stand as observations.
 
 </details>
 
@@ -581,7 +587,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### CL-7: Small redundancies in `src` <a id="cl-7"></a>
+#### CL-7: Small redundancies in `src` (`APPLIED`) <a id="cl-7"></a>
 
 <details>
 <summary>High confidence it's safe; 4 places</summary>
@@ -760,7 +766,7 @@ None: this is the first review of this repository.
 
 Each pull request that touches `src/` bumps the version once and adds one changelog entry (`AGENTS.md:58-61`).
 Measured in a throwaway copy at `9172fc5`: groups 2 and 3 plus [ARC-2](#arc-2) and [CL-2](#cl-2) applied together give 793 passing tests in 45 files, coverage of 99.53% statements, 94.33% branches, 100% functions and 100% lines, and 14 passing Playwright tests.
-Steps 1 to 3 are applied, which makes the baseline for step 4: 802 unit tests in 47 files, coverage of 99.53% statements, 94.34% branches, 100% functions and 100% lines (floors 99.5, 94.3, 99.9 and 99.9), and 14 Playwright tests.
+Steps 1 to 4 are applied, which makes the baseline for step 5: 802 unit tests in 47 files, coverage of 99.56% statements, 94.42% branches, 100% functions and 100% lines (floors 99.5, 94.4, 99.9 and 99.9), and 14 Playwright tests.
 
 1. **Words only** (applied): [CL-1](#cl-1).
    Verify with `npm run format:check` and `pre-commit run --all-files`.
@@ -770,7 +776,7 @@ Steps 1 to 3 are applied, which makes the baseline for step 4: 802 unit tests in
 3. **Dead code** (applied): [DC-2](#dc-2), then [DC-1](#dc-1) and [DC-3](#dc-3).
    Verify with the Appendix check for DC-2, then `npm run test:coverage` (branches stay above 94.1) and `npm run test:integration`.
    Raise the thresholds in `configs/vitest.config.ts` to the new figures afterwards, as the ratchet asks.
-4. **Types and registries**: [ARC-2](#arc-2), [CL-2](#cl-2), [CL-3](#cl-3), [CL-4](#cl-4), [CL-7](#cl-7), [ARC-4](#arc-4), [CON-3](#con-3).
+4. **Types and registries** (applied): [ARC-2](#arc-2), [CL-2](#cl-2), [CL-3](#cl-3), [CL-4](#cl-4), [CL-7](#cl-7), [ARC-4](#arc-4), [CON-3](#con-3).
    The type check is the main verification: `npm run typecheck && npm run test:coverage`.
 5. **Consolidations, one per pull request**: [CON-2](#con-2), [CON-1](#con-1), [ARC-3](#arc-3).
    Each removes covered branches or adds one, so check `npm run test:coverage` on its own.
