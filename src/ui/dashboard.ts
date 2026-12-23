@@ -1,26 +1,13 @@
-// The dashboard once results are loaded: the summary, the search, and the page the URL names (pages.ts), the
-// four figure cards, the machines or the software environments, each recomputed from the filtered data
-// whenever the search or its own controls change. The manuscript's figures are a search like any other,
-// which the header's toggle sets (and the old `?manuscript` link leads to); while the search is that one,
-// the toggle shows as on and the panels are lettered.
+// The dashboard once results are loaded: the summary, the search, and the page the URL names (pages.ts). Each
+// page is a module of its own (benchmarks.ts, machines.ts, environments.ts), drawn again from the filtered data
+// whenever the search changes. The manuscript's figures are a search like any other, which the header's
+// toggle sets (and the old `?manuscript` link leads to); while the search is that one, the toggle shows as
+// on and the panels are lettered.
 
 import { h } from "@brain-bbqs/ui";
 import { errorMessage } from "@brain-bbqs/utils";
-import type { Column } from "../lib/tsv";
 import { latestRunDate, type Database } from "../lib/database";
-import {
-  FAMILIES,
-  FAMILY_VIEWS,
-  familyFromSearch,
-  familySearch,
-  isFamilyView,
-  showsFamily,
-  type FamilyView,
-} from "../lib/families";
-import { incrementalSlicing } from "../lib/figures/incremental";
-import { methodRankings } from "../lib/figures/rankings";
-import { DEFAULT_NETWORK_METRIC, fileOpenTraffic, slicingTraffic } from "../lib/figures/traffic";
-import { VERSION_AXES, performanceAcrossVersions, type VersionsBenchmark } from "../lib/figures/versions";
+import { FAMILY_VIEWS, familyFromSearch, familySearch, isFamilyView, type FamilyView } from "../lib/families";
 import {
   MANUSCRIPT_DESCRIPTION,
   applyFilters,
@@ -29,36 +16,19 @@ import {
   queryFromSearch,
   querySearch,
   sameSelection,
-  withDatedEnvironments,
   type Dataset,
-  type EnvironmentChoice,
-  type FigureId,
   type FilterState,
   type Totals,
 } from "../lib/filters";
-import { NETWORK_METRIC_LABELS } from "../lib/methods";
 import { PAGES, pageFromSearch, pageSearch, pageTitle, type Page } from "../lib/pages";
 import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery, type SearchIndex } from "../lib/search";
-import { SOURCE_DATA_URL, recordsSourceLink } from "../lib/sourceLinks";
-import { clearFigure, drawFigure, emptyFigure, type FigureOptions, type FigureSpec } from "./charts/plot";
-import { readTheme } from "./charts/theme";
-import type { AppElements, FigureCardElements } from "./elements";
+import { recordsSourceLink } from "../lib/sourceLinks";
+import { createBenchmarksPage } from "./benchmarks";
+import type { AppElements } from "./elements";
 import { createEnvironmentsPage } from "./environments";
 import { createMachinesPage } from "./machines";
-import { INCREMENTAL_COLUMNS, incrementalFigure, incrementalRows, type TimeAxis } from "./figures/incremental";
-import { RANKINGS_COLUMNS, rankingsFigure, rankingsRows, type HeatmapScale } from "./figures/rankings";
-import { TRAFFIC_COLUMNS, trafficFigure, trafficRows } from "./figures/traffic";
-import {
-  VERSIONS_COLUMNS,
-  VERSION_CHANGES_COLUMNS,
-  versionChangeRows,
-  versionsFigure,
-  versionsRows,
-} from "./figures/versions";
 import { setNote } from "./notes";
 import { initSearch } from "./search";
-import { createSetting, initSettings, type Setting } from "./settings";
-import { downloadTsv, fillTable } from "./table";
 
 const TOTALS: [keyof Totals, string][] = [
   ["runs", "Records"],
@@ -81,12 +51,6 @@ interface PageView {
   render: (db: Database, selected: Dataset) => void;
 }
 
-/** The width to lay a card's figure out at, with a fallback where layout is unavailable (tests). */
-function figureWidth(card: FigureCardElements): number {
-  const width = Math.floor(card.plot.clientWidth || card.card.clientWidth);
-  return width > 0 ? width : 900;
-}
-
 interface DashboardOptions {
   /** Downloads the published results again, for the refresh button. */
   refresh: () => Promise<Database>;
@@ -107,8 +71,6 @@ export function createDashboard(
   let db: Database | null = null;
   let index: SearchIndex = new Map();
   let dataset: Dataset | null = null;
-  /** The search's selection across the paper's dated environments, computed when a card first asks. */
-  let dated: Dataset | null = null;
   /** What the manuscript's search selects in the loaded results, to tell when the search is that one. */
   let manuscriptState: FilterState | null = null;
   /** Whether the search selects what the manuscript's does. */
@@ -122,206 +84,17 @@ export function createDashboard(
     return isFamilyView(value) ? value : "all";
   }
 
-  const environmentOptions: [EnvironmentChoice, string][] = [
-    ["dated", "The paper's dated ones"],
-    ["searched", "As searched"],
-  ];
-  /** The figures' settings, each starting as the manuscript's figures have it. */
-  const settings = {
-    heatmapScale: createSetting<HeatmapScale>(
-      els.rankings.scale,
-      [
-        ["paper", "Fixed"],
-        ["data", "Fitted to the data"],
-      ],
-      "paper",
-    ),
-    networkMetric: createSetting(els.traffic.metric, Object.entries(NETWORK_METRIC_LABELS), DEFAULT_NETWORK_METRIC),
-    preloaded: createSetting(
-      els.traffic.preload,
-      [
-        [false, "Not preloaded"],
-        [true, "Preloaded"],
-      ],
-      false,
-    ),
-    versionsBenchmark: createSetting<VersionsBenchmark>(
-      els.versions.benchmark,
-      [
-        ["time_remote_file_reading", "Remote file opening, PyNWB"],
-        ["time_remote_slicing", "Remote slicing, PyNWB (largest slice)"],
-      ],
-      "time_remote_file_reading",
-    ),
-    versionAxis: createSetting(
-      els.versions.axis,
-      VERSION_AXES.map((axis) => [axis, axis.label]),
-      VERSION_AXES[0],
-      (axis) => axis.id,
-    ),
-    versionsEnvironments: createSetting(els.versions.environments, environmentOptions, "dated"),
-    incrementalEnvironments: createSetting(els.incremental.environments, environmentOptions, "dated"),
-    timeAxis: createSetting<TimeAxis>(
-      els.incremental.scale,
-      [
-        ["log", "Logarithmic"],
-        ["linear", "Linear"],
-      ],
-      "log",
-    ),
-  };
-
   const search = initSearch(els.search, (query) => setQuery(query));
   describeManuscriptToggle();
 
-  /** Draws a card's figure and fills its table, or says why there is nothing to show. */
-  function finish<T>(
-    card: FigureCardElements,
-    name: string,
-    columns: Column<T>[],
-    rows: T[],
-    empty: string,
-    build: (options: FigureOptions) => FigureSpec,
-  ): void {
-    const options: FigureOptions = {
-      width: figureWidth(card),
-      theme: readTheme(),
-      letters: manuscript,
-    };
-    setNote(card.note, rows.length ? null : empty);
-    if (card.viewPlot.checked)
-      drawFigure(card.plot, rows.length ? build(options) : emptyFigure(options.theme, empty), name, SOURCE_DATA_URL);
-    fillTable(card.table, columns, rows);
-    card.tsvBtn.disabled = rows.length === 0;
-    card.tsvBtn.onclick = () => downloadTsv(`${name}.tsv`, columns, rows);
-  }
-
-  function renderRankingsCard(data: Dataset): void {
-    const view = familyView();
-    const panels = methodRankings(data).filter((panel) => showsFamily(view, panel.family));
-    const rows = rankingsRows(panels);
-    finish(
-      els.rankings,
-      "method-rankings",
-      RANKINGS_COLUMNS,
-      rows,
-      "No remote file-opening or slicing results match the search.",
-      (options) => rankingsFigure(panels, settings.heatmapScale.read(), options),
-    );
-  }
-
-  function renderTrafficCard(data: Dataset): void {
-    const metric = settings.networkMetric.read();
-    const view = familyView();
-    const fileOpen = FAMILIES.filter((family) => showsFamily(view, family)).map((family) =>
-      fileOpenTraffic(data, family, metric),
-    );
-    const slicing = showsFamily(view, "pynwb") ? slicingTraffic(data, settings.preloaded.read(), metric) : null;
-    finish(
-      els.traffic,
-      "network-traffic-vs-runtime",
-      TRAFFIC_COLUMNS,
-      trafficRows(fileOpen, slicing),
-      "No pairs of network-tracking and timing results match the search.",
-      (options) => trafficFigure(fileOpen, slicing, options),
-    );
-  }
-
-  function renderVersionsCard(data: Dataset): void {
-    const card = els.versions;
-    const axis = settings.versionAxis.read();
-    const figure = performanceAcrossVersions(data, settings.versionsBenchmark.read(), axis.id);
-    const rows = versionsRows(figure);
-    finish(
-      card,
-      "performance-across-versions",
-      VERSIONS_COLUMNS,
-      rows,
-      "No PyNWB timing results match the search.",
-      (options) => versionsFigure(figure, axis.label, options),
-    );
-    if (rows.length && figure.groups.length < 2) {
-      setNote(
-        card.note,
-        `The selection holds a single ${axis.id === "environment" ? "software environment" : axis.label}: widen the search to compare several.`,
-      );
-    }
-    const changes = versionChangeRows(figure);
-    fillTable(card.changesTable, VERSION_CHANGES_COLUMNS, changes);
-    card.changesTsvBtn.disabled = changes.length === 0;
-    card.changesTsvBtn.onclick = () =>
-      downloadTsv("performance-across-versions-changes.tsv", VERSION_CHANGES_COLUMNS, changes);
-  }
-
-  function renderIncrementalCard(data: Dataset): void {
-    const panels = incrementalSlicing(data);
-    finish(
-      els.incremental,
-      "incremental-slicing",
-      INCREMENTAL_COLUMNS,
-      incrementalRows(panels),
-      "No incremental slicing results match the search. The benchmark first ran in the 2026-10-07 environment.",
-      (options) => incrementalFigure(panels, settings.timeAxis.read(), options),
-    );
-  }
-
-  /** The cards whose every panel is PyNWB, hidden when only the backend is shown. */
-  const pynwbOnly = new Set<FigureId>(["versions", "incremental"]);
-
-  /** The cards that compare environments, each with the choice of which ones it draws. */
-  const environmentChoices = new Map<FigureId, Setting<EnvironmentChoice>>([
-    ["versions", settings.versionsEnvironments],
-    ["incremental", settings.incrementalEnvironments],
-  ]);
-
-  /** Whether a card set to the dated environments has to draw the search's instead (figureData). */
-  function fallsBack(figure: FigureId): boolean {
-    const choice = environmentChoices.get(figure)?.read() ?? "searched";
-    if (!db || !dataset || choice === "searched") return false;
-    dated ??= applyFilters(db, withDatedEnvironments(dataset.state));
-    return dated.runs.length === 0 && dataset.runs.length > 0;
-  }
-
-  /** The data a figure draws: the search's, or for a card set to the dated environments, the search's
-   * selection across those in place of whichever environment it names. A machine that never ran a
-   * dated environment would leave such a card empty, so it then draws the search's own. */
-  function figureData(figure: FigureId): Dataset | null {
-    const choice = environmentChoices.get(figure)?.read() ?? "searched";
-    return choice === "searched" || fallsBack(figure) ? dataset : dated;
-  }
-
-  const renderers: [FigureCardElements, (data: Dataset) => void, FigureId][] = [
-    [els.rankings, renderRankingsCard, "rankings"],
-    [els.traffic, renderTrafficCard, "traffic"],
-    [els.versions, renderVersionsCard, "versions"],
-    [els.incremental, renderIncrementalCard, "incremental"],
-  ];
-
-  function renderFigure(card: FigureCardElements, render: (data: Dataset) => void, figure: FigureId): void {
-    const data = figureData(figure);
-    if (!data) return;
-    card.card.hidden = pynwbOnly.has(figure) && !showsFamily(familyView(), "pynwb");
-    if (card.card.hidden) return;
-    try {
-      render(data);
-      if (card.note.hidden && fallsBack(figure))
-        setNote(card.note, "None of the paper's dated environments match the search, so this draws the search's own.");
-    } catch (error) {
-      console.error(error);
-      clearFigure(card.plot);
-      setNote(card.note, `This figure could not be drawn: ${errorMessage(error)}`);
-    }
-  }
-
+  const benchmarksPage = createBenchmarksPage(els, { familyView, lettered: () => manuscript });
   const machinesPage = createMachinesPage(els.machines);
   const environmentsPage = createEnvironmentsPage(els.environments);
   const pages: Record<Page, PageView> = {
     benchmarks: {
       div: els.pages.benchmarks,
       link: els.pages.benchmarksLink,
-      render: () => {
-        for (const renderer of renderers) renderFigure(...renderer);
-      },
+      render: benchmarksPage.render,
     },
     machines: {
       div: els.pages.machines,
@@ -435,7 +208,6 @@ export function createDashboard(
     if (!db) return;
     const compiled = compileQuery(query, index);
     dataset = applyFilters(db, compiled.state);
-    dated = null;
     manuscript = manuscriptState !== null && sameSelection(compiled.state, manuscriptState);
     search.setNotes(manuscript ? [MANUSCRIPT_DESCRIPTION, ...compiled.problems] : compiled.problems);
     navigate(querySearch(query, location.search, manuscript));
@@ -443,7 +215,7 @@ export function createDashboard(
 
   /** The manuscript's figures: its search, with every figure setting back where it starts. */
   function showManuscript(): void {
-    for (const setting of Object.values(settings)) setting.reset();
+    benchmarksPage.resetSettings();
     search.setQuery(MANUSCRIPT_QUERY);
     setQuery(MANUSCRIPT_QUERY);
   }
@@ -460,28 +232,6 @@ export function createDashboard(
       setQuery("");
     } else showManuscript();
   });
-
-  /** The views a card has beyond its plot and table, each by the radio button that shows it. */
-  const extraViews = new Map<FigureCardElements, [HTMLInputElement, HTMLElement][]>([
-    [els.versions, [[els.versions.viewChanges, els.versions.changesView]]],
-  ]);
-
-  for (const renderer of renderers) {
-    const [card] = renderer;
-    initSettings(card.settingsBtn, card.settings);
-    for (const control of card.card.querySelectorAll("select"))
-      control.addEventListener("change", () => renderFigure(...renderer));
-    const views: [HTMLInputElement, HTMLElement][] = [
-      [card.viewPlot, card.plot],
-      [card.viewTable, card.tableView],
-      ...(extraViews.get(card) ?? []),
-    ];
-    const showView = (): void => {
-      for (const [radio, view] of views) view.hidden = !radio.checked;
-      if (card.viewPlot.checked) renderFigure(...renderer);
-    };
-    for (const [radio] of views) radio.addEventListener("change", showView);
-  }
 
   // Back and Forward return to the page and search their address holds.
   for (const { link } of Object.values(pages)) openInPlace(link);
@@ -506,22 +256,6 @@ export function createDashboard(
         button.removeAttribute("aria-busy");
       });
   });
-
-  // Redraws a figure when its width changes, so its layout follows the card.
-  const widths = new Map<Element, number>();
-  if (typeof ResizeObserver !== "undefined") {
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const width = Math.round(entry.contentRect.width);
-        const previous = widths.get(entry.target);
-        widths.set(entry.target, width);
-        if (previous === undefined || previous === width || width === 0) continue;
-        const match = renderers.find(([card]) => card.plot === entry.target);
-        if (match) renderFigure(...match);
-      }
-    });
-    for (const [card] of renderers) observer.observe(card.plot);
-  }
 
   // Plotly draws in literal colors, so the figures are drawn again when the theme changes.
   new MutationObserver(renderAll).observe(document.documentElement, {
