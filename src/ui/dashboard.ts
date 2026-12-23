@@ -30,7 +30,7 @@ import {
   type Totals,
 } from "../lib/filters";
 import { NETWORK_METRIC_LABELS } from "../lib/methods";
-import { pageFromSearch, pageSearch, pageTitle, type Page } from "../lib/pages";
+import { PAGES, pageFromSearch, pageSearch, pageTitle, type Page } from "../lib/pages";
 import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery, type SearchIndex } from "../lib/search";
 import { recordsSourceLink, resultsFolderUrl } from "../lib/sourceLinks";
 import { clearFigure, drawFigure, emptyFigure, type FigureOptions, type FigureSpec } from "./charts/plot";
@@ -70,6 +70,13 @@ const TOTAL_PAGES: Partial<Record<keyof Totals, [Page, string]>> = {
   machines: ["machines", "Show these machines"],
   environments: ["environments", "Show these software environments"],
 };
+
+/** One page of the dashboard: its part of the document, the header's link to it, and what it draws. */
+interface PageView {
+  div: HTMLDivElement;
+  link: HTMLAnchorElement;
+  render: (db: Database, selected: Dataset) => void;
+}
 
 /** The width to lay a card's figure out at, with a fallback where layout is unavailable (tests). */
 function figureWidth(card: FigureCardElements): number {
@@ -303,11 +310,25 @@ export function createDashboard(
 
   const machinesPage = createMachinesPage(els.machines);
   const environmentsPage = createEnvironmentsPage(els.environments);
-  const pages: [Page, HTMLDivElement, HTMLAnchorElement][] = [
-    ["benchmarks", els.pages.benchmarks, els.pages.benchmarksLink],
-    ["machines", els.pages.machines, els.pages.machinesLink],
-    ["environments", els.pages.environments, els.pages.environmentsLink],
-  ];
+  const pages: Record<Page, PageView> = {
+    benchmarks: {
+      div: els.pages.benchmarks,
+      link: els.pages.benchmarksLink,
+      render: () => {
+        for (const renderer of renderers) renderFigure(...renderer);
+      },
+    },
+    machines: {
+      div: els.pages.machines,
+      link: els.pages.machinesLink,
+      render: (_db, selected) => machinesPage.render(selected),
+    },
+    environments: {
+      div: els.pages.environments,
+      link: els.pages.environmentsLink,
+      render: environmentsPage.render,
+    },
+  };
 
   function pageHref(page: Page): string {
     return `${location.pathname}${pageSearch(page, location.search)}${location.hash}`;
@@ -326,7 +347,8 @@ export function createDashboard(
   /** Shows the URL's page, and points each page's link at it with the search as it stands. */
   function describePages(): Page {
     const page = pageFromSearch(location.search);
-    for (const [each, div, link] of pages) {
+    for (const each of PAGES) {
+      const { div, link } = pages[each];
       div.hidden = each !== page;
       link.href = pageHref(each);
       if (each === page) link.setAttribute("aria-current", "page");
@@ -396,9 +418,7 @@ export function createDashboard(
     describeManuscriptToggle();
     describeFamilySwitch(page);
     renderSummary(dataset);
-    if (page === "machines") machinesPage.render(dataset);
-    else if (page === "environments") environmentsPage.render(db, dataset);
-    else for (const renderer of renderers) renderFigure(...renderer);
+    pages[page].render(db, dataset);
   }
 
   function navigate(search: string): void {
@@ -467,7 +487,7 @@ export function createDashboard(
   }
 
   // Back and Forward return to the page and search their address holds.
-  for (const [, , link] of pages) openInPlace(link);
+  for (const { link } of Object.values(pages)) openInPlace(link);
   window.addEventListener("popstate", () => {
     if (db) showLocation();
   });

@@ -4,7 +4,10 @@
 
 import { writeParams } from "./url";
 
-export type Page = "benchmarks" | "machines" | "environments";
+/** Every page, in the order the header links to them. */
+export const PAGES = ["benchmarks", "machines", "environments"] as const;
+
+export type Page = (typeof PAGES)[number];
 
 const PAGE_LABELS: Record<Page, string> = {
   benchmarks: "Benchmarks",
