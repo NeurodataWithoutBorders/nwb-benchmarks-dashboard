@@ -156,8 +156,6 @@ describe("drawing with Plotly", () => {
 
   it("translates line styles and marker shapes", () => {
     expect(plotlyDash("dashed")).toBe("dash");
-    expect(plotlyDash("other")).toBe("solid");
     expect(plotlySymbol("triangle")).toBe("triangle-up");
-    expect(plotlySymbol("other")).toBe("circle");
   });
 });

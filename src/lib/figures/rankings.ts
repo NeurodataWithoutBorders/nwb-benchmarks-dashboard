@@ -15,7 +15,7 @@ export interface HeatmapPanel {
   family: Family;
   /** The rows, in the figures' fixed order, whether or not they have data. */
   methods: string[];
-  modalities: Modality[];
+  modalities: readonly Modality[];
   /** `cells[method][modality]`, null where there is no measurement. */
   cells: (Summary | null)[][];
   /** The row index of the fastest method of each modality, or null. */

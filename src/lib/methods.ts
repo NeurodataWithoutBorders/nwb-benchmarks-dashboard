@@ -2,6 +2,8 @@
 // nwb-benchmarks' `_visualization.py` defines them. Colors are named by token (declared in
 // src/style.css, light and dark) rather than carried as values, so a figure follows the theme.
 
+import type { Modality } from "./benchmarkNames";
+
 const DEFAULT_BENCHMARK_LABELS: [string, string][] = [
   ["hdf5 h5py remfile no cache", "HDF5 remfile"],
   ["hdf5 h5py remfile with cache", "HDF5 remfile cache"],
@@ -83,7 +85,7 @@ export function methodColor(method: string): string {
 }
 
 export type LineStyle = "solid" | "dashdot" | "dashed";
-type MarkerShape = "circle" | "square" | "triangle";
+export type MarkerShape = "circle" | "square" | "triangle";
 
 /** Variants of the same method are told apart by line style and marker as well as color. */
 export function methodLineStyle(method: string): LineStyle {
@@ -97,20 +99,23 @@ export function methodMarker(method: string): MarkerShape {
 }
 
 /** The marker each modality is drawn with where markers tell modalities apart. */
-export const MODALITY_MARKERS: Record<string, MarkerShape> = {
+export const MODALITY_MARKERS: Record<Modality, MarkerShape> = {
   Ecephys: "circle",
   Ophys: "square",
   Icephys: "triangle",
 };
 
-/** The color of a download + local read curve, by file format. */
-export function downloadColor(formatFamily: string): string {
-  if (formatFamily === "hdf5") return "var(--download-hdf5)";
-  if (formatFamily === "zarr") return "var(--download-zarr)";
-  return "var(--download-other)";
-}
+/** The file formats the methods read. */
+export type FormatFamily = "hdf5" | "zarr";
 
-export const FORMAT_FAMILY_LABELS: Record<string, string> = { hdf5: "HDF5", zarr: "Zarr" };
+export const FORMAT_FAMILY_LABELS: Record<FormatFamily, string> = { hdf5: "HDF5", zarr: "Zarr" };
+
+const DOWNLOAD_COLOR_TOKENS: Record<FormatFamily, string> = { hdf5: "--download-hdf5", zarr: "--download-zarr" };
+
+/** The color of a download + local read curve, by file format. */
+export function downloadColor(formatFamily: FormatFamily): string {
+  return `var(${DOWNLOAD_COLOR_TOKENS[formatFamily]})`;
+}
 
 /** Methods in the figures' fixed order first, then any others alphabetically. */
 export function orderMethods(present: Iterable<string>, order: readonly string[] = PYNWB_READ_ORDER): string[] {

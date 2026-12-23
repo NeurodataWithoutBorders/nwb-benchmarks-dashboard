@@ -50,7 +50,6 @@ describe("methods", () => {
   it("colors download curves by format", () => {
     expect(downloadColor("hdf5")).toBe("var(--download-hdf5)");
     expect(downloadColor("zarr")).toBe("var(--download-zarr)");
-    expect(downloadColor("lindi")).toBe("var(--download-other)");
   });
 
   it("orders methods: the fixed order, then the rest alphabetically", () => {

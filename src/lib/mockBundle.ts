@@ -3,6 +3,7 @@
 // from fixed formulas and a seeded generator, so every snapshot of it comes out alike. It is a
 // bundle in the published format and goes through the same reading and processing code.
 
+import { MODALITY_ORDER, type Modality } from "./benchmarkNames";
 import type { Bundle } from "./database";
 import { FILE_OPEN_ORDER, PYNWB_READ_ORDER } from "./methods";
 import { seededRandom } from "./stats";
@@ -11,9 +12,8 @@ export const MOCK_MACHINE_ID = "test-injection-machine";
 const MOCK_MACHINE_NAME = "TestInjectionMachine";
 export const MOCK_ENVIRONMENT_IDS = ["test-a-environment", "test-b-environment"];
 const MOCK_URL = "https://test-injection.invalid/asset.nwb";
-const MODALITIES = ["Ecephys", "Ophys", "Icephys"] as const;
-const MODALITY_FACTOR = { Ecephys: 1, Ophys: 0.8, Icephys: 1.6 };
-const SLICE_STOPS = { Ecephys: 262144, Ophys: 20, Icephys: 16384 };
+const MODALITY_FACTOR: Record<Modality, number> = { Ecephys: 1, Ophys: 0.8, Icephys: 1.6 };
+const SLICE_STOPS: Record<Modality, number> = { Ecephys: 262144, Ophys: 20, Icephys: 16384 };
 
 /** Typical seconds to open each backend method (h5py and zarr-python), by the order of FILE_OPEN_ORDER. */
 const OPEN_SECONDS = [0.7, 0.7, 1.2, 1.3, 5, 6, 1.6, 0.06, 0.15, 0.47];
@@ -61,7 +61,7 @@ function pyCase(fields: Record<string, string>, sliceRange?: string): string {
   return `{${entries.join(", ")}}`;
 }
 
-function sliceRange(modality: (typeof MODALITIES)[number], size: number): string {
+function sliceRange(modality: Modality, size: number): string {
   const stop = SLICE_STOPS[modality] * size;
   if (modality === "Ophys") return `(slice(0, ${stop}, None), slice(0, 796, None), slice(0, 512, None))`;
   if (modality === "Ecephys") return `(slice(0, ${stop}, None), slice(0, 384, None))`;
@@ -177,7 +177,7 @@ export function synthesizeMockBundle(): Bundle {
         const networkName = `network_tracking_remote_file_reading.${fileReadClass(method)}.track_network_read_${operation}`;
         reading[timeName] = {};
         network[networkName] = {};
-        for (const modality of MODALITIES) {
+        for (const modality of MODALITY_ORDER) {
           const key = pyCase({ name: `${modality}TestCase`, https_url: MOCK_URL });
           const value = seconds * MODALITY_FACTOR[modality] * regression(method);
           reading[timeName][key] = [value * noise()];
@@ -197,7 +197,7 @@ export function synthesizeMockBundle(): Bundle {
           const networkName = `network_tracking_remote_slicing.${prefix}ContinuousSliceBenchmark.track_network_during_slice`;
           slicing[timeName] = {};
           slicingNetwork[networkName] = {};
-          for (const modality of MODALITIES) {
+          for (const modality of MODALITY_ORDER) {
             for (let size = 1; size <= 5; size++) {
               const key = pyCase(
                 { name: `${modality}TestCase${size}`, https_url: MOCK_URL, object_name: "data" },
@@ -223,7 +223,7 @@ export function synthesizeMockBundle(): Bundle {
     ] as const) {
       const name = `time_download.${format === "hdf5" ? "HDF5" : "Zarr"}DandiAPIDownloadBenchmark.time_download_${format}_dandi_api`;
       downloads[name] = {};
-      for (const modality of MODALITIES) {
+      for (const modality of MODALITY_ORDER) {
         downloads[name][pyCase({ name: `${modality}TestCase`, https_url: MOCK_URL })] = [
           download * MODALITY_FACTOR[modality] * noise(),
         ];
@@ -237,7 +237,7 @@ export function synthesizeMockBundle(): Bundle {
         for (const [className, perSlice, open] of INCREMENTAL) {
           const name = `track_incremental_slicing.${className}.track_cumulative_slice_times`;
           incremental[name] = {};
-          for (const modality of MODALITIES) {
+          for (const modality of MODALITY_ORDER) {
             const key = pyCase({
               name: `${modality}IncrementalSliceTestCase`,
               modality: modality.toLowerCase(),
@@ -254,7 +254,7 @@ export function synthesizeMockBundle(): Bundle {
       const lindi: Record<string, Record<string, unknown>> = {
         "time_download.LindiDandiAPIDownloadBenchmark.time_download_lindi_dandi_api": {},
       };
-      for (const modality of MODALITIES) {
+      for (const modality of MODALITY_ORDER) {
         lindi["time_download.LindiDandiAPIDownloadBenchmark.time_download_lindi_dandi_api"][
           pyCase({ name: `${modality}TestCase`, https_url: MOCK_URL })
         ] = [3 * noise()];

@@ -4,6 +4,7 @@
 // (src/ui/figures/), so only this module touches Plotly.
 
 import Plotly from "plotly.js-cartesian-dist-min";
+import type { LineStyle, MarkerShape } from "../../lib/methods";
 import type { ChartTheme } from "./theme";
 import type { Domain, GridLayout } from "./grid";
 
@@ -219,13 +220,13 @@ export function emptyFigure(theme: ChartTheme, message: string): FigureSpec {
   };
 }
 
-const PLOTLY_DASHES: Record<string, string> = { solid: "solid", dashed: "dash", dashdot: "dashdot" };
-const PLOTLY_SYMBOLS: Record<string, string> = { circle: "circle", square: "square", triangle: "triangle-up" };
+const PLOTLY_DASHES: Record<LineStyle, string> = { solid: "solid", dashed: "dash", dashdot: "dashdot" };
+const PLOTLY_SYMBOLS: Record<MarkerShape, string> = { circle: "circle", square: "square", triangle: "triangle-up" };
 
-export function plotlyDash(style: string): string {
-  return PLOTLY_DASHES[style] ?? "solid";
+export function plotlyDash(style: LineStyle): string {
+  return PLOTLY_DASHES[style];
 }
 
-export function plotlySymbol(shape: string): string {
-  return PLOTLY_SYMBOLS[shape] ?? "circle";
+export function plotlySymbol(shape: MarkerShape): string {
+  return PLOTLY_SYMBOLS[shape];
 }

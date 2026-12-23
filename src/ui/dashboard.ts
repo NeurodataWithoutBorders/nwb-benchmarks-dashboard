@@ -8,7 +8,15 @@ import { h } from "@brain-bbqs/ui";
 import { errorMessage } from "@brain-bbqs/utils";
 import type { Column } from "../lib/tsv";
 import { latestRunDate, type Database } from "../lib/database";
-import { familyFromSearch, familySearch, isFamilyView, showsFamily, type FamilyView } from "../lib/families";
+import {
+  FAMILIES,
+  FAMILY_VIEWS,
+  familyFromSearch,
+  familySearch,
+  isFamilyView,
+  showsFamily,
+  type FamilyView,
+} from "../lib/families";
 import { incrementalSlicing } from "../lib/figures/incremental";
 import { methodRankings } from "../lib/figures/rankings";
 import { DEFAULT_NETWORK_METRIC, fileOpenTraffic, slicingTraffic } from "../lib/figures/traffic";
@@ -107,7 +115,7 @@ export function createDashboard(
   let manuscriptState: FilterState | null = null;
   /** Whether the search selects what the manuscript's does. */
   let manuscript = false;
-  const familyRadios = [els.family.all, els.family.backend, els.family.pynwb];
+  const familyRadios = FAMILY_VIEWS.map((view) => els.family[view]);
 
   /** The Backend / PyNWB switch's choice; the manuscript's search hides it and shows every panel. */
   function familyView(): FamilyView {
@@ -203,9 +211,9 @@ export function createDashboard(
   function renderTrafficCard(data: Dataset): void {
     const metric = els.traffic.metric.value;
     const view = familyView();
-    const fileOpen = (["backend", "pynwb"] as const)
-      .filter((family) => showsFamily(view, family))
-      .map((family) => fileOpenTraffic(data, family, metric));
+    const fileOpen = FAMILIES.filter((family) => showsFamily(view, family)).map((family) =>
+      fileOpenTraffic(data, family, metric),
+    );
     const slicing = showsFamily(view, "pynwb")
       ? slicingTraffic(data, els.traffic.preload.value === "true", metric)
       : null;

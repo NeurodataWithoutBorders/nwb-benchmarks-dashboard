@@ -3,6 +3,7 @@
 // nwb-benchmarks' network-runtime correlation plots draw them.
 
 import type { Column } from "../../lib/tsv";
+import { MODALITY_ORDER, type Modality } from "../../lib/benchmarkNames";
 import { formatG, formatMetric, formatSeconds } from "../../lib/format";
 import type { FileOpenTraffic, SlicingTraffic, SlicingTrafficPanel, TrafficPoint } from "../../lib/figures/traffic";
 import {
@@ -269,8 +270,7 @@ export function trafficFigure(
   const slicing = slicingOrNone ?? NO_SLICING;
   const titles = [...fileOpen.map((figure) => figure.title), ...slicing.panels.map((panel) => panel.modality)];
   const methods = new Set([...fileOpen.flatMap((figure) => figure.methods), ...slicing.methods].map(methodLabel));
-  const fileOpenModalities = Object.keys(MODALITY_MARKERS);
-  const legendLabels = [...methods, ...fileOpenModalities.map(modalityLegendLabel)];
+  const legendLabels = [...methods, ...MODALITY_ORDER.map(modalityLegendLabel)];
   const beside = width >= SIDE_LEGEND_MIN_WIDTH;
   const right = beside ? legendWidth(legendLabels) : 0;
   const grid = gridLayout({
@@ -329,7 +329,7 @@ export function trafficFigure(
       return;
     }
     for (const method of figure.methods) {
-      const points = fileOpenModalities.flatMap((modality) =>
+      const points = MODALITY_ORDER.flatMap((modality) =>
         figure.points.filter((point) => point.method === method && point.modality === modality),
       );
       data.push(
@@ -400,7 +400,7 @@ export function trafficFigure(
   });
 
   // The modalities' markers, which the file-opening panels tell apart by shape.
-  for (const modality of fileOpenModalities) {
+  for (const modality of MODALITY_ORDER) {
     data.push({
       type: "scatter",
       mode: "markers",
@@ -415,7 +415,7 @@ export function trafficFigure(
   return { data, layout };
 }
 
-function modalityLegendLabel(modality: string): string {
+function modalityLegendLabel(modality: Modality): string {
   return `${modality} (file opening)`;
 }
 
