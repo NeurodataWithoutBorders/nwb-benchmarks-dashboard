@@ -65,12 +65,7 @@ export function plotConfig(filename: string, sourceUrl: string): Partial<Plotly.
  * draw's config has buttons of its own, but then call itself again: two draws begun in one task would undo each
  * other for good, freezing the page. */
 export function drawFigure(target: HTMLElement, spec: FigureSpec, filename: string, sourceUrl: string): void {
-  Plotly.newPlot(
-    target,
-    spec.data as Plotly.Data[],
-    spec.layout as Partial<Plotly.Layout>,
-    plotConfig(filename, sourceUrl),
-  ).catch((error: unknown) => {
+  Plotly.newPlot(target, spec.data, spec.layout, plotConfig(filename, sourceUrl)).catch((error: unknown) => {
     console.error(error);
   });
 }

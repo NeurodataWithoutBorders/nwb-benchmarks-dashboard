@@ -38,9 +38,7 @@ function resolve(root: HTMLElement, expression: string): string {
   if (probe.parentElement !== root) root.append(probe);
   probe.style.color = "";
   probe.style.color = expression;
-  const resolved = getComputedStyle(probe).color;
-  // Where custom properties do not resolve (jsdom), the expression is the best there is.
-  return resolved.startsWith("rgb") ? resolved : expression;
+  return getComputedStyle(probe).color;
 }
 
 /** The theme as the page currently shows it. */
@@ -64,7 +62,7 @@ export function readTheme(root: HTMLElement = document.body): ChartTheme {
     frame: token("chart-frame"),
     guide: token("chart-guide"),
     accent: token("accent"),
-    font: getComputedStyle(root).fontFamily || "sans-serif",
+    font: getComputedStyle(root).fontFamily,
     heat: [0, 1, 2, 3, 4].map((stop) => token(`heat-${stop}`)),
     color,
   };

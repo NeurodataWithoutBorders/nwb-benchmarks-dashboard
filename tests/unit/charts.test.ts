@@ -86,10 +86,10 @@ describe("log axis ticks", () => {
 });
 
 describe("the theme", () => {
-  it("resolves colors on the page, falling back to the expression where it cannot", () => {
+  it("resolves tokens and colors on the page", () => {
+    document.documentElement.style.setProperty("--text", "#010203");
     const theme = readTheme();
-    // jsdom does not resolve custom properties, so the tokens come back as they were asked for.
-    expect(theme.text).toBe("var(--text)");
+    expect(theme.text).toBe("rgb(1, 2, 3)");
     expect(theme.heat).toHaveLength(5);
     expect(theme.color("rgb(1, 2, 3)")).toBe("rgb(1, 2, 3)");
     expect(theme.color("rgb(1, 2, 3)")).toBe("rgb(1, 2, 3)");
