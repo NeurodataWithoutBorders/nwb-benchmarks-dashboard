@@ -71,6 +71,7 @@ To start from nothing, clear the site's data in the browser.
 The header's document button sets the search that selects what nwb-benchmarks' `generate_figures` draws the manuscript's figures from (`MANUSCRIPT_QUERY` in `src/lib/search.ts`): the LBNL Mac's results from 2025-11-01 to 2026-11-10 in the 2026-10-07 environment.
 The end date is the manuscript's last day of results, which `generate_figures` does not set, so later runs leave the search's figures as they are.
 While the search selects exactly that, however it is written, the button shows as on and the panels are lettered as the manuscript letters them.
+A click while the results are still downloading is kept in the address, and the page opens with it.
 The comparison across versions and the incremental slicing figure take the same search across all the dated environments, by the "Environments" choice in their figure settings: the paper's dated ones (the default, in place of whichever environment the search names) or as searched.
 Where a search holds none of the dated environments, those two figures draw the search's own and say so.
 While it is on, `manuscript=true` leads the URL and the Backend / PyNWB switch is hidden, since the manuscript shows every panel.
