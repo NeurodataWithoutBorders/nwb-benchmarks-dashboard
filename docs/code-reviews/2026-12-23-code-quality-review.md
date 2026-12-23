@@ -20,7 +20,7 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; steps 1 to 5 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), and [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), with [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), and the findings they closed are tagged `APPLIED`.
+The review itself changed nothing; the six steps of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), with [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), and the findings they closed are tagged `APPLIED`.
 
 No security-sensitive findings were withheld.
 
@@ -131,7 +131,7 @@ None: this is the first review of this repository.
 
 ### Architecture
 
-#### ARC-1: The benchmarks page is the one page still built inside `createDashboard` <a id="arc-1"></a>
+#### ARC-1: The benchmarks page is the one page still built inside `createDashboard` (`APPLIED`) <a id="arc-1"></a>
 
 <details>
 <summary>Medium confidence it's safe; src/ui/dashboard.ts, one function of 449 lines</summary>
@@ -152,6 +152,10 @@ None: this is the first review of this repository.
   The 15 boot suites (`tests/unit/main.*.test.ts`) cover 98.82% of the file's statements, and the Playwright suite drives each card's settings, views and the manuscript search (`tests/integration/dashboard.spec.ts:81`, `:142`).
   Not applied during this review.
 - **Verification**: `npm run typecheck && npm run lint && npm run test:coverage && npm run test:integration`, then Chromatic on the pull request for the figures' pixels.
+- **Applied** as proposed, moved word for word, with the eight settings' definitions in a function of their own (`createFigureSettings`).
+  `createDashboard` is now 223 lines and `createBenchmarksPage` 200, and `src/ui/dashboard.ts` imports 12 local modules.
+  Each of five ways to break the seam failed a boot suite: a stale dated selection, letters always or never shown, the family switch ignored, and settings not reset.
+  A card that no longer watched its width failed none, so the resize test now covers all four cards.
 
 </details>
 
@@ -795,7 +799,7 @@ None: this is the first review of this repository.
 
 Each pull request that touches `src/` bumps the version once and adds one changelog entry (`AGENTS.md:58-61`).
 Measured in a throwaway copy at `9172fc5`: groups 2 and 3 plus [ARC-2](#arc-2) and [CL-2](#cl-2) applied together give 793 passing tests in 45 files, coverage of 99.53% statements, 94.33% branches, 100% functions and 100% lines, and 14 passing Playwright tests.
-Steps 1 to 5 are applied, which makes the baseline for [ARC-1](#arc-1): 824 unit tests in 48 files, coverage of 99.56% statements, 94.55% branches, 100% functions and 100% lines (floors 99.5, 94.5, 99.9 and 99.9), and 15 Playwright tests.
+All six are applied, which leaves 827 unit tests in 48 files, coverage of 99.56% statements, 94.56% branches, 100% functions and 100% lines (floors 99.5, 94.5, 99.9 and 99.9), and 15 Playwright tests.
 
 1. **Words only** (applied): [CL-1](#cl-1).
    Verify with `npm run format:check` and `pre-commit run --all-files`.
@@ -809,7 +813,7 @@ Steps 1 to 5 are applied, which makes the baseline for [ARC-1](#arc-1): 824 unit
    The type check is the main verification: `npm run typecheck && npm run test:coverage`.
 5. **Consolidations, one per pull request** (applied): [CON-2](#con-2), [CON-1](#con-1), [ARC-3](#arc-3).
    Each removes covered branches or adds one, so check `npm run test:coverage` on its own.
-6. **The extraction**: [ARC-1](#arc-1), last, when CON-1 and ARC-2 have shrunk what moves.
+6. **The extraction** (applied): [ARC-1](#arc-1), last, when CON-1 and ARC-2 have shrunk what moves.
    Verify with the full list in `AGENTS.md:113-123` and Chromatic.
 
 Independent of the order: [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story) touch nothing the version check watches.
