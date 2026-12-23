@@ -25,7 +25,6 @@ import {
   MANUSCRIPT_DESCRIPTION,
   applyFilters,
   datasetTotals,
-  isEnvironmentChoice,
   isManuscriptSearch,
   queryFromSearch,
   querySearch,
@@ -58,8 +57,7 @@ import {
 } from "./figures/versions";
 import { setNote } from "./notes";
 import { initSearch } from "./search";
-import { fillSelect } from "./select";
-import { initSettings } from "./settings";
+import { createSetting, initSettings, type Setting } from "./settings";
 import { downloadTsv, fillTable } from "./table";
 
 const TOTALS: [keyof Totals, string][] = [
@@ -124,50 +122,54 @@ export function createDashboard(
     return isFamilyView(value) ? value : "all";
   }
 
-  fillSelect(
-    els.rankings.scale,
-    [
-      ["paper", "Fixed"],
-      ["data", "Fitted to the data"],
-    ],
-    "paper",
-  );
-  fillSelect(els.traffic.metric, Object.entries(NETWORK_METRIC_LABELS), DEFAULT_NETWORK_METRIC);
-  fillSelect(
-    els.traffic.preload,
-    [
-      ["false", "Not preloaded"],
-      ["true", "Preloaded"],
-    ],
-    "false",
-  );
-  fillSelect(
-    els.versions.benchmark,
-    [
-      ["time_remote_file_reading", "Remote file opening, PyNWB"],
-      ["time_remote_slicing", "Remote slicing, PyNWB (largest slice)"],
-    ],
-    "time_remote_file_reading",
-  );
-  fillSelect(
-    els.versions.axis,
-    VERSION_AXES.map((axis) => [axis.id, axis.label]),
-    "environment",
-  );
-  const environmentChoices: [EnvironmentChoice, string][] = [
+  const environmentOptions: [EnvironmentChoice, string][] = [
     ["dated", "The paper's dated ones"],
     ["searched", "As searched"],
   ];
-  fillSelect(els.versions.environments, environmentChoices, "dated");
-  fillSelect(els.incremental.environments, environmentChoices, "dated");
-  fillSelect(
-    els.incremental.scale,
-    [
-      ["log", "Logarithmic"],
-      ["linear", "Linear"],
-    ],
-    "log",
-  );
+  /** The figures' settings, each starting as the manuscript's figures have it. */
+  const settings = {
+    heatmapScale: createSetting<HeatmapScale>(
+      els.rankings.scale,
+      [
+        ["paper", "Fixed"],
+        ["data", "Fitted to the data"],
+      ],
+      "paper",
+    ),
+    networkMetric: createSetting(els.traffic.metric, Object.entries(NETWORK_METRIC_LABELS), DEFAULT_NETWORK_METRIC),
+    preloaded: createSetting(
+      els.traffic.preload,
+      [
+        [false, "Not preloaded"],
+        [true, "Preloaded"],
+      ],
+      false,
+    ),
+    versionsBenchmark: createSetting<VersionsBenchmark>(
+      els.versions.benchmark,
+      [
+        ["time_remote_file_reading", "Remote file opening, PyNWB"],
+        ["time_remote_slicing", "Remote slicing, PyNWB (largest slice)"],
+      ],
+      "time_remote_file_reading",
+    ),
+    versionAxis: createSetting(
+      els.versions.axis,
+      VERSION_AXES.map((axis) => [axis, axis.label]),
+      VERSION_AXES[0],
+      (axis) => axis.id,
+    ),
+    versionsEnvironments: createSetting(els.versions.environments, environmentOptions, "dated"),
+    incrementalEnvironments: createSetting(els.incremental.environments, environmentOptions, "dated"),
+    timeAxis: createSetting<TimeAxis>(
+      els.incremental.scale,
+      [
+        ["log", "Logarithmic"],
+        ["linear", "Linear"],
+      ],
+      "log",
+    ),
+  };
 
   const search = initSearch(els.search, (query) => setQuery(query));
   describeManuscriptToggle();
@@ -204,19 +206,17 @@ export function createDashboard(
       RANKINGS_COLUMNS,
       rows,
       "No remote file-opening or slicing results match the search.",
-      (options) => rankingsFigure(panels, els.rankings.scale.value as HeatmapScale, options),
+      (options) => rankingsFigure(panels, settings.heatmapScale.read(), options),
     );
   }
 
   function renderTrafficCard(data: Dataset): void {
-    const metric = els.traffic.metric.value;
+    const metric = settings.networkMetric.read();
     const view = familyView();
     const fileOpen = FAMILIES.filter((family) => showsFamily(view, family)).map((family) =>
       fileOpenTraffic(data, family, metric),
     );
-    const slicing = showsFamily(view, "pynwb")
-      ? slicingTraffic(data, els.traffic.preload.value === "true", metric)
-      : null;
+    const slicing = showsFamily(view, "pynwb") ? slicingTraffic(data, settings.preloaded.read(), metric) : null;
     finish(
       els.traffic,
       "network-traffic-vs-runtime",
@@ -229,8 +229,8 @@ export function createDashboard(
 
   function renderVersionsCard(data: Dataset): void {
     const card = els.versions;
-    const axis = VERSION_AXES.find((candidate) => candidate.id === card.axis.value) ?? VERSION_AXES[0];
-    const figure = performanceAcrossVersions(data, card.benchmark.value as VersionsBenchmark, axis.id);
+    const axis = settings.versionAxis.read();
+    const figure = performanceAcrossVersions(data, settings.versionsBenchmark.read(), axis.id);
     const rows = versionsRows(figure);
     finish(
       card,
@@ -261,7 +261,7 @@ export function createDashboard(
       INCREMENTAL_COLUMNS,
       incrementalRows(panels),
       "No incremental slicing results match the search. The benchmark first ran in the 2026-10-07 environment.",
-      (options) => incrementalFigure(panels, els.incremental.scale.value as TimeAxis, options),
+      (options) => incrementalFigure(panels, settings.timeAxis.read(), options),
     );
   }
 
@@ -269,15 +269,15 @@ export function createDashboard(
   const pynwbOnly = new Set<FigureId>(["versions", "incremental"]);
 
   /** The cards that compare environments, each with the choice of which ones it draws. */
-  const environmentSelects = new Map<FigureId, HTMLSelectElement>([
-    ["versions", els.versions.environments],
-    ["incremental", els.incremental.environments],
+  const environmentChoices = new Map<FigureId, Setting<EnvironmentChoice>>([
+    ["versions", settings.versionsEnvironments],
+    ["incremental", settings.incrementalEnvironments],
   ]);
 
   /** Whether a card set to the dated environments has to draw the search's instead (figureData). */
   function fallsBack(figure: FigureId): boolean {
-    const choice = environmentSelects.get(figure)?.value ?? "searched";
-    if (!db || !dataset || !isEnvironmentChoice(choice) || choice === "searched") return false;
+    const choice = environmentChoices.get(figure)?.read() ?? "searched";
+    if (!db || !dataset || choice === "searched") return false;
     dated ??= applyFilters(db, withDatedEnvironments(dataset.state));
     return dated.runs.length === 0 && dataset.runs.length > 0;
   }
@@ -286,7 +286,7 @@ export function createDashboard(
    * selection across those in place of whichever environment it names. A machine that never ran a
    * dated environment would leave such a card empty, so it then draws the search's own. */
   function figureData(figure: FigureId): Dataset | null {
-    const choice = environmentSelects.get(figure)?.value ?? "searched";
+    const choice = environmentChoices.get(figure)?.read() ?? "searched";
     return choice === "searched" || fallsBack(figure) ? dataset : dated;
   }
 
@@ -441,16 +441,9 @@ export function createDashboard(
     navigate(querySearch(query, location.search, manuscript));
   }
 
-  /** The manuscript's figures: its search, with the manuscript's figure settings. */
+  /** The manuscript's figures: its search, with every figure setting back where it starts. */
   function showManuscript(): void {
-    els.rankings.scale.value = "paper";
-    els.traffic.metric.value = DEFAULT_NETWORK_METRIC;
-    els.traffic.preload.value = "false";
-    els.versions.benchmark.value = "time_remote_file_reading";
-    els.versions.axis.value = "environment";
-    els.versions.environments.value = "dated";
-    els.incremental.scale.value = "log";
-    els.incremental.environments.value = "dated";
+    for (const setting of Object.values(settings)) setting.reset();
     search.setQuery(MANUSCRIPT_QUERY);
     setQuery(MANUSCRIPT_QUERY);
   }

@@ -20,7 +20,7 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; steps 1 to 4 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3) and [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), then [CON-2](#con-2) of step 5 in [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), and the findings they closed are tagged `APPLIED`.
+The review itself changed nothing; steps 1 to 4 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3) and [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), then [CON-2](#con-2) and [CON-1](#con-1) of step 5 in [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32) and [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33), and the findings they closed are tagged `APPLIED`.
 
 No security-sensitive findings were withheld.
 
@@ -38,7 +38,7 @@ No security-sensitive findings were withheld.
   - [Duplication](#duplication): [DUP-1: Query params are written back by three copies of the same two lines](#dup-1), [DUP-2: The column-count formula is written five times](#dup-2), [DUP-3: The shared `errorMessage` helper is written out by hand three times](#dup-3), [DUP-4: `setNote` exists twice, and a third time inline](#dup-4), [DUP-5: The App story re-types what the loader writes](#dup-5)
   - [Consolidation](#consolidation): [CON-1: A figure setting's options, initial value and manuscript value are separate lists](#con-1), [CON-2: Lookups over small closed sets take `string`](#con-2), [CON-3: `MANUSCRIPT_SELECTIONS` is the tests' reference value, defined in `src`](#con-3)
   - [Cleanup](#cleanup): [CL-1: Comments and docs that describe an earlier state](#cl-1), [CL-2: Casts where the type is already known](#cl-2), [CL-3: 49 exports that nothing imports](#cl-3), [CL-4: One name for two things, and two names for one](#cl-4), [CL-5: One workflow step pastes an expression into its script](#cl-5), [CL-6: The parity script has a call that does nothing](#cl-6), [CL-7: Small redundancies in `src`](#cl-7)
-- [Needs verification](#needs-verification): [NV-1: Since #28 the environment-group layer reproduces the layer under it](#nv-1), [NV-2: CI runs on two Node.js lines, one of them end-of-life](#nv-2), [NV-3: 55 TypeScript files are outside every tsconfig](#nv-3), [NV-4: Dependencies: a deprecated major, published advisories and no automation for npm](#nv-4), [NV-5: Two counts are computed and tested but never shown](#nv-5), [NV-6: Slicing samples without a modality pass through a cast](#nv-6), [NV-7: The parity script's requirements exist only as prose](#nv-7), [NV-8: The same task under two spellings, and contact links for another project](#nv-8)
+- [Needs verification](#needs-verification): [NV-1: Since #28 the environment-group layer reproduces the layer under it](#nv-1), [NV-2: CI runs on two Node.js lines, one of them end-of-life](#nv-2), [NV-3: 55 TypeScript files are outside every tsconfig](#nv-3), [NV-4: Dependencies: a deprecated major, published advisories and no automation for npm](#nv-4), [NV-5: Two counts are computed and tested but never shown](#nv-5), [NV-6: Slicing samples without a modality pass through a cast](#nv-6), [NV-7: The parity script's requirements exist only as prose](#nv-7), [NV-8: The same task under two spellings, and contact links for another project](#nv-8), [NV-9: Drawing one figure twice in a task freezes the page](#nv-9)
 - [Recommended order of changes](#recommended-order-of-changes)
 - [Not changed (deliberately)](#not-changed-deliberately)
 - [Method & limits](#method--limits)
@@ -120,7 +120,7 @@ No security-sensitive findings were withheld.
 | Cleanup       | 5               | 2      | 0     | 7      |
 | **Total**     | **15**          | **7**  | **0** | **22** |
 
-Eight more items are under [Needs verification](#needs-verification).
+Eight more items are under [Needs verification](#needs-verification), and a ninth was found while applying [CON-1](#con-1).
 Confidence ratings are about safety of the change, not whether the finding is real.
 
 ## Since last review
@@ -402,7 +402,7 @@ None: this is the first review of this repository.
 
 ### Consolidation
 
-#### CON-1: A figure setting's options, initial value and manuscript value are separate lists <a id="con-1"></a>
+#### CON-1: A figure setting's options, initial value and manuscript value are separate lists (`APPLIED`) <a id="con-1"></a>
 
 <details>
 <summary>Medium confidence it's safe; src/ui/dashboard.ts, 8 selects</summary>
@@ -420,6 +420,10 @@ None: this is the first review of this repository.
   `read()` needs a fallback for a value outside its options, which is a new branch that a unit test has to cover for the ratchet.
   Not applied during this review.
 - **Verification**: `npm run typecheck && npm run test:coverage && npm run test:integration`; `tests/unit/main.manuscript.test.ts` and `tests/integration/dashboard.spec.ts:142` exercise the manuscript button.
+- **Applied**, as `createSetting` in `src/ui/settings.ts`: each setting reads as its own value, a boolean for preloading and the axis itself for the versions card.
+  `isEnvironmentChoice` was left with no caller and went too.
+  A test now changes all eight settings and checks that the manuscript button puts each back; before, only four were checked.
+  `reset()` must not dispatch `change`, for the reason in [NV-9](#nv-9).
 
 </details>
 
@@ -762,6 +766,23 @@ None: this is the first review of this repository.
 
 </details>
 
+#### NV-9: Drawing one figure twice in a task freezes the page <a id="nv-9"></a>
+
+<details>
+<summary>Decide: keep one Plotly config per figure</summary>
+
+- **Location**: `src/ui/charts/plot.ts:36-61` (`plotConfig`), `:63-73` (`drawFigure`).
+- **Observation**: found on 2026-12-23 while applying [CON-1](#con-1), after the review.
+  `drawFigure` builds a new config for every draw, whose button handlers are new functions, so Plotly takes each redraw for a changed config.
+  `Plotly.react` (4.3.0) then makes a whole new plot and calls itself again, so two draws of one figure begun in the same task replace each other's config without end: the tab never answers again, and its memory grew to about 4 GB in four minutes.
+  Dispatching `change` twice on any figure setting in one task reproduces it.
+  Nothing in the app does so today: 148 choices and combinations of settings made one at a time, 105 changes queued without a pause and 288 held arrow keys all finished.
+  In a throwaway build that kept one config object per figure, the same double draws finished too.
+- **Why it is not a quality change**: every redraw would update its figure in place rather than draw it anew, which could show in what a redraw keeps, such as a zoom.
+- **What a maintainer would need to decide**: whether to keep one config per figure, a few lines in `src/ui/charts/plot.ts`, which would also spare each redraw a second full plot.
+
+</details>
+
 ## Recommended order of changes
 
 <details>
@@ -769,7 +790,7 @@ None: this is the first review of this repository.
 
 Each pull request that touches `src/` bumps the version once and adds one changelog entry (`AGENTS.md:58-61`).
 Measured in a throwaway copy at `9172fc5`: groups 2 and 3 plus [ARC-2](#arc-2) and [CL-2](#cl-2) applied together give 793 passing tests in 45 files, coverage of 99.53% statements, 94.33% branches, 100% functions and 100% lines, and 14 passing Playwright tests.
-Steps 1 to 4 and [CON-2](#con-2) are applied, which makes the baseline for [CON-1](#con-1): 802 unit tests in 47 files, coverage of 99.56% statements, 94.44% branches, 100% functions and 100% lines (floors 99.5, 94.4, 99.9 and 99.9), and 14 Playwright tests.
+Steps 1 to 4, [CON-2](#con-2) and [CON-1](#con-1) are applied, which makes the baseline for [ARC-3](#arc-3): 804 unit tests in 47 files, coverage of 99.56% statements, 94.50% branches, 100% functions and 100% lines (floors 99.5, 94.5, 99.9 and 99.9), and 14 Playwright tests.
 
 1. **Words only** (applied): [CL-1](#cl-1).
    Verify with `npm run format:check` and `pre-commit run --all-files`.
@@ -781,14 +802,14 @@ Steps 1 to 4 and [CON-2](#con-2) are applied, which makes the baseline for [CON-
    Raise the thresholds in `configs/vitest.config.ts` to the new figures afterwards, as the ratchet asks.
 4. **Types and registries** (applied): [ARC-2](#arc-2), [CL-2](#cl-2), [CL-3](#cl-3), [CL-4](#cl-4), [CL-7](#cl-7), [ARC-4](#arc-4), [CON-3](#con-3).
    The type check is the main verification: `npm run typecheck && npm run test:coverage`.
-5. **Consolidations, one per pull request**: [CON-2](#con-2) (applied), [CON-1](#con-1), [ARC-3](#arc-3).
+5. **Consolidations, one per pull request**: [CON-2](#con-2) (applied), [CON-1](#con-1) (applied), [ARC-3](#arc-3).
    Each removes covered branches or adds one, so check `npm run test:coverage` on its own.
 6. **The extraction**: [ARC-1](#arc-1), last, when CON-1 and ARC-2 have shrunk what moves.
    Verify with the full list in `AGENTS.md:113-123` and Chromatic.
 
 Independent of the order: [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story) touch nothing the version check watches.
 
-Not scheduled: the eight items under [Needs verification](#needs-verification), which need a decision first.
+Not scheduled: the nine items under [Needs verification](#needs-verification), which need a decision first.
 [NV-2](#nv-2) and [NV-4](#nv-4) are the ones with a clock on them.
 
 </details>

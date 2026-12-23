@@ -8,7 +8,6 @@ import {
   MANUSCRIPT_DESCRIPTION,
   applyFilters,
   datasetTotals,
-  isEnvironmentChoice,
   isManuscriptSearch,
   normalize,
   queryFromSearch,
@@ -66,12 +65,6 @@ describe("the manuscript's selections", () => {
     const changed = { ...MANUSCRIPT_SELECTIONS.reference, ...change };
     expect(sameSelection(changed, MANUSCRIPT_SELECTIONS.reference)).toBe(false);
     expect(sameSelection(MANUSCRIPT_SELECTIONS.reference, changed)).toBe(false);
-  });
-
-  it("knows the choices of environments a figure has", () => {
-    expect(isEnvironmentChoice("dated")).toBe(true);
-    expect(isEnvironmentChoice("searched")).toBe(true);
-    expect(isEnvironmentChoice("all")).toBe(false);
   });
 });
 
