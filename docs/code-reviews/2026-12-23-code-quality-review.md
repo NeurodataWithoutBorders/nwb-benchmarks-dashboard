@@ -20,7 +20,7 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; steps 1 to 4 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3) and [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), and the findings they closed are tagged `APPLIED`.
+The review itself changed nothing; steps 1 to 4 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3) and [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), then [CON-2](#con-2) of step 5 in [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), and the findings they closed are tagged `APPLIED`.
 
 No security-sensitive findings were withheld.
 
@@ -423,7 +423,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### CON-2: Lookups over small closed sets take `string` <a id="con-2"></a>
+#### CON-2: Lookups over small closed sets take `string` (`APPLIED`) <a id="con-2"></a>
 
 <details>
 <summary>Medium confidence it's safe; 4 sets across src/lib and src/ui, 3 unreachable fallbacks</summary>
@@ -442,6 +442,9 @@ None: this is the first review of this repository.
   The pattern's alternatives change order, which matches the same strings since no modality name is a prefix of another.
   Not applied during this review.
 - **Verification**: `npm run typecheck && npm run test:coverage`, and `git grep -n 'download-other'` prints nothing.
+- **Applied**, with `MODALITY_ORDER` kept as the one modality list rather than given a second name, and `modalityOf` testing its names as prefixes, which needs no pattern.
+  The family switch's radio buttons, a parallel list this finding missed (`src/ui/dashboard.ts:119`), now come from `FAMILY_VIEWS` too.
+  The cast modality of [NV-6](#nv-6) does not reach a table that lost its fallback: markers are looked up for file opening alone, whose points all have one.
 
 </details>
 
@@ -766,7 +769,7 @@ None: this is the first review of this repository.
 
 Each pull request that touches `src/` bumps the version once and adds one changelog entry (`AGENTS.md:58-61`).
 Measured in a throwaway copy at `9172fc5`: groups 2 and 3 plus [ARC-2](#arc-2) and [CL-2](#cl-2) applied together give 793 passing tests in 45 files, coverage of 99.53% statements, 94.33% branches, 100% functions and 100% lines, and 14 passing Playwright tests.
-Steps 1 to 4 are applied, which makes the baseline for step 5: 802 unit tests in 47 files, coverage of 99.56% statements, 94.42% branches, 100% functions and 100% lines (floors 99.5, 94.4, 99.9 and 99.9), and 14 Playwright tests.
+Steps 1 to 4 and [CON-2](#con-2) are applied, which makes the baseline for [CON-1](#con-1): 802 unit tests in 47 files, coverage of 99.56% statements, 94.44% branches, 100% functions and 100% lines (floors 99.5, 94.4, 99.9 and 99.9), and 14 Playwright tests.
 
 1. **Words only** (applied): [CL-1](#cl-1).
    Verify with `npm run format:check` and `pre-commit run --all-files`.
@@ -778,7 +781,7 @@ Steps 1 to 4 are applied, which makes the baseline for step 5: 802 unit tests in
    Raise the thresholds in `configs/vitest.config.ts` to the new figures afterwards, as the ratchet asks.
 4. **Types and registries** (applied): [ARC-2](#arc-2), [CL-2](#cl-2), [CL-3](#cl-3), [CL-4](#cl-4), [CL-7](#cl-7), [ARC-4](#arc-4), [CON-3](#con-3).
    The type check is the main verification: `npm run typecheck && npm run test:coverage`.
-5. **Consolidations, one per pull request**: [CON-2](#con-2), [CON-1](#con-1), [ARC-3](#arc-3).
+5. **Consolidations, one per pull request**: [CON-2](#con-2) (applied), [CON-1](#con-1), [ARC-3](#arc-3).
    Each removes covered branches or adds one, so check `npm run test:coverage` on its own.
 6. **The extraction**: [ARC-1](#arc-1), last, when CON-1 and ARC-2 have shrunk what moves.
    Verify with the full list in `AGENTS.md:113-123` and Chromatic.
