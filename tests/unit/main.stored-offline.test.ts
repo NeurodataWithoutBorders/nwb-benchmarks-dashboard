@@ -12,7 +12,7 @@ const storage = fakeCacheStorage();
 
 beforeAll(async () => {
   await storeBundle(storage, RESULTS_BUNDLE_URL, readParityBundleBytes(), new Date("2026-11-01T12:00:00Z"));
-  await bootMain({ beforeImport: () => vi.stubGlobal("caches", storage) });
+  await bootMain({ beforeImport: () => void vi.stubGlobal("caches", storage) });
   await dashboardShown();
 });
 
