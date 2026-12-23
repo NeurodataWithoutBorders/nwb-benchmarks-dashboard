@@ -7,7 +7,6 @@ import type { Modality } from "./benchmarkNames";
 import {
   CURRENT_RESULTS_FORMAT,
   ENVIRONMENT_TIMEPOINTS,
-  LBL_MAC_MACHINE_IDS,
   PACKAGES_OF_INTEREST,
   PAPER_EXCLUDE_NEWER,
   PAPER_EXCLUDE_OLDER,
@@ -127,24 +126,6 @@ export interface FilterState {
 }
 
 export const ALL_DATA: FilterState = { from: null, to: null, applyExclusions: true, selected: {}, text: [] };
-
-/** The two selections `nwb_benchmarks generate_figures` draws the manuscript's figures from. */
-export type ManuscriptSelection = "reference" | "timepoints";
-
-function paperSelection(environmentIds: string[]): FilterState {
-  return {
-    from: PAPER_EXCLUDE_OLDER,
-    to: PAPER_EXCLUDE_NEWER,
-    applyExclusions: true,
-    selected: { machine: [...LBL_MAC_MACHINE_IDS], environment: environmentIds },
-    text: [],
-  };
-}
-
-export const MANUSCRIPT_SELECTIONS: Record<ManuscriptSelection, FilterState> = {
-  reference: paperSelection([ENVIRONMENT_TIMEPOINTS[PAPER_REFERENCE_TIMEPOINT]]),
-  timepoints: paperSelection(Object.values(ENVIRONMENT_TIMEPOINTS)),
-};
 
 export type FigureId = "rankings" | "traffic" | "versions" | "incremental";
 

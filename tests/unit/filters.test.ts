@@ -6,7 +6,6 @@ import {
   FACETS,
   FACET_BY_KEY,
   MANUSCRIPT_DESCRIPTION,
-  MANUSCRIPT_SELECTIONS,
   applyFilters,
   datasetTotals,
   isEnvironmentChoice,
@@ -18,6 +17,7 @@ import {
   withDatedEnvironments,
 } from "../../src/lib/filters";
 import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery } from "../../src/lib/search";
+import { MANUSCRIPT_SELECTIONS } from "./helpers/manuscript";
 import { readParityBundle } from "./helpers/parity";
 
 const db = readDatabase(readParityBundle());

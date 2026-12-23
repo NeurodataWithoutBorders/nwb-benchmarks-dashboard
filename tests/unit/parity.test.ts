@@ -2,29 +2,20 @@
 // data (tests/fixtures/parity-expected.json, written by tests/parity/generate_expected.py).
 import { describe, expect, it } from "vitest";
 import { benchmarkNameParts, modalityOf, scalingValueOf } from "../../src/lib/benchmarkNames";
-import { LBL_MAC_MACHINE_IDS, PAPER_EXCLUDE_NEWER, PAPER_EXCLUDE_OLDER } from "../../src/lib/curation";
+import { PAPER_EXCLUDE_NEWER } from "../../src/lib/curation";
 import { readDatabase } from "../../src/lib/database";
-import { MANUSCRIPT_SELECTIONS, applyFilters, type FilterState } from "../../src/lib/filters";
+import { applyFilters } from "../../src/lib/filters";
 import { incrementalOverview, incrementalSlicing } from "../../src/lib/figures/incremental";
 import { methodRankings } from "../../src/lib/figures/rankings";
 import { fileOpenTraffic, slicingTraffic, type TrafficPoint } from "../../src/lib/figures/traffic";
 import { performanceAcrossVersions, type VersionChange, type VersionsBenchmark } from "../../src/lib/figures/versions";
 import { methodLabel } from "../../src/lib/methods";
 import type { Summary } from "../../src/lib/stats";
+import { MANUSCRIPT_SELECTIONS, paperState } from "./helpers/manuscript";
 import { close, readExpected, readParityBundle, type ExpectedRow } from "./helpers/parity";
 
 const expected = readExpected();
 const db = readDatabase(readParityBundle());
-
-function paperState(environmentIds: string[]): FilterState {
-  return {
-    from: PAPER_EXCLUDE_OLDER,
-    to: null,
-    applyExclusions: true,
-    selected: { machine: LBL_MAC_MACHINE_IDS, environment: environmentIds },
-    text: [],
-  };
-}
 
 function expectSummary(actual: Summary, row: ExpectedRow, prefix = ""): void {
   for (const stat of ["mean", "median", "std", "min", "max"] as const) {
