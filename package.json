@@ -28,15 +28,15 @@
     "@brain-bbqs/test-utils": "^0.3.0",
     "@chromatic-com/playwright": "^1.1.2",
     "@eslint/js": "^9.39.5",
-    "@playwright/test": "^1.48.0",
-    "@storybook/html-vite": "^10.5.3",
+    "@playwright/test": "^1.66.0",
+    "@storybook/html-vite": "^10.6.10",
     "@types/node": "^26.0.0",
-    "@types/plotly.js": "^3.0.15",
+    "@types/plotly.js": "^3.0.16",
     "@vitest/coverage-v8": "^5.1.2",
-    "chromatic": "^18.0.1",
+    "chromatic": "^18.19.1",
     "eslint": "^9.39.5",
     "jsdom": "^31.3.0",
-    "prettier": "^3.3.0",
+    "prettier": "^3.10.3",
     "storybook": "^10.5.3",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.64.0",
@@ -44,8 +44,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@brain-bbqs/ui": "^0.3.0",
+    "@brain-bbqs/ui": "^0.4.0",
     "@brain-bbqs/utils": "^0.2.0",
-    "plotly.js-cartesian-dist-min": "^4.3.0"
+    "plotly.js-cartesian-dist-min": "^4.3.1"
   }
 }
