@@ -20,8 +20,8 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), and [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37).
-The eight items still open are under [Needs verification](#needs-verification).
+The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), and [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38).
+The seven items still open are under [Needs verification](#needs-verification).
 
 No security-sensitive findings were withheld.
 
@@ -92,7 +92,7 @@ No security-sensitive findings were withheld.
 </details>
 
 <details>
-<summary>Needs verification, soonest first: NV-2, NV-4, NV-1</summary>
+<summary>Needs verification, soonest first: NV-2 (applied since), NV-4, NV-1</summary>
 
 - [NV-2](#nv-2): the unit tests, the coverage gate and the production build run on Node 20, end-of-life since 2026-04-30 and outside the range the pinned Vitest supports.
 - [NV-4](#nv-4): the locked ESLint is marked unsupported by the registry, `npm audit` lists 19 packages with published advisories in development tooling, and nothing updates npm dependencies.
@@ -647,10 +647,10 @@ None: this is the first review of this repository.
 
 </details>
 
-#### NV-2: CI runs on two Node.js lines, one of them end-of-life <a id="nv-2"></a>
+#### NV-2: CI runs on two Node.js lines, one of them end-of-life (`APPLIED`) <a id="nv-2"></a>
 
 <details>
-<summary>Decide: which Node.js line, and one place to state it</summary>
+<summary>Decided: Node.js 26, stated in .nvmrc</summary>
 
 - **Location**: `node-version: 20` at `.github/workflows/deploy.yml:23`, `lint.yml:25`, `preview.yml:30`, `test.yml:24`; `node-version: 22` at `chromatic-playwright.yml:61`, `chromatic-publish.yml:43`, `chromatic-storybook.yml:60`; `package.json` has no `engines`, and there is no `.nvmrc`.
 - **Observation**: Node.js 20 reached end of life on 2026-04-30.
@@ -662,6 +662,10 @@ None: this is the first review of this repository.
 - **Why it is not a quality change**: it changes the runtime of the gates and of the production build.
 - **What a maintainer would need to decide**: the line (24 or 26 last longest; 22 matches the Chromatic workflows and ends in four months), and where to say it once: an `.nvmrc` read through `node-version-file` in the seven workflows, plus `engines.node`.
   The workflows are part of the shell the template provides (`AGENTS.md:9`), so the same change belongs there.
+- **Applied** with Node.js 26, the active LTS: `.nvmrc` states it, and all seven workflows read it there.
+  `chromatic-publish.yml`, which holds the tokens, reads the default branch's copy rather than the pull request's.
+  `engines.node` asks for 26 or later, and `@types/node` moved from 22 to 26 with it.
+  On the official 26.15.1 with its own npm, a fresh install and every check pass, no locked package objects, and the built page is byte for byte the one Node.js 22 builds.
 
 </details>
 
@@ -823,8 +827,8 @@ All six are applied, which leaves 827 unit tests in 48 files, coverage of 99.56%
 
 Independent of the order (applied): [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story, and the type of the loader it now calls).
 
-Not scheduled: the eight items still open under [Needs verification](#needs-verification), which need a decision first.
-[NV-2](#nv-2) and [NV-4](#nv-4) are the ones with a clock on them.
+Not scheduled: the seven items still open under [Needs verification](#needs-verification), which need a decision first.
+[NV-4](#nv-4) is the one with a clock on it.
 
 </details>
 
