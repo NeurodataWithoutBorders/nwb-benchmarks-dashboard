@@ -102,6 +102,13 @@ describe("groupEnvironments", () => {
     expect(environmentGroupLabel(undefined, "abcdefghij")).toBe("unknown environment (abcdefg)");
   });
 
+  it("names environments that never ran by their versions, numbering those alike", () => {
+    const unrun = ["b", "a"].map((id) => environment(id, CURRENT, { numpy: id }));
+    const { groups } = groupEnvironments(unrun, canonicalEnvironmentIds(unrun), new Map());
+    expect(groups.get("a")?.label).toBe("Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0");
+    expect(groups.get("b")?.label).toBe("Python 3.13.16 · PyNWB 4.2.0 · HDMF 6.2.0 (2)");
+  });
+
   it("describes each group by its versions, and as few others as tell it from those alike", () => {
     expect(
       ["bare", "older-a", "older-b", DATED, "newer-aiohttp", "newer-zarr"].map((id) => groups.get(id)?.contents),
