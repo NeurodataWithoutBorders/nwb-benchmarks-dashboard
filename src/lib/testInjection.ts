@@ -16,7 +16,7 @@
 import type { LoadProgress } from "./bundle";
 
 /** What one `?test&...` URL asks the app to fake. */
-export interface TestInjection {
+interface TestInjection {
   /** Loads the synthesized bundle of mockBundle.ts instead of fetching the published one, so the
    * dashboard can be looked at (and snapshotted) on fixed data. */
   mockData: boolean;

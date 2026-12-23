@@ -175,7 +175,7 @@ export function rankingsFigure(
   return { data, layout };
 }
 
-export interface RankingsRow {
+interface RankingsRow {
   panel: string;
   method: string;
   modality: string;

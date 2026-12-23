@@ -16,7 +16,7 @@ const PAGE_LABELS: Record<Page, string> = {
 };
 
 /** `?view=machines` or `?view=environments`; absent means the benchmarks. */
-export const PAGE_PARAM = "view";
+const PAGE_PARAM = "view";
 
 export function isPage(value: string | null): value is Page {
   return value !== null && Object.hasOwn(PAGE_LABELS, value);

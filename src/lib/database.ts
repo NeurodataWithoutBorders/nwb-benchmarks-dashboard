@@ -35,7 +35,7 @@ export interface Machine {
   gpu: string | null;
 }
 
-export interface Environment {
+interface Environment {
   id: string;
   /** Interpreter banner and conda list, without the `runtime` section: identical for files that differ only there. */
   listing: string;

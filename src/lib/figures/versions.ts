@@ -17,7 +17,7 @@ import { LARGEST_SLICE_NUMBER } from "./rankings";
 
 export type VersionsBenchmark = "time_remote_file_reading" | "time_remote_slicing";
 
-export interface VersionAxis {
+interface VersionAxis {
   /** `environment`, `python`, or the name of the primary package whose versions it holds. */
   id: string;
   label: string;
@@ -29,7 +29,7 @@ export const VERSION_AXES: VersionAxis[] = [
   ...PACKAGES_OF_INTEREST.map((name) => ({ id: name, label: `${name} version` })),
 ];
 
-export interface VersionGroup {
+interface VersionGroup {
   key: string;
   label: string;
 }
@@ -40,7 +40,7 @@ export interface VersionPoint {
   interval: [number, number] | null;
 }
 
-export interface VersionSeries {
+interface VersionSeries {
   method: string;
   points: VersionPoint[];
 }
@@ -53,16 +53,16 @@ export interface VersionPanel {
 }
 
 /** The network metrics the change table carries, from the network-tracking runs. */
-export const CHANGE_NETWORK_METRICS = ["amount_downloaded_in_bytes", "total_traffic_in_number_of_web_packets"] as const;
+const CHANGE_NETWORK_METRICS = ["amount_downloaded_in_bytes", "total_traffic_in_number_of_web_packets"] as const;
 
-export type ChangeNetworkMetric = (typeof CHANGE_NETWORK_METRICS)[number];
+type ChangeNetworkMetric = (typeof CHANGE_NETWORK_METRICS)[number];
 
 /** Runtimes both under this are reads served from cache, where a large relative change is negligible. */
 export const CACHED_READ_SECONDS = 0.01;
 
 /** One side of a change: the runtime's count and mean, and each network metric's mean (null with no
  * network-tracking results). */
-export interface ChangeSide {
+interface ChangeSide {
   n: number;
   mean: number;
   network: Record<ChangeNetworkMetric, number | null>;

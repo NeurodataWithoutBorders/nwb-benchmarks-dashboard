@@ -431,7 +431,7 @@ function noData(domain: Domain, message: string, theme: ChartTheme): Record<stri
   };
 }
 
-export interface TrafficRow {
+interface TrafficRow {
   panel: string;
   point: TrafficPoint;
   metric: string;

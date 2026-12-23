@@ -18,7 +18,7 @@ export function resultsFolderUrl(folder: string): string {
 /** The records every figure is drawn from, where the modebar's "View source data on GitHub" button goes. */
 export const SOURCE_DATA_URL = resultsFolderUrl("results");
 
-export interface SourceLink {
+interface SourceLink {
   url: string;
   title: string;
 }

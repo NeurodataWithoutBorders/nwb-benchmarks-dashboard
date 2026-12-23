@@ -126,7 +126,7 @@ export function versionsFigure(
   return { data, layout };
 }
 
-export interface VersionsRow {
+interface VersionsRow {
   group: string;
   method: string;
   modality: string;
@@ -163,7 +163,7 @@ export const VERSIONS_COLUMNS: Column<VersionsRow>[] = [
   { label: "Std (s)", value: (row) => row.point.summary.std },
 ];
 
-export interface VersionChangeRow {
+interface VersionChangeRow {
   from: string;
   to: string;
   change: VersionChange;

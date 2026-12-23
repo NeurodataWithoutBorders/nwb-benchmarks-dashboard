@@ -15,7 +15,7 @@ import {
 } from "../methods";
 import { groupBy, mean, median } from "../stats";
 
-export interface IncrementalPoint {
+interface IncrementalPoint {
   sliceIndex: number;
   n: number;
   median: number;
@@ -25,7 +25,7 @@ export interface IncrementalPoint {
   max: number;
 }
 
-export interface IncrementalCurve {
+interface IncrementalCurve {
   label: string;
   method: string;
   accessMode: "local" | "remote";
@@ -51,7 +51,7 @@ function downloadMatch(method: string): string {
 }
 
 /** Mean full-file download time by modality and the method it downloads for. */
-export function downloadTimes(dataset: Dataset): Map<string, number> {
+function downloadTimes(dataset: Dataset): Map<string, number> {
   const times = new Map<string, number>();
   for (const group of groupBy(
     dataset.rows("time_download"),

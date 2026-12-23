@@ -124,7 +124,7 @@ export function environmentColumns(environments: readonly EnvironmentSummary[]):
 }
 
 /** How a package changed from one environment to the other; `same` where it did not. */
-export type Change = "upgraded" | "downgraded" | "added" | "removed" | "changed" | "same";
+type Change = "upgraded" | "downgraded" | "added" | "removed" | "changed" | "same";
 
 /** The kinds of change, in the order the comparison counts them. */
 export const CHANGES: Exclude<Change, "same">[] = ["upgraded", "downgraded", "added", "removed", "changed"];

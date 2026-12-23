@@ -81,7 +81,7 @@ function figureWidth(card: FigureCardElements): number {
   return width > 0 ? width : 900;
 }
 
-export interface DashboardOptions {
+interface DashboardOptions {
   /** Downloads the published results again, for the refresh button. */
   refresh: () => Promise<Database>;
 }

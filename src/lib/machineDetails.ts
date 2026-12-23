@@ -8,7 +8,7 @@ import type { Dataset } from "./filters";
 import { resultsFileUrl } from "./sourceLinks";
 import type { CellValue, Column } from "./tsv";
 
-export interface MachineSummary {
+interface MachineSummary {
   id: string;
   /** Its machine file, or undefined where the runs name one the results do not hold. */
   machine: Machine | undefined;

@@ -104,7 +104,7 @@ function fillSummary(summary: HTMLElement, rows: readonly PackageDifference[]): 
   );
 }
 
-export interface EnvironmentsPage {
+interface EnvironmentsPage {
   /** Shows the environments a search selects. */
   render: (db: Database, data: Dataset) => void;
 }

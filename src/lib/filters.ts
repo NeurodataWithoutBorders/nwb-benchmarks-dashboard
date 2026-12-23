@@ -314,10 +314,10 @@ export function applyFilters(db: Database, state: FilterState): Dataset {
 // in search.ts), `manuscript=true` leads the URL to say so; a URL with `manuscript` sets that search.
 // ----------------------------------------------------------------------------------------------
 
-export const QUERY_PARAM = "q";
+const QUERY_PARAM = "q";
 
 /** `?manuscript=true`: the manuscript's search. A bare `?manuscript`, its older address, counts too. */
-export const MANUSCRIPT_PARAM = "manuscript";
+const MANUSCRIPT_PARAM = "manuscript";
 
 export function isManuscriptSearch(search: string): boolean {
   const params = new URLSearchParams(search);

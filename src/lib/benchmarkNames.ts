@@ -9,7 +9,7 @@ export type Modality = "Ecephys" | "Ophys" | "Icephys";
 export const MODALITY_ORDER: Modality[] = ["Ecephys", "Ophys", "Icephys"];
 
 /** The name-derived fields of one benchmark, independent of its parameter case. */
-export interface BenchmarkNameParts {
+interface BenchmarkNameParts {
   /** The benchmark module, such as `time_remote_file_reading`. */
   type: string;
   test: string;
