@@ -1,32 +1,28 @@
 // Loaded via Vite's `?raw` import so this story always mirrors the real markup in index.html
 // instead of a hand-maintained copy that can drift out of sync.
 import indexHtml from "../index.html?raw";
-import { INJECTED_LOAD_ERROR } from "../src/lib/testInjection";
+import { FROZEN_PROGRESS, INJECTED_LOAD_ERROR } from "../src/lib/testInjection";
+import { createLoader } from "../src/ui/loader";
 
 // Injected by configs/storybook/main.ts, the same way vite.config.ts injects it for the real app.
 declare const __APP_VERSION__: string;
 
 type AppState = "loading" | "failed";
 
-// Mirrors what src/ui/loader.ts writes into the loading card. Storybook runs none of the app's
-// script, so the story fills in the same elements by hand. The loaded dashboard is snapshotted
-// whole by the Playwright suite (tests/chromatic/), and each figure has its own stories.
+// Storybook runs none of the app's script, so the story has the app's own loader fill in its copy of the
+// loading card. The loaded dashboard is snapshotted whole by the Playwright suite (tests/chromatic/), and
+// each figure has its own stories.
 function applyState(wrapper: HTMLElement, state: AppState): void {
-  const status = wrapper.querySelector("#load-status");
-  const fill = wrapper.querySelector<HTMLElement>("#load-progress-fill");
-  if (state === "loading") {
-    if (status) status.textContent = "Downloading the latest results… 793 KB of 1.9 MB";
-    if (fill) fill.style.width = "41%";
-    return;
-  }
-  if (status) status.textContent = "The results could not be loaded.";
-  wrapper.querySelector("#load-progress")?.setAttribute("hidden", "");
-  const error = wrapper.querySelector("#load-error");
-  if (error) {
-    error.textContent = INJECTED_LOAD_ERROR;
-    error.removeAttribute("hidden");
-  }
-  wrapper.querySelector("#retry-load-btn")?.removeAttribute("hidden");
+  const find = <T extends HTMLElement>(id: string) => wrapper.querySelector(`#${id}`) as T;
+  const loader = createLoader({
+    loadStatus: find("load-status"),
+    loadProgress: find("load-progress"),
+    loadProgressFill: find("load-progress-fill"),
+    loadError: find("load-error"),
+    retryLoadBtn: find("retry-load-btn"),
+  });
+  if (state === "loading") loader.downloading(FROZEN_PROGRESS);
+  else loader.failed(INJECTED_LOAD_ERROR);
 }
 
 function buildApp(state: AppState): HTMLElement {

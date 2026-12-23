@@ -3,7 +3,7 @@
 
 import { humanSize } from "@brain-bbqs/utils";
 import type { LoadProgress } from "../lib/bundle";
-import type { AppElements } from "./elements";
+import type { LoaderElements } from "./elements";
 
 interface Loader {
   downloading: (progress: LoadProgress | null) => void;
@@ -11,7 +11,7 @@ interface Loader {
   failed: (message: string) => void;
 }
 
-export function createLoader(els: AppElements): Loader {
+export function createLoader(els: LoaderElements): Loader {
   const setProgress = (fraction: number | null): void => {
     els.loadProgress.hidden = fraction === null;
     els.loadProgressFill.style.width = `${Math.round((fraction ?? 0) * 100)}%`;
