@@ -48,23 +48,6 @@ export function summarize(values: readonly number[]): Summary {
   };
 }
 
-/** Least-squares line through the points, as `numpy.polyfit(x, y, 1)`, or null when undefined. */
-export function linearFit(xs: readonly number[], ys: readonly number[]): { slope: number; intercept: number } | null {
-  const points = xs.map((x, index) => [x, ys[index]]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
-  if (points.length < 2) return null;
-  const meanX = points.reduce((total, [x]) => total + x, 0) / points.length;
-  const meanY = points.reduce((total, [, y]) => total + y, 0) / points.length;
-  let covariance = 0;
-  let variance = 0;
-  for (const [x, y] of points) {
-    covariance += (x - meanX) * (y - meanY);
-    variance += (x - meanX) ** 2;
-  }
-  if (variance === 0) return null;
-  const slope = covariance / variance;
-  return { slope, intercept: meanY - slope * meanX };
-}
-
 /** A small, seeded generator (mulberry32), so a resampled interval is the same on every render. */
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0;

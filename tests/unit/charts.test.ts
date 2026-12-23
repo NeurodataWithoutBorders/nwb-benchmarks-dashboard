@@ -32,7 +32,6 @@ describe("the subplot grid", () => {
 
   it("fits as many columns as the width allows, rows as tall as their tallest panel", () => {
     const grid = gridLayout({ width: 1000, panelHeights: [100, 200, 150], minPanelWidth: 300, padding, bottom: 40 });
-    expect(grid.columns).toBe(3);
     // Above the grid, room for the modebar; under it, for the legend.
     expect(grid.height).toBe(24 + 30 + 200 + 50 + 40);
     // Each panel's plot sits inside its cell, below the row's padding.
@@ -59,7 +58,6 @@ describe("the subplot grid", () => {
 
   it("stacks panels in one column when the width is narrow, under a modebar wrapped in two rows", () => {
     const grid = gridLayout({ width: 320, panelHeights: [100, 100], minPanelWidth: 400, padding, bottom: 0 });
-    expect(grid.columns).toBe(1);
     expect(grid.domains[1].y[1]).toBeLessThan(grid.domains[0].y[0]);
     expect(grid.margin.t).toBe(modebarRoom(320));
     expect(modebarRoom(320)).toBe(2 * modebarRoom(1000));

@@ -13,7 +13,7 @@ import {
   orderMethods,
   type LineStyle,
 } from "../methods";
-import { groupBy, mean, median, std } from "../stats";
+import { groupBy, mean, median } from "../stats";
 
 export interface IncrementalPoint {
   sliceIndex: number;
@@ -23,7 +23,6 @@ export interface IncrementalPoint {
   medianValue: number;
   min: number;
   max: number;
-  std: number;
 }
 
 export interface IncrementalCurve {
@@ -112,7 +111,6 @@ export function incrementalSlicing(dataset: Dataset): IncrementalPanel[] {
           medianValue: median(slice.map((row) => row.value)),
           min: Math.min(...totals),
           max: Math.max(...totals),
-          std: std(totals),
         };
       })
       .sort((a, b) => a.sliceIndex - b.sliceIndex);

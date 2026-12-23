@@ -225,7 +225,6 @@ export function matchingRuns(db: Database, state: FilterState): Run[] {
 
 export interface Row {
   sample: Sample;
-  type: string;
   clean: string;
   modality: Modality | null;
   isPreloaded: boolean;
@@ -305,7 +304,6 @@ export class Dataset {
         values.forEach((value, valueIndex) => {
           rows.push({
             sample,
-            type,
             clean: sample.clean,
             modality: sample.modality,
             isPreloaded: sample.isPreloaded,

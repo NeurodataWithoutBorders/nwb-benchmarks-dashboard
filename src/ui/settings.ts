@@ -1,11 +1,7 @@
 // A figure card's settings popup, after dandi/usage-page's: the gear button opens and closes the panel
 // of options under it, and a click elsewhere or Escape closes it again.
 
-export interface SettingsPopup {
-  close: () => void;
-}
-
-export function initSettings(button: HTMLButtonElement, panel: HTMLElement): SettingsPopup {
+export function initSettings(button: HTMLButtonElement, panel: HTMLElement): void {
   const setOpen = (open: boolean): void => {
     panel.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
@@ -20,5 +16,4 @@ export function initSettings(button: HTMLButtonElement, panel: HTMLElement): Set
     setOpen(false);
     button.focus();
   });
-  return { close: () => setOpen(false) };
 }

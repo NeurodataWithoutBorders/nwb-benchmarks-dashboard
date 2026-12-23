@@ -86,8 +86,6 @@ export interface VersionChange {
 }
 
 export interface PerformanceAcrossVersions {
-  benchmark: VersionsBenchmark;
-  axis: string;
   groups: VersionGroup[];
   methods: string[];
   panels: VersionPanel[];
@@ -259,5 +257,5 @@ export function performanceAcrossVersions(
     network.set(id, mean(cell.items.map((row) => row.value)));
   }
 
-  return { benchmark, axis, groups, methods, panels, changes: versionChanges(panels, groups, network) };
+  return { groups, methods, panels, changes: versionChanges(panels, groups, network) };
 }

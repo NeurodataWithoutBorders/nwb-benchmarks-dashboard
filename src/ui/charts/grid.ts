@@ -31,7 +31,6 @@ export interface Domain {
 
 export interface GridLayout {
   height: number;
-  columns: number;
   domains: Domain[];
   /** The figure's margins; the domains are fractions of what lies inside them. */
   margin: { l: number; r: number; t: number; b: number };
@@ -88,7 +87,6 @@ export function gridLayout({
   });
   return {
     height: above + innerHeight + bottom,
-    columns,
     domains,
     margin: { l: 0, r: right, t: above, b: bottom },
     fx: (pixels) => pixels / width,

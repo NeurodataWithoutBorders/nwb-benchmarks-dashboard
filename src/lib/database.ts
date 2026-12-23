@@ -31,9 +31,7 @@ export interface Machine {
 
 export interface Environment {
   id: string;
-  /** The interpreter banner the environment file is keyed by. */
-  preamble: string;
-  /** The banner and the conda list, without the `runtime` section: identical for files that differ only there. */
+  /** Interpreter banner and conda list, without the `runtime` section: identical for files that differ only there. */
   listing: string;
   pythonVersion: string | null;
   /** Every package with its version (and conda build, where conda listed it). */
@@ -179,7 +177,6 @@ export function readEnvironment(key: string, data: unknown): Environment | null 
   }
   return {
     id,
-    preamble,
     listing,
     pythonVersion: numericVersion("python" in packages ? packages.python : preamble),
     packages,

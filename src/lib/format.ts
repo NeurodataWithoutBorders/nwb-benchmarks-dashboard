@@ -15,23 +15,6 @@ export function formatG(value: number, precision = 3): string {
   return fixed.includes(".") ? fixed.replace(/\.?0+$/, "") : fixed;
 }
 
-const SI_PREFIXES = ["", "k", "M", "G", "T", "P"];
-
-/** A compact axis label for a value spanning many orders of magnitude: 1, 10, 100, 1k, 10M... */
-export function formatCompact(value: number): string {
-  if (value === 0) return "0";
-  const magnitude = Math.abs(value);
-  if (magnitude < 1) return formatG(value, 2);
-  const index = Math.min(SI_PREFIXES.length - 1, Math.floor(Math.log10(magnitude) / 3));
-  const scaled = value / 1000 ** index;
-  return `${formatG(scaled, 3)}${SI_PREFIXES[index]}`;
-}
-
-/** A linear axis's tick label: plain below a thousand, compact (1.5k, 20k) above. */
-export function formatTick(value: number): string {
-  return Math.abs(value) >= 1000 ? formatCompact(value) : formatG(value, 3);
-}
-
 /** Seconds, with as many digits as the magnitude needs. */
 export function formatSeconds(value: number): string {
   return Number.isFinite(value) ? `${formatG(value, 3)} s` : "–";
