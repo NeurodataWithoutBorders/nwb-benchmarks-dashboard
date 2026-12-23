@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.9
+
+#### 🏠 Internal
+
+- Tidied the version check, the parity script and the loading card's story, with no change to the page ([#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37))
+
 ## 0.7.8
 
 #### 🏠 Internal

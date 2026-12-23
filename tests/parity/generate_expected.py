@@ -93,7 +93,7 @@ def build_fixture(*, bundle: dict) -> dict:
             timestamps = FIXTURE_RESULT_TIMESTAMPS[environment_id]
             if timestamps is not None and value["timestamp"] not in timestamps:
                 continue
-            if timestamps is None and value["timestamp"] < EXCLUDE_OLDER.replace("-", "-"):
+            if timestamps is None and value["timestamp"] < EXCLUDE_OLDER:
                 continue
             fixture[key] = truncate_incremental(results_file=value)
     return dict(sorted(fixture.items()))
@@ -177,7 +177,7 @@ def derive_names(*, processing, bundle: dict, scratch: pathlib.Path) -> dict:
         rows = frame.select(columns).unique().sort(columns, nulls_last=True).to_dicts()
         return [{key: clean(value) for key, value in row.items()} for row in rows]
 
-    names = {
+    return {
         "benchmarks": distinct(
             [
                 "benchmark_name",
@@ -193,7 +193,6 @@ def derive_names(*, processing, bundle: dict, scratch: pathlib.Path) -> dict:
         "modalities": distinct(["parameter_case_name", "modality"]),
         "scaling": distinct(["first_slice", "scaling_value"]),
     }
-    return names
 
 
 def dump_one_row_per_line(value, indent: str = "") -> str:
@@ -221,9 +220,11 @@ def main() -> None:
         bundle = json.load(stream)
     fixture = build_fixture(bundle=bundle)
     fixture_bytes = json.dumps(fixture, separators=(",", ":")).encode()
-    with open(args.fixtures / "parity-bundle.json.gz", "wb") as raw:
-        with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, compresslevel=9) as stream:
-            stream.write(fixture_bytes)
+    with (
+        open(args.fixtures / "parity-bundle.json.gz", "wb") as raw,
+        gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, compresslevel=9) as stream,
+    ):
+        stream.write(fixture_bytes)
 
     processing, visualization = import_database_modules(nwb_benchmarks=args.nwb_benchmarks)
     expected = {"source": {"lbl_mac_machine_ids": LBL_MAC_MACHINE_IDS, "exclude_older": EXCLUDE_OLDER}, "contexts": {}}

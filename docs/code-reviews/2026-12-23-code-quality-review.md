@@ -20,7 +20,8 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; the six steps of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), with [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), and the findings they closed are tagged `APPLIED`.
+The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), and [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37).
+The eight items still open are under [Needs verification](#needs-verification).
 
 No security-sensitive findings were withheld.
 
@@ -390,7 +391,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### DUP-5: The App story re-types what the loader writes <a id="dup-5"></a>
+#### DUP-5: The App story re-types what the loader writes (`APPLIED`) <a id="dup-5"></a>
 
 <details>
 <summary>Medium confidence it's safe; stories/App.stories.ts against src/ui/loader.ts</summary>
@@ -404,6 +405,7 @@ None: this is the first review of this repository.
   By reading, the loader sets the same text, width and visibility the story sets, but stories are outside the type check and the unit tests, so only Chromatic's Storybook snapshots show the result.
   Not applied during this review.
 - **Verification**: no project command reveals this locally; `npm run build-storybook` must succeed, and Chromatic's two App stories on the pull request must show no change.
+- **Applied**: all 11 stories match the old ones pixel for pixel.
 
 </details>
 
@@ -567,7 +569,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### CL-5: One workflow step pastes an expression into its script <a id="cl-5"></a>
+#### CL-5: One workflow step pastes an expression into its script (`APPLIED`) <a id="cl-5"></a>
 
 <details>
 <summary>Medium confidence it's safe; .github/workflows/version-check.yml, 3 lines</summary>
@@ -580,10 +582,11 @@ None: this is the first review of this repository.
 - **Confidence it's safe**: **Medium**.
   The same string reaches git, but no local command runs the workflow.
 - **Verification**: no project command reveals this; the Version Check run of the next pull request that touches `src/` must print the same "Base version" and "PR version" lines and pass.
+- **Applied**: the old and the new script print the same for a bumped version, for one left as it was, and for a base without a `package.json`.
 
 </details>
 
-#### CL-6: The parity script has a call that does nothing <a id="cl-6"></a>
+#### CL-6: The parity script has a call that does nothing (`APPLIED`) <a id="cl-6"></a>
 
 <details>
 <summary>Medium confidence it's safe; tests/parity/generate_expected.py, 3 places</summary>
@@ -597,6 +600,8 @@ None: this is the first review of this repository.
 - **Confidence it's safe**: **Medium**.
   The `replace` cannot change its input, but the script runs only by hand, against a checkout of nwb-benchmarks and the published bundle, so no project command exercises it.
 - **Verification**: `ruff check --isolated --select RET504,SIM117 tests/parity/generate_expected.py` reports nothing, and the next regeneration of the fixtures leaves `git diff --stat tests/fixtures` empty.
+- **Applied**: on stand-ins for nwb-benchmarks, the old and the new script wrote identical files.
+  Neither was run against nwb-benchmarks itself.
 
 </details>
 
@@ -816,7 +821,7 @@ All six are applied, which leaves 827 unit tests in 48 files, coverage of 99.56%
 6. **The extraction** (applied): [ARC-1](#arc-1), last, when CON-1 and ARC-2 have shrunk what moves.
    Verify with the full list in `AGENTS.md:113-123` and Chromatic.
 
-Independent of the order: [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story) touch nothing the version check watches.
+Independent of the order (applied): [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story, and the type of the loader it now calls).
 
 Not scheduled: the eight items still open under [Needs verification](#needs-verification), which need a decision first.
 [NV-2](#nv-2) and [NV-4](#nv-4) are the ones with a clock on them.

@@ -115,6 +115,10 @@ export function getElements() {
 }
 
 export type AppElements = ReturnType<typeof getElements>;
+export type LoaderElements = Pick<
+  AppElements,
+  "loadStatus" | "loadProgress" | "loadProgressFill" | "loadError" | "retryLoadBtn"
+>;
 export type BenchmarksElements = Pick<AppElements, FigureId>;
 export type EnvironmentsElements = AppElements["environments"];
 export type MachinesElements = AppElements["machines"];
