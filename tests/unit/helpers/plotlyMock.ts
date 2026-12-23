@@ -6,7 +6,7 @@ import { vi } from "vitest";
 
 vi.mock("plotly.js-cartesian-dist-min", () => ({
   default: {
-    react: vi.fn(() => Promise.resolve()),
+    newPlot: vi.fn(() => Promise.resolve()),
     purge: vi.fn(),
     downloadImage: vi.fn(() => Promise.resolve("")),
     Icons: { camera: { width: 1000, height: 1000, path: "M0 0" } },

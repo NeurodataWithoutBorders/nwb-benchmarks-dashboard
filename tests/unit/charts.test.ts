@@ -139,7 +139,7 @@ describe("drawing with Plotly", () => {
     expect((spec.layout.annotations as { text: string }[])[0].text).toBe("Nothing &lt;here&gt;");
 
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.mocked(Plotly.react).mockRejectedValueOnce(new Error("no"));
+    vi.mocked(Plotly.newPlot).mockRejectedValueOnce(new Error("no"));
     drawFigure(target, spec, "name", "https://example.org");
     await vi.waitFor(() => expect(error).toHaveBeenCalled());
 

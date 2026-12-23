@@ -7,8 +7,7 @@ import { fillSelect } from "./select";
 export interface Setting<T> {
   /** The option chosen, or the one it starts on where none is. */
   read: () => T;
-  /** Goes back to the option it starts on, without announcing it: whoever resets several redraws once, since a
-   * figure drawn twice in one task never finishes (Plotly swaps between the two draws' configs for good). */
+  /** Goes back to the option it starts on, without announcing it: whoever resets several redraws once. */
   reset: () => void;
 }
 
