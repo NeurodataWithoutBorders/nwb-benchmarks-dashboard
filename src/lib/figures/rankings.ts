@@ -7,6 +7,7 @@ import type { Family } from "../families";
 import type { Dataset, Row } from "../filters";
 import { FILE_OPEN_ORDER, PYNWB_READ_ORDER } from "../methods";
 import { groupBy, summarize, type Summary } from "../stats";
+import { FILE_OPENING_TITLES, slicingTitle } from "./tasks";
 
 export interface HeatmapPanel {
   id: string;
@@ -64,7 +65,7 @@ export function methodRankings(dataset: Dataset): HeatmapPanel[] {
   return [
     panel(
       "remote_file_open",
-      "Remote File Opening",
+      FILE_OPENING_TITLES.backend,
       read.filter((row) => FILE_OPEN_ORDER.includes(row.clean)),
       FILE_OPEN_ORDER,
       4,
@@ -72,21 +73,21 @@ export function methodRankings(dataset: Dataset): HeatmapPanel[] {
     ),
     panel(
       "remote_file_open_pynwb",
-      "Remote File Opening - PyNWB",
+      FILE_OPENING_TITLES.pynwb,
       read.filter((row) => PYNWB_READ_ORDER.includes(row.clean)),
       PYNWB_READ_ORDER,
       200,
     ),
     panel(
       "remote_slicing_not_preloaded",
-      "Remote Slicing - Not Preloaded",
+      slicingTitle(false),
       largest.filter((row) => !row.isPreloaded),
       PYNWB_READ_ORDER,
       10,
     ),
     panel(
       "remote_slicing_preloaded",
-      "Remote Slicing - Preloaded",
+      slicingTitle(true),
       largest.filter((row) => row.isPreloaded),
       PYNWB_READ_ORDER,
       10,

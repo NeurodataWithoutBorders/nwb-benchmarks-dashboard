@@ -117,9 +117,18 @@ describe("traffic", () => {
     expect(hover.some((text) => text.includes("effective throughput"))).toBe(true);
     const rows = trafficRows(fileOpen, slicing);
     expect(rows.length).toBeGreaterThan(100);
-    expect(TRAFFIC_COLUMNS.map((column) => column.value(rows[rows.length - 1]))[0]).toBe("Remote slicing - preloaded");
+    expect(TRAFFIC_COLUMNS.map((column) => column.value(rows[rows.length - 1]))[0]).toBe("Remote Slicing - Preloaded");
     expect(texts).not.toContain("<b>a)</b>");
     expect(annotationTexts(trafficFigure(fileOpen, slicing, narrow))).toContain("<b>a)</b>");
+  });
+
+  it("names each task in its table as the heat maps do", () => {
+    const fileOpen = [fileOpenTraffic(dataset, "backend"), fileOpenTraffic(dataset, "pynwb")];
+    const named = [false, true].flatMap((preloaded) =>
+      trafficRows(fileOpen, slicingTraffic(dataset, preloaded)).map((row) => row.panel),
+    );
+    const titles = methodRankings(dataset).map((panel) => panel.title);
+    expect([...new Set(named)].sort()).toEqual([...titles].sort());
   });
 
   it("stands the legend beside the panels where there is room, and under them where there is not", () => {

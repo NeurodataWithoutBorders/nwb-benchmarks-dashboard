@@ -5,6 +5,7 @@
 import type { Column } from "../../lib/tsv";
 import { MODALITY_ORDER, type Modality } from "../../lib/benchmarkNames";
 import { formatG, formatMetric, formatSeconds } from "../../lib/format";
+import { slicingTitle } from "../../lib/figures/tasks";
 import type { FileOpenTraffic, SlicingTraffic, SlicingTrafficPanel, TrafficPoint } from "../../lib/figures/traffic";
 import {
   MODALITY_MARKERS,
@@ -439,7 +440,6 @@ interface TrafficRow {
 
 export function trafficRows(fileOpen: FileOpenTraffic[], slicingOrNone: SlicingTraffic | null): TrafficRow[] {
   const slicing = slicingOrNone ?? NO_SLICING;
-  const slicingTitle = `Remote slicing - ${slicing.preloaded ? "preloaded" : "not preloaded"}`;
   return [
     ...fileOpen.flatMap((figure) =>
       figure.points.map((point) => ({
@@ -450,7 +450,7 @@ export function trafficRows(fileOpen: FileOpenTraffic[], slicingOrNone: SlicingT
     ),
     ...slicing.panels.flatMap((panel) =>
       [...panel.points, ...panel.zeroTraffic].map((point) => ({
-        panel: slicingTitle,
+        panel: slicingTitle(slicing.preloaded),
         point,
         metric: slicing.metric,
       })),
