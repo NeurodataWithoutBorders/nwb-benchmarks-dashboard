@@ -8,7 +8,7 @@ import { FILE_OPEN_ORDER, PYNWB_READ_ORDER } from "./methods";
 import { seededRandom } from "./stats";
 
 export const MOCK_MACHINE_ID = "test-injection-machine";
-export const MOCK_MACHINE_NAME = "TestInjectionMachine";
+const MOCK_MACHINE_NAME = "TestInjectionMachine";
 export const MOCK_ENVIRONMENT_IDS = ["test-a-environment", "test-b-environment"];
 const MOCK_URL = "https://test-injection.invalid/asset.nwb";
 const MODALITIES = ["Ecephys", "Ophys", "Icephys"] as const;

@@ -181,11 +181,12 @@ describe("versions", () => {
   });
 
   it("lists each change between labelled groups", () => {
-    const rows = versionChangeRows(performanceAcrossVersions(dataset, "time_remote_file_reading", "pkg-h5py"));
+    const rows = versionChangeRows(performanceAcrossVersions(dataset, "time_remote_file_reading", "h5py"));
     expect(rows[0]).toMatchObject({ from: "3.14.0", to: "3.16.0" });
     const values = VERSION_CHANGES_COLUMNS.map((column) => column.value(rows[0]));
     expect(values).toHaveLength(VERSION_CHANGES_COLUMNS.length);
     expect(values.slice(0, 2)).toEqual(["3.14.0", "3.16.0"]);
+    expect(VERSION_CHANGES_COLUMNS.at(-1)?.label).toBe("Both under 10 ms");
   });
 
   it("slants group labels too long for a narrow panel", () => {
@@ -195,7 +196,7 @@ describe("versions", () => {
     });
     expect((environments.layout.xaxis as { tickangle: number }).tickangle).toBe(-35);
     const versions = versionsFigure(
-      performanceAcrossVersions(dataset, "time_remote_file_reading", "pkg-h5py"),
+      performanceAcrossVersions(dataset, "time_remote_file_reading", "h5py"),
       "h5py version",
       wide,
     );

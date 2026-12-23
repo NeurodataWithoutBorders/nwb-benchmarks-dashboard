@@ -96,7 +96,7 @@ describe("main.ts boot", () => {
     select("traffic-preload", "true");
     select("versions-benchmark", "time_remote_slicing");
     expect(plotCount(el("versions-plot"))).toBe(before + 1);
-    select("versions-axis", "pkg-h5py");
+    select("versions-axis", "h5py");
     expect((lastPlot(el("incremental-plot"))?.layout.yaxis as { type: string }).type).toBe("log");
     select("incremental-scale", "linear");
     expect((lastPlot(el("incremental-plot"))?.layout.yaxis as { type: string }).type).toBe("linear");

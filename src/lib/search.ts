@@ -24,7 +24,7 @@ import {
 import { compareVersions } from "./versions";
 
 /** One term of a search, and where it sits in the search's text. */
-export interface Term {
+interface Term {
   start: number;
   end: number;
   /** The filter's key, lowercased, or null for free text. */
@@ -47,7 +47,7 @@ function splitPieces(raw: string): string[] {
 }
 
 /** The values a term gives, any of which may match. */
-export function termValues(term: Term): string[] {
+function termValues(term: Term): string[] {
   return term.pieces.filter(Boolean);
 }
 
@@ -110,16 +110,16 @@ export function closestKey(key: string, keys: readonly string[]): string | undef
   return ranked.length > 0 && ranked[0].distance <= 2 ? ranked[0].known : undefined;
 }
 
-export type FilterKind = "facet" | "date" | "exclusions";
+type FilterKind = "facet" | "date" | "exclusions";
 
-export interface SearchFilter {
+interface SearchFilter {
   key: string;
   description: string;
   kind: FilterKind;
 }
 
-export const DATE_KEY = "date";
-export const EXCLUSIONS_KEY = "exclusions";
+const DATE_KEY = "date";
+const EXCLUSIONS_KEY = "exclusions";
 
 /** Every key the search knows, in the order the suggestions list them. */
 export const SEARCH_FILTERS: readonly SearchFilter[] = [
@@ -149,7 +149,7 @@ function onceKey(term: Term): string | null {
   return filter && term.value.trim() !== "" ? filter.key : null;
 }
 
-export interface SearchValue {
+interface SearchValue {
   /** The facet value itself, such as a machine's ID. */
   id: string;
   /** What the reader types and sees, such as "LBNL Mac (87fee77)". */
@@ -217,7 +217,7 @@ function compares(operator: string, difference: number): boolean {
  * Whether a typed value picks a value of a facet: as valueMatches has it, or, for a facet of versions,
  * by a comparison such as >=3.1, which no value that is not a version (unknown, not installed) meets.
  */
-export function facetValueMatches(typed: string, value: SearchValue, versioned: boolean): boolean {
+function facetValueMatches(typed: string, value: SearchValue, versioned: boolean): boolean {
   const comparison = versioned ? readComparison(typed) : null;
   if (!comparison) return valueMatches(typed, value);
   return (
@@ -297,7 +297,7 @@ export const MANUSCRIPT_QUERY = [
   formatTerm("environment", PAPER_REFERENCE_TIMEPOINT),
 ].join(" ");
 
-export interface CompiledQuery {
+interface CompiledQuery {
   state: FilterState;
   /** What could not be used as typed, for the search's status line. */
   problems: string[];
@@ -351,8 +351,7 @@ function bothDates(first: Term, term: Term): string {
   return from && to ? `${from}..${to}` : from ? `>=${from}` : `<=${to}`;
 }
 
-function repeatNote(first: Term, term: Term, query: string): string {
-  const key = first.key as string;
+function repeatNote(key: string, first: Term, term: Term, query: string): string {
   const kind = FILTER_BY_KEY.get(key)?.kind;
   let instead = "";
   if (kind === "facet") {
@@ -388,12 +387,14 @@ export function compileQuery(query: string, index: SearchIndex): CompiledQuery {
   const given = new Map<string, Term>();
   for (const term of parseTerms(query)) {
     const key = onceKey(term);
-    const first = key === null ? undefined : given.get(key);
-    if (first) {
-      problems.add(repeatNote(first, term, query));
-      continue;
+    if (key !== null) {
+      const first = given.get(key);
+      if (first) {
+        problems.add(repeatNote(key, first, term, query));
+        continue;
+      }
+      given.set(key, term);
     }
-    if (key !== null) given.set(key, term);
     applyTerm(term, state, facetValues, problems);
   }
   for (const [key, values] of facetValues) {
@@ -422,7 +423,7 @@ export interface Suggestion {
   compact?: boolean;
 }
 
-export interface SuggestionGroup {
+interface SuggestionGroup {
   label: string;
   suggestions: Suggestion[];
 }
@@ -446,7 +447,7 @@ export function termAtCaret(query: string, caret: number): Term {
 }
 
 /** The index of the runs another search lets through, with how many of them have each value. */
-export function scopedIndex(db: Database, query: string, index: SearchIndex): SearchIndex {
+function scopedIndex(db: Database, query: string, index: SearchIndex): SearchIndex {
   const { state, narrowed } = compileQuery(query, index);
   if (!narrowed) return index;
   const scoped = buildSearchIndex({ ...db, runs: matchingRuns(db, state) });

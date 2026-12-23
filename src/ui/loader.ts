@@ -5,7 +5,7 @@ import { humanSize } from "@brain-bbqs/utils";
 import type { LoadProgress } from "../lib/bundle";
 import type { AppElements } from "./elements";
 
-export interface Loader {
+interface Loader {
   downloading: (progress: LoadProgress | null) => void;
   reading: (what: string) => void;
   failed: (message: string) => void;
@@ -42,7 +42,6 @@ export function createLoader(els: AppElements): Loader {
       els.loadStatus.textContent = "The results could not be loaded.";
       els.loadError.textContent = message;
       els.loadError.hidden = false;
-      els.retryLoadBtn.textContent = "Try again";
       els.retryLoadBtn.hidden = false;
       setProgress(null);
     },

@@ -8,8 +8,9 @@ export function initSettings(button: HTMLButtonElement, panel: HTMLElement): voi
   };
   button.addEventListener("click", () => setOpen(panel.hidden));
   document.addEventListener("click", (event) => {
-    const target = event.target as Node;
-    if (!panel.hidden && !panel.contains(target) && !button.contains(target)) setOpen(false);
+    const { target } = event;
+    const inside = target instanceof Node && (panel.contains(target) || button.contains(target));
+    if (!panel.hidden && !inside) setOpen(false);
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || panel.hidden) return;

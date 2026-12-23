@@ -2,7 +2,7 @@
 // nwb-benchmarks' `_visualization.py` defines them. Colors are named by token (declared in
 // src/style.css, light and dark) rather than carried as values, so a figure follows the theme.
 
-export const DEFAULT_BENCHMARK_LABELS: [string, string][] = [
+const DEFAULT_BENCHMARK_LABELS: [string, string][] = [
   ["hdf5 h5py remfile no cache", "HDF5 remfile"],
   ["hdf5 h5py remfile with cache", "HDF5 remfile cache"],
   ["hdf5 h5py fsspec https no cache", "HDF5 fsspec HTTPS"],
@@ -83,7 +83,7 @@ export function methodColor(method: string): string {
 }
 
 export type LineStyle = "solid" | "dashdot" | "dashed";
-export type MarkerShape = "circle" | "square" | "triangle";
+type MarkerShape = "circle" | "square" | "triangle";
 
 /** Variants of the same method are told apart by line style and marker as well as color. */
 export function methodLineStyle(method: string): LineStyle {

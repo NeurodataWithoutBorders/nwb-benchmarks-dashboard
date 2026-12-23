@@ -7,14 +7,13 @@ import type { Modality } from "./benchmarkNames";
 import {
   CURRENT_RESULTS_FORMAT,
   ENVIRONMENT_TIMEPOINTS,
-  LBL_MAC_MACHINE_IDS,
   PACKAGES_OF_INTEREST,
   PAPER_EXCLUDE_NEWER,
   PAPER_EXCLUDE_OLDER,
   PAPER_REFERENCE_TIMEPOINT,
   isExcludedSample,
 } from "./curation";
-import { machineLabel, type Database, type Run, type Sample } from "./database";
+import { NOT_INSTALLED, UNKNOWN, machineLabel, type Database, type Run, type Sample } from "./database";
 import { environmentGroupLabel } from "./environments";
 import { writeParams } from "./url";
 import { compareVersions, isAtLeast } from "./versions";
@@ -32,7 +31,6 @@ export interface FacetDefinition {
   aliasesOf?: (value: string, db: Database) => string[];
 }
 
-const UNKNOWN = "unknown";
 const byText = (a: string, b: string): number => a.localeCompare(b);
 const byVersion = (a: string, b: string): number => {
   if (a === UNKNOWN || b === UNKNOWN) return a === b ? 0 : a === UNKNOWN ? 1 : -1;
@@ -90,7 +88,7 @@ export const FACETS: FacetDefinition[] = [
     valueOf: (run, db) => {
       const environment = db.environments.get(run.environmentId);
       if (!environment) return UNKNOWN;
-      return environment.packagesOfInterest[name] ?? "not installed";
+      return environment.packagesOfInterest[name] ?? NOT_INSTALLED;
     },
     labelOf: asIs,
     compare: byVersion,
@@ -128,24 +126,6 @@ export interface FilterState {
 }
 
 export const ALL_DATA: FilterState = { from: null, to: null, applyExclusions: true, selected: {}, text: [] };
-
-/** The two selections `nwb_benchmarks generate_figures` draws the manuscript's figures from. */
-export type ManuscriptSelection = "reference" | "timepoints";
-
-function paperSelection(environmentIds: string[]): FilterState {
-  return {
-    from: PAPER_EXCLUDE_OLDER,
-    to: PAPER_EXCLUDE_NEWER,
-    applyExclusions: true,
-    selected: { machine: [...LBL_MAC_MACHINE_IDS], environment: environmentIds },
-    text: [],
-  };
-}
-
-export const MANUSCRIPT_SELECTIONS: Record<ManuscriptSelection, FilterState> = {
-  reference: paperSelection([ENVIRONMENT_TIMEPOINTS[PAPER_REFERENCE_TIMEPOINT]]),
-  timepoints: paperSelection(Object.values(ENVIRONMENT_TIMEPOINTS)),
-};
 
 export type FigureId = "rankings" | "traffic" | "versions" | "incremental";
 
@@ -334,10 +314,10 @@ export function applyFilters(db: Database, state: FilterState): Dataset {
 // in search.ts), `manuscript=true` leads the URL to say so; a URL with `manuscript` sets that search.
 // ----------------------------------------------------------------------------------------------
 
-export const QUERY_PARAM = "q";
+const QUERY_PARAM = "q";
 
 /** `?manuscript=true`: the manuscript's search. A bare `?manuscript`, its older address, counts too. */
-export const MANUSCRIPT_PARAM = "manuscript";
+const MANUSCRIPT_PARAM = "manuscript";
 
 export function isManuscriptSearch(search: string): boolean {
   const params = new URLSearchParams(search);

@@ -3,12 +3,12 @@
 // computer gets a new ID when its operating system's version string or its swap changes; machines with the
 // same hardware sit together, and what changed from the one above is marked.
 
-import type { Machine } from "./database";
+import { UNKNOWN, type Machine } from "./database";
 import type { Dataset } from "./filters";
 import { resultsFileUrl } from "./sourceLinks";
 import type { CellValue, Column } from "./tsv";
 
-export interface MachineSummary {
+interface MachineSummary {
   id: string;
   /** Its machine file, or undefined where the runs name one the results do not hold. */
   machine: Machine | undefined;
@@ -85,7 +85,7 @@ export function machineColumns(machines: readonly MachineSummary[]): Column<Mach
   return [
     {
       label: "Machine",
-      value: (summary) => summary.machine?.name || "unknown",
+      value: (summary) => summary.machine?.name || UNKNOWN,
       link: (summary) => (summary.machine ? resultsFileUrl(`machines/machine-${summary.id}.json`) : null),
     },
     // Results from before machine files name their machine by its host name, which reads in full.

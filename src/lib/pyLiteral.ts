@@ -3,7 +3,7 @@
 // numbers, None, True and False. `slice(...)` calls are kept as their source text, which is what
 // nwb-benchmarks does too (it quotes them into strings before `ast.literal_eval`).
 
-export type PyValue = string | number | boolean | null | PyValue[] | PyDict;
+type PyValue = string | number | boolean | null | PyValue[] | PyDict;
 export interface PyDict {
   [key: string]: PyValue;
 }

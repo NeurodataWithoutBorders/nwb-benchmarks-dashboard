@@ -96,7 +96,14 @@ export function hoverText(heading: string, lines: { label: string; value: string
   ].join("<br>");
 }
 
-export function baseLayout(theme: ChartTheme, grid: GridLayout, showLegend: boolean): Layout {
+/** A figure's layout before its axes, with the parts the figure builders add to typed. */
+export interface BaseLayout extends Layout {
+  legend: Record<string, unknown>;
+  annotations: Record<string, unknown>[];
+  shapes: Record<string, unknown>[];
+}
+
+export function baseLayout(theme: ChartTheme, grid: GridLayout, showLegend: boolean): BaseLayout {
   return {
     height: grid.height,
     autosize: true,

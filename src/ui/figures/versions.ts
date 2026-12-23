@@ -5,7 +5,13 @@
 
 import type { Column } from "../../lib/tsv";
 import { formatG, formatSeconds } from "../../lib/format";
-import type { PerformanceAcrossVersions, VersionChange, VersionPanel, VersionPoint } from "../../lib/figures/versions";
+import {
+  CACHED_READ_SECONDS,
+  type PerformanceAcrossVersions,
+  type VersionChange,
+  type VersionPanel,
+  type VersionPoint,
+} from "../../lib/figures/versions";
 import { NETWORK_METRIC_LABELS, methodColor, methodLabel, methodLineStyle, methodMarker } from "../../lib/methods";
 import { axisNames, gridColumns, gridLayout, legendHeight } from "../charts/grid";
 import {
@@ -46,7 +52,7 @@ export function versionsFigure(
   { width, theme, letters }: FigureOptions,
 ): FigureSpec {
   const labels = new Map(figure.groups.map((group) => [group.key, plotText(group.label)]));
-  const categories = figure.groups.map((group) => labels.get(group.key) as string);
+  const categories = figure.groups.map((group) => plotText(group.label));
   const columns = gridColumns(width, figure.panels.length, MIN_PANEL_WIDTH);
   const longest = Math.max(...figure.groups.map((group) => group.label.length));
   // Long labels (environment labels; package versions are short) turn to fit.
@@ -66,7 +72,7 @@ export function versionsFigure(
     bottom: legendHeight(figure.methods.length, width),
   });
   const layout = baseLayout(theme, grid, true);
-  const annotations = layout.annotations as Record<string, unknown>[];
+  const { annotations } = layout;
   const shown = new Set<string>();
   const data: Trace[] = [];
   figure.panels.forEach((panel, index) => {
@@ -120,7 +126,7 @@ export function versionsFigure(
   return { data, layout };
 }
 
-export interface VersionsRow {
+interface VersionsRow {
   group: string;
   method: string;
   modality: string;
@@ -157,7 +163,7 @@ export const VERSIONS_COLUMNS: Column<VersionsRow>[] = [
   { label: "Std (s)", value: (row) => row.point.summary.std },
 ];
 
-export interface VersionChangeRow {
+interface VersionChangeRow {
   from: string;
   to: string;
   change: VersionChange;
@@ -198,5 +204,5 @@ export const VERSION_CHANGES_COLUMNS: Column<VersionChangeRow>[] = [
     label: `${PACKETS} change (%)`,
     value: (row) => row.change.networkPercentChange.total_traffic_in_number_of_web_packets,
   },
-  { label: "Both under 10 ms", value: (row) => row.change.cached },
+  { label: `Both under ${CACHED_READ_SECONDS * 1000} ms`, value: (row) => row.change.cached },
 ];

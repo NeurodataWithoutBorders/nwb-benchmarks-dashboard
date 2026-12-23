@@ -38,11 +38,11 @@ describe("performanceAcrossVersions", () => {
   });
 
   it("groups by a package's version instead of the environment", () => {
-    const figure = performanceAcrossVersions(everything, "time_remote_file_reading", "pkg-h5py");
+    const figure = performanceAcrossVersions(everything, "time_remote_file_reading", "h5py");
     expect(figure.groups.map((group) => group.label)).toEqual(["3.14.0", "3.16.0"]);
     const python = performanceAcrossVersions(everything, "time_remote_file_reading", "python");
     expect(python.groups.map((group) => group.label)).toEqual(["3.11.7", "3.13.5"]);
-    const absent = performanceAcrossVersions(everything, "time_remote_file_reading", "pkg-boto3");
+    const absent = performanceAcrossVersions(everything, "time_remote_file_reading", "boto3");
     expect(absent.groups.map((group) => group.label)).toEqual(["not installed"]);
   });
 
@@ -50,7 +50,7 @@ describe("performanceAcrossVersions", () => {
     const bundle = synthesizeMockBundle();
     for (const key of Object.keys(bundle)) if (key.startsWith("environments/")) delete bundle[key];
     const bare = applyFilters(readDatabase(bundle), ALL_DATA);
-    expect(performanceAcrossVersions(bare, "time_remote_file_reading", "pkg-h5py").groups[0].label).toBe("unknown");
+    expect(performanceAcrossVersions(bare, "time_remote_file_reading", "h5py").groups[0].label).toBe("unknown");
     expect(performanceAcrossVersions(bare, "time_remote_file_reading").groups[0].label).toBe(
       "unknown environment (test-a-)",
     );

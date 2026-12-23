@@ -58,7 +58,7 @@ export const PACKAGES_OF_INTEREST = [
  * dashboard reads older files too; their slice sizes are ranked apart from the current suite's. */
 export const CURRENT_RESULTS_FORMAT = "3.0.0";
 
-export interface ExcludedSample {
+interface ExcludedSample {
   machineId: string;
   /** As in the results file name, `YYYY-MM-DD-HH-MM-SS`. */
   timestamp: string;

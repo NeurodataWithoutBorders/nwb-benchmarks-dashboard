@@ -3,14 +3,14 @@
 // titles. Plotly places subplots by fractions of the figure, so everything is worked out in pixels
 // first and then converted.
 
-export interface Padding {
+interface Padding {
   top: number;
   right: number;
   bottom: number;
   left: number;
 }
 
-export interface GridOptions {
+interface GridOptions {
   /** The figure's width in pixels. */
   width: number;
   /** The height of each panel's plot area, in pixels. */

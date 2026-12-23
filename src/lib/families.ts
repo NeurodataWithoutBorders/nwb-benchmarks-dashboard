@@ -7,14 +7,14 @@ import { writeParams } from "./url";
 export type Family = "backend" | "pynwb";
 export type FamilyView = "all" | Family;
 
-export const FAMILY_VIEWS: [FamilyView, string][] = [
+const FAMILY_VIEWS: [FamilyView, string][] = [
   ["all", "All"],
   ["backend", "Backend"],
   ["pynwb", "PyNWB"],
 ];
 
 /** `?family=backend` or `?family=pynwb`; absent means all. */
-export const FAMILY_PARAM = "family";
+const FAMILY_PARAM = "family";
 
 export function isFamilyView(value: string | null): value is FamilyView {
   return FAMILY_VIEWS.some(([view]) => view === value);

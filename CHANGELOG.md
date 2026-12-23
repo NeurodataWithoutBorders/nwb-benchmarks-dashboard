@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.3
+
+#### 🏠 Internal
+
+- Gave each list and value that several parts of the code share a single definition, with no change to the page ([#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31))
+
 ## 0.7.2
 
 #### 🏠 Internal

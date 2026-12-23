@@ -3,8 +3,8 @@
 
 import type { Column } from "./tsv";
 import { PACKAGES_OF_INTEREST } from "./curation";
-import type { Database } from "./database";
-import { environmentGroupLabel, packageLabel } from "./environments";
+import { UNKNOWN, type Database } from "./database";
+import { HEADLINE_PACKAGES, environmentGroupLabel, packageLabel } from "./environments";
 import type { Dataset } from "./filters";
 import { compareVersions } from "./versions";
 
@@ -28,7 +28,7 @@ export interface EnvironmentSummary {
 }
 
 /** A software environment as its first selected run finds it, before counting its runs. */
-function summarize(db: Database, id: string, timestamp: string): EnvironmentSummary {
+function summaryOf(db: Database, id: string, timestamp: string): EnvironmentSummary {
   const group = db.environmentGroups.get(id);
   if (!group) {
     const date = timestamp.slice(0, 10);
@@ -63,20 +63,19 @@ export function selectedEnvironments(dataset: Dataset): EnvironmentSummary[] {
   for (const run of dataset.runs) {
     let summary = byId.get(run.environmentGroupId);
     if (!summary)
-      byId.set(run.environmentGroupId, (summary = summarize(dataset.db, run.environmentGroupId, run.timestamp)));
+      byId.set(run.environmentGroupId, (summary = summaryOf(dataset.db, run.environmentGroupId, run.timestamp)));
     summary.records++;
-    const system = dataset.db.machines.get(run.machineId)?.system ?? "unknown";
+    const system = dataset.db.machines.get(run.machineId)?.system ?? UNKNOWN;
     if (!summary.systems.includes(system)) summary.systems = [...summary.systems, system].sort();
   }
   return [...byId.values()].sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
 }
 
-/** Python, then the primary packages, PyNWB and HDMF first as the paper names an environment by them. */
+/** Python, then the primary packages, those the paper names an environment by first. */
 export const VERSION_KEYS = [
   "python",
-  "pynwb",
-  "hdmf",
-  ...PACKAGES_OF_INTEREST.filter((name) => name !== "pynwb" && name !== "hdmf"),
+  ...HEADLINE_PACKAGES,
+  ...PACKAGES_OF_INTEREST.filter((name) => !HEADLINE_PACKAGES.includes(name)),
 ];
 
 function versionOf(environment: EnvironmentSummary, key: string): string | null {
@@ -116,7 +115,7 @@ export function environmentColumns(environments: readonly EnvironmentSummary[]):
     { label: "Operating systems", value: (each) => each.systems.join(", ") },
     { label: "Files", value: (each) => each.files.length },
     ...VERSION_KEYS.map((key): Column<EnvironmentSummary> => ({
-      label: key === "python" ? "Python" : packageLabel(key),
+      label: packageLabel(key),
       value: (each) => versionOf(each, key),
       highlight: (each) => changed.get(each)?.has(key) ?? false,
       group: "Primary packages",
@@ -125,7 +124,7 @@ export function environmentColumns(environments: readonly EnvironmentSummary[]):
 }
 
 /** How a package changed from one environment to the other; `same` where it did not. */
-export type Change = "upgraded" | "downgraded" | "added" | "removed" | "changed" | "same";
+type Change = "upgraded" | "downgraded" | "added" | "removed" | "changed" | "same";
 
 /** The kinds of change, in the order the comparison counts them. */
 export const CHANGES: Exclude<Change, "same">[] = ["upgraded", "downgraded", "added", "removed", "changed"];
