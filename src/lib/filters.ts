@@ -133,10 +133,6 @@ export type FigureId = "rankings" | "traffic" | "versions" | "incremental";
  * environment the search names, or the search's own. */
 export type EnvironmentChoice = "dated" | "searched";
 
-export function isEnvironmentChoice(value: string): value is EnvironmentChoice {
-  return value === "dated" || value === "searched";
-}
-
 /** A selection with its environments replaced by the paper's dated ones. The manuscript's search names
  * its reference environment alone, and its comparisons across environments are this of it. */
 export function withDatedEnvironments(state: FilterState): FilterState {

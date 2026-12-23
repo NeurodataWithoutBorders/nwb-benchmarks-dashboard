@@ -175,6 +175,23 @@ describe("main.ts boot", () => {
     search("");
   });
 
+  it("sets every figure setting to the manuscript's, whatever the reader had chosen", () => {
+    const selects = [...document.querySelectorAll<HTMLSelectElement>(".settings-panel select")];
+    for (const select of selects) select.selectedIndex = select.options.length - 1;
+    el("manuscript-toggle").click();
+    expect(Object.fromEntries(selects.map((select) => [select.id, select.value]))).toEqual({
+      "rankings-scale": "paper",
+      "traffic-metric": "total_transfer_in_bytes",
+      "traffic-preload": "false",
+      "versions-benchmark": "time_remote_file_reading",
+      "versions-axis": "environment",
+      "versions-environments": "dated",
+      "incremental-scale": "log",
+      "incremental-environments": "dated",
+    });
+    el("manuscript-toggle").click();
+  });
+
   it("switches a figure between its plot and its table, and saves the table", () => {
     el<HTMLInputElement>("rankings-view-table").click();
     expect(el("rankings-plot").hidden).toBe(true);

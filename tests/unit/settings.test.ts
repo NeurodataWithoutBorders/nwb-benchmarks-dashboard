@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// A figure card's settings popup, against hand-built elements.
+// A figure card's settings and their popup, against hand-built elements.
 import { beforeEach, describe, expect, it } from "vitest";
-import { initSettings } from "../../src/ui/settings";
+import { createSetting, initSettings } from "../../src/ui/settings";
 
 let button: HTMLButtonElement;
 let panel: HTMLDivElement;
@@ -15,6 +15,46 @@ beforeEach(() => {
   outside = document.createElement("p");
   document.body.replaceChildren(button, panel, outside);
   initSettings(button, panel);
+});
+
+describe("a setting", () => {
+  it("offers its options, reads the one chosen as its own value, and goes back to the first", () => {
+    const select = document.createElement("select");
+    const preloaded = createSetting(
+      select,
+      [
+        [false, "Not preloaded"],
+        [true, "Preloaded"],
+      ],
+      false,
+    );
+    expect([...select.options].map((option) => [option.value, option.text])).toEqual([
+      ["false", "Not preloaded"],
+      ["true", "Preloaded"],
+    ]);
+    expect(preloaded.read()).toBe(false);
+    select.value = "true";
+    expect(preloaded.read()).toBe(true);
+    preloaded.reset();
+    expect(select.value).toBe("false");
+    expect(preloaded.read()).toBe(false);
+  });
+
+  it("takes values the markup names by an ID of theirs, and reads as it starts where none is chosen", () => {
+    const axes = [{ id: "a" }, { id: "b" }];
+    const select = document.createElement("select");
+    const axis = createSetting(
+      select,
+      axes.map((each) => [each, each.id.toUpperCase()]),
+      axes[1],
+      (each) => each.id,
+    );
+    expect(axis.read()).toBe(axes[1]);
+    select.value = "a";
+    expect(axis.read()).toBe(axes[0]);
+    select.selectedIndex = -1;
+    expect(axis.read()).toBe(axes[1]);
+  });
 });
 
 describe("the settings popup", () => {
