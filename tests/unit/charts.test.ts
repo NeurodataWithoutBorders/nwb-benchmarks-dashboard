@@ -2,7 +2,7 @@
 // The Plotly layer: the subplot grid, the theme's colors, and the wrapper with usage-page's modebar.
 import Plotly from "plotly.js-cartesian-dist-min";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { axisNames, gridLayout, legendHeight, legendWidth, modebarRoom } from "../../src/ui/charts/grid";
+import { axisNames, gridColumns, gridLayout, legendHeight, legendWidth, modebarRoom } from "../../src/ui/charts/grid";
 import {
   clearFigure,
   drawFigure,
@@ -19,6 +19,16 @@ import { lastPlot, plotCount } from "./helpers/plotly";
 
 describe("the subplot grid", () => {
   const padding = { top: 30, right: 10, bottom: 50, left: 60 };
+
+  it.each([
+    [1000, 3, 3],
+    [1000, 2, 2],
+    [650, 3, 2],
+    [250, 3, 1],
+    [1000, 0, 1],
+  ])("at %s pixels, puts %s panels at least 300 pixels wide in %s columns", (width, count, columns) => {
+    expect(gridColumns(width, count, 300)).toBe(columns);
+  });
 
   it("fits as many columns as the width allows, rows as tall as their tallest panel", () => {
     const grid = gridLayout({ width: 1000, panelHeights: [100, 200, 150], minPanelWidth: 300, padding, bottom: 40 });

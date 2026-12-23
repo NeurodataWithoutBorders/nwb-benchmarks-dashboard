@@ -15,7 +15,15 @@ import {
   methodMarker,
 } from "../../lib/methods";
 import { extent } from "../../lib/scale";
-import { axisNames, gridLayout, legendHeight, legendWidth, type Domain, type GridLayout } from "../charts/grid";
+import {
+  axisNames,
+  gridColumns,
+  gridLayout,
+  legendHeight,
+  legendWidth,
+  type Domain,
+  type GridLayout,
+} from "../charts/grid";
 import {
   axis,
   baseLayout,
@@ -63,6 +71,7 @@ function pointHover(heading: string, point: TrafficPoint, metric: string): strin
   return hoverText(heading, lines);
 }
 
+const MIN_PANEL_WIDTH = 340;
 const PADDING = { top: 34, right: 14, bottom: 48, left: 62 };
 /** From this width on, the legend stands beside the panels, for all of them, rather than under them. */
 const SIDE_LEGEND_MIN_WIDTH = 760;
@@ -175,7 +184,7 @@ function methodTrace(
 
 /** The panels' cells, worked out before the grid so each panel's height can follow its width. */
 function panelHeight(width: number, count: number): number {
-  const columns = Math.max(1, Math.min(count, Math.floor(width / 340)));
+  const columns = gridColumns(width, count, MIN_PANEL_WIDTH);
   const plotWidth = width / columns - PADDING.left - PADDING.right;
   return Math.round(Math.min(360, Math.max(240, plotWidth * 0.78)));
 }
@@ -266,7 +275,7 @@ export function trafficFigure(
   const grid = gridLayout({
     width,
     panelHeights: titles.map(() => panelHeight(width - right, titles.length)),
-    minPanelWidth: 340,
+    minPanelWidth: MIN_PANEL_WIDTH,
     padding: PADDING,
     bottom: beside ? 8 : legendHeight(legendLabels.length, width),
     right,

@@ -18,24 +18,19 @@ import {
 import { packageLabel } from "../lib/environments";
 import type { Dataset } from "../lib/filters";
 import type { EnvironmentsElements } from "./elements";
+import { setNote } from "./notes";
+import { fillSelect } from "./select";
 import { downloadTsv, fillTable } from "./table";
-
-function setNote(note: HTMLElement, text: string | null): void {
-  note.hidden = text === null;
-  note.textContent = text ?? "";
-}
 
 /** Fills a select with the environments, newest first, keeping its choice where it is still among them. */
 function fillChoices(select: HTMLSelectElement, environments: readonly EnvironmentSummary[], fallback: string): void {
   const keep = environments.some((each) => each.id === select.value) ? select.value : fallback;
-  select.replaceChildren(
-    ...[...environments].reverse().map((each) => {
-      const option = h("option", null, each.name);
-      option.value = each.id;
-      return option;
-    }),
+  const newestFirst = [...environments].reverse();
+  fillSelect(
+    select,
+    newestFirst.map((each) => [each.id, each.name]),
+    keep,
   );
-  select.value = keep;
 }
 
 const CHANGE_MARKS: Record<PackageDifference["change"], string> = {

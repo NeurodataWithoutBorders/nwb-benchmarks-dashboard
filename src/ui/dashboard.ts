@@ -5,6 +5,7 @@
 // the toggle shows as on and the panels are lettered.
 
 import { h } from "@brain-bbqs/ui";
+import { errorMessage } from "@brain-bbqs/utils";
 import type { Column } from "../lib/tsv";
 import { latestRunDate, type Database } from "../lib/database";
 import { familyFromSearch, familySearch, isFamilyView, showsFamily, type FamilyView } from "../lib/families";
@@ -47,7 +48,9 @@ import {
   versionsFigure,
   versionsRows,
 } from "./figures/versions";
+import { setNote } from "./notes";
 import { initSearch } from "./search";
+import { fillSelect } from "./select";
 import { initSettings } from "./settings";
 import { downloadTsv, fillTable } from "./table";
 
@@ -67,22 +70,6 @@ const TOTAL_PAGES: Partial<Record<keyof Totals, [Page, string]>> = {
   machines: ["machines", "Show these machines"],
   environments: ["environments", "Show these software environments"],
 };
-
-function fillSelect(select: HTMLSelectElement, options: [string, string][], value: string): void {
-  select.replaceChildren(
-    ...options.map(([optionValue, label]) => {
-      const option = h("option", null, label);
-      option.value = optionValue;
-      return option;
-    }),
-  );
-  select.value = value;
-}
-
-function setNote(note: HTMLElement, text: string | null): void {
-  note.hidden = text === null;
-  note.textContent = text ?? "";
-}
 
 /** The width to lay a card's figure out at, with a fallback where layout is unavailable (tests). */
 function figureWidth(card: FigureCardElements): number {
@@ -310,7 +297,7 @@ export function createDashboard(
     } catch (error) {
       console.error(error);
       clearFigure(card.plot);
-      setNote(card.note, `This figure could not be drawn: ${error instanceof Error ? error.message : String(error)}`);
+      setNote(card.note, `This figure could not be drawn: ${errorMessage(error)}`);
     }
   }
 
@@ -495,10 +482,7 @@ export function createDashboard(
         show(loaded);
       })
       .catch((error: unknown) => {
-        setNote(
-          els.summary.note,
-          `The results could not be refreshed: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        setNote(els.summary.note, `The results could not be refreshed: ${errorMessage(error)}`);
       })
       .finally(() => {
         button.disabled = false;

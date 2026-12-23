@@ -1,5 +1,6 @@
 import "./style.css";
 import { initThemeToggle, renderVersion } from "@brain-bbqs/ui";
+import { errorMessage } from "@brain-bbqs/utils";
 import { BundleError, RESULTS_BUNDLE_URL, decodeBundle, fetchBundleBytes } from "./lib/bundle";
 import { digestOf, readStoredBundle, storeBundle, type StoredBundle } from "./lib/bundleCache";
 import { readDatabase, type Bundle, type Database } from "./lib/database";
@@ -36,10 +37,10 @@ const storage: CacheStorage | undefined = !faked && "caches" in window ? window.
 const loader = createLoader(els);
 let current: AbortController | null = null;
 
-function errorMessage(error: unknown): string {
-  if (error instanceof BundleError) return error.message;
+/** Why a load failed. A fetch that never reached the server fails with a TypeError in the browser's own words. */
+function loadErrorMessage(error: unknown): string {
   if (error instanceof TypeError) return "The results server could not be reached. Check the connection and try again.";
-  return error instanceof Error ? error.message : String(error);
+  return errorMessage(error);
 }
 
 /** Under a `?test` injection, its stand-in for the published bundle, at this one point. */
@@ -86,7 +87,7 @@ async function refresh(): Promise<Database> {
     if (faked) return readDatabase(await fakeBundle());
     return readDatabase(await download({ fresh: true }));
   } catch (error) {
-    throw new Error(errorMessage(error), { cause: error });
+    throw new Error(loadErrorMessage(error), { cause: error });
   }
 }
 
@@ -157,7 +158,7 @@ async function load(): Promise<void> {
     if (controller.signal.aborted) return;
     els.dashboard.hidden = true;
     els.loadCard.hidden = false;
-    loader.failed(errorMessage(error));
+    loader.failed(loadErrorMessage(error));
   }
 }
 

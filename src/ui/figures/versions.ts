@@ -7,7 +7,7 @@ import type { Column } from "../../lib/tsv";
 import { formatG, formatSeconds } from "../../lib/format";
 import type { PerformanceAcrossVersions, VersionChange, VersionPanel, VersionPoint } from "../../lib/figures/versions";
 import { NETWORK_METRIC_LABELS, methodColor, methodLabel, methodLineStyle, methodMarker } from "../../lib/methods";
-import { axisNames, gridLayout, legendHeight } from "../charts/grid";
+import { axisNames, gridColumns, gridLayout, legendHeight } from "../charts/grid";
 import {
   axis,
   baseLayout,
@@ -21,6 +21,8 @@ import {
   type FigureSpec,
   type Trace,
 } from "../charts/plot";
+
+const MIN_PANEL_WIDTH = 320;
 
 function panelTitle(panel: VersionPanel): string {
   if (panel.preloaded === null) return panel.modality;
@@ -45,8 +47,7 @@ export function versionsFigure(
 ): FigureSpec {
   const labels = new Map(figure.groups.map((group) => [group.key, plotText(group.label)]));
   const categories = figure.groups.map((group) => labels.get(group.key) as string);
-  const count = figure.panels.length;
-  const columns = Math.max(1, Math.min(count, Math.floor(width / 320)));
+  const columns = gridColumns(width, figure.panels.length, MIN_PANEL_WIDTH);
   const longest = Math.max(...figure.groups.map((group) => group.label.length));
   // Long labels (environment labels; package versions are short) turn to fit.
   const slanted = longest * 6.5 > (width / columns - 90) / Math.max(1, figure.groups.length);
@@ -60,7 +61,7 @@ export function versionsFigure(
   const grid = gridLayout({
     width,
     panelHeights: figure.panels.map(() => Math.round(Math.min(320, Math.max(220, plotWidth * 0.62)))),
-    minPanelWidth: 320,
+    minPanelWidth: MIN_PANEL_WIDTH,
     padding,
     bottom: legendHeight(figure.methods.length, width),
   });

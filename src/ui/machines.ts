@@ -3,6 +3,7 @@
 import type { Dataset } from "../lib/filters";
 import { machineColumns, selectedMachines } from "../lib/machineDetails";
 import type { MachinesElements } from "./elements";
+import { setNote } from "./notes";
 import { downloadTsv, fillTable } from "./table";
 
 export function createMachinesPage(els: MachinesElements): { render: (data: Dataset) => void } {
@@ -12,8 +13,7 @@ export function createMachinesPage(els: MachinesElements): { render: (data: Data
     fillTable(els.table, columns, machines);
     els.tsvBtn.disabled = machines.length === 0;
     els.tsvBtn.onclick = () => downloadTsv("machines.tsv", columns, machines);
-    els.note.hidden = machines.length > 0;
-    els.note.textContent = machines.length ? "" : "No records match the search.";
+    setNote(els.note, machines.length ? null : "No records match the search.");
   }
 
   return { render };

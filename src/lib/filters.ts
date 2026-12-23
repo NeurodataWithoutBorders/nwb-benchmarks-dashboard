@@ -16,6 +16,7 @@ import {
 } from "./curation";
 import { machineLabel, type Database, type Run, type Sample } from "./database";
 import { environmentGroupLabel } from "./environments";
+import { writeParams } from "./url";
 import { compareVersions, isAtLeast } from "./versions";
 
 export interface FacetDefinition {
@@ -343,11 +344,6 @@ export const MANUSCRIPT_PARAM = "manuscript";
 export function isManuscriptSearch(search: string): boolean {
   const params = new URLSearchParams(search);
   return params.has(MANUSCRIPT_PARAM) && params.get(MANUSCRIPT_PARAM) !== "false";
-}
-
-function writeParams(params: URLSearchParams): string {
-  const text = params.toString().replace(/=(?=&|$)/g, "");
-  return text ? `?${text}` : "";
 }
 
 /** Writes the search into a copy of `search`, keeping params it does not own (such as `test`), led by
