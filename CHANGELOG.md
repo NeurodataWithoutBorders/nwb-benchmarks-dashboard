@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.15
+
+#### 🐛 Bug Fix
+
+- The network traffic table and its download now name the slicing task as the heat maps do ([#46](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/46))
+
 ## 0.7.14
 
 #### 🐛 Bug Fix

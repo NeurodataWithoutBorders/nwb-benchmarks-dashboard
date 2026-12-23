@@ -20,8 +20,8 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38), [NV-3](#nv-3) in [#44](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/44), and part of [NV-4](#nv-4) in [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40) and [#41](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/41).
-The six items still open are under [Needs verification](#needs-verification).
+The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38), [NV-3](#nv-3) in [#44](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/44), [NV-8](#nv-8) in [#46](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/46), and part of [NV-4](#nv-4) in [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40) and [#41](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/41).
+The five items still open are under [Needs verification](#needs-verification).
 
 No security-sensitive findings were withheld.
 
@@ -777,16 +777,18 @@ None: this is the first review of this repository.
 
 </details>
 
-#### NV-8: The same task under two spellings, and contact links for another project <a id="nv-8"></a>
+#### NV-8: The same task under two spellings, and contact links for another project (`APPLIED`) <a id="nv-8"></a>
 
 <details>
-<summary>Decide: one spelling for the slicing task, and this project's own contact links</summary>
+<summary>Decided: the heat maps' spelling, and no contact links</summary>
 
 - **Location**: `src/lib/figures/rankings.ts:82`, `:89` ("Remote Slicing - Not Preloaded", "Remote Slicing - Preloaded") against `src/ui/figures/traffic.ts:432` ("Remote slicing - not preloaded"); `.github/ISSUE_TEMPLATE/config.yml:3-8`.
 - **Observation**: the "Task" column of two tables, and of their TSV downloads, names the same task with different capitals.
   The issue chooser offers "Contact EMBER" and the BBQS helpdesk on a repository about NWB benchmarks.
 - **Why it is not a quality change**: visible text and downloaded files change, and the links are a product decision.
 - **What a maintainer would need to decide**: one constant for the titles, and which contacts this project wants.
+- **Applied**: `src/lib/figures/tasks.ts` now names every task, spelled as the paper's heat maps title them, so the traffic table and its download say "Remote Slicing - Not Preloaded" too.
+  Both contact links are gone, which leaves the issue chooser with this project's two forms.
 
 </details>
 
@@ -836,7 +838,7 @@ All six are applied, which leaves 828 unit tests in 48 files, coverage of 99.56%
 
 Independent of the order (applied): [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story, and the type of the loader it now calls).
 
-Not scheduled: the six items still open under [Needs verification](#needs-verification), which need a decision first.
+Not scheduled: the five items still open under [Needs verification](#needs-verification), which need a decision first.
 [NV-4](#nv-4) is the one with a clock on it.
 
 </details>
