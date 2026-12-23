@@ -1,7 +1,7 @@
 # Agent instructions
 
-Setting up a new app from this template is the `setup-web-app` skill's job, and it is more specific than this file.
-Read it first.
+This app was set up from [`brain-bbqs/web-app-template`](https://github.com/brain-bbqs/web-app-template), "the template" below, and this file came with it.
+Setting up another app is the job of the template's `setup-web-app` skill, which this repository does not carry.
 
 ## What belongs in an app repository
 
@@ -26,7 +26,8 @@ They are published to npm as `@brain-bbqs/config`, `@brain-bbqs/utils`, `@brain-
 - Only when neither a package nor a sibling has it is it this app's own to write.
 
 The template already builds its tooling on `@brain-bbqs/config`, takes its size formatter from `@brain-bbqs/utils`, its stylesheet (theme tokens, page defaults, header, footer, controls and the What's New modal) from `@brain-bbqs/ui`, its Playwright viewport, overflow and theme-seeding helpers from `@brain-bbqs/test-utils/playwright`, and its unit-test boot harness and id contract (`createMainHarness`, `expectIdContract`) from `@brain-bbqs/test-utils/vitest`.
-Its shell behaviour comes from `@brain-bbqs/ui` too: `initThemeToggle` flips and stores the theme under the app's `THEME_KEY`, `renderVersion` fills the footer's version stamp, `getShellElements`, `getWhatsNewElements` and `required` back the lookups in `src/ui/elements.ts`, `initWhatsNew` renders `CHANGELOG.md` into the What's New modal and opens it from the footer link or at `#changelog`, and `bindDropzone` with `showDropzoneReject` does the dropzone's drag, click and pick plumbing, leaving `src/ui/dropzone.ts` to say what a drop or a pick means.
+Its shell behaviour comes from `@brain-bbqs/ui` too: `initThemeToggle` flips and stores the theme under the app's `THEME_KEY`, `renderVersion` fills the footer's version stamp, and `getShellElements` and `required` back the lookups in `src/ui/elements.ts`.
+The template's What's New modal (`getWhatsNewElements`, `initWhatsNew`) and dropzone (`bindDropzone`, `showDropzoneReject`, `src/ui/dropzone.ts`) are not in this app.
 The other packages are being adopted app by app in the order `docs/ADOPTION.md` there gives, so a sibling may still carry a local copy of something a package now provides: follow the package, not the copy.
 
 ## Skills installed from con/skills
@@ -63,7 +64,7 @@ Name the rule, and give just enough of the failure to show why the rule exists.
   Not why, not how, not the reasoning behind it, which belong in the code comments and the PR.
   Prefer a single entry per PR, describing the change as a whole at the level someone using the app would notice; follow-up commits on the same PR should usually revise that entry rather than add another.
 - Never mention `?test` live test injections (or any other debug-only URL override) in `CHANGELOG.md` entries.
-  The changelog is user-facing (it feeds the "What's New" modal); those are developer tooling documented in `docs/README.md` instead.
+  The changelog is user-facing (in the template it feeds the "What's New" modal); those are developer tooling documented in `docs/README.md` instead.
   If a change mixes user-facing behavior with `?test` tooling, describe only the user-facing part in the changelog entry.
 - PR titles should be human-readable and in the past tense; they should NOT use conventional commit style.
 - Keep PR descriptions as short and concise as possible: the fewest words that describe the change accurately.

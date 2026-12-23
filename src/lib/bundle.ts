@@ -1,6 +1,6 @@
 // Where the results come from: the bundle nwb-benchmarks-results publishes on its `dist` branch
 // (every JSON file of the repository, keyed by path, minified and gzipped), fetched straight from
-// GitHub, or a copy of it the reader drops in.
+// GitHub.
 
 import type { Bundle } from "./database";
 

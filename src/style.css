@@ -622,7 +622,6 @@
   font-size: 0.85rem;
 }
 
-/* The Plot | Table switch, after dandi/usage-page's radio toggle. */
 /* The page's Backend / PyNWB switch, between the search and the figures. */
 .family-switch {
   display: flex;
@@ -638,6 +637,7 @@
   color: var(--muted);
 }
 
+/* A radio toggle, after dandi/usage-page's: the switch above and each card's Plot | Table switch. */
 .radio-toggle {
   display: inline-flex;
   flex-wrap: wrap;

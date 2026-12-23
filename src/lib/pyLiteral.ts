@@ -153,10 +153,6 @@ export function parsePyLiteral(text: string): PyValue {
   return new Parser(text).parse();
 }
 
-/**
- * Reads a parameter case key the way nwb-benchmarks' `Results.parse_parameter_case` does: a dict
- * as is, and the bare tuple older results used as `{https_url: <first item>}`.
- */
 /** What results files before format 3.0.0 recorded a case's parameters as, by position. */
 const POSITIONAL_PARAMETERS = ["https_url", "object_name", "slice_range"];
 
@@ -177,6 +173,11 @@ function positionalCase(values: PyValue[]): PyDict {
   return parameters;
 }
 
+/**
+ * Reads a parameter case key: a dict as it is, and the tuple older results used by position, where
+ * nwb-benchmarks' `Results.parse_parameter_case` keeps only the first item, as `https_url`. A bare string
+ * gives its first character, as indexing it does there.
+ */
 export function parseParameterCase(text: string): PyDict {
   const value = parsePyLiteral(text);
   if (isPyDict(value)) return value;

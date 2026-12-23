@@ -52,7 +52,7 @@ export interface Run {
   commitHash: string;
   /** The environment the run counts under, among those with identical package lists. */
   environmentId: string;
-  /** The group of environments with the same Python and benchmarked libraries (environments.ts). */
+  /** The group that environment belongs to (environments.ts), which holds only files with identical package lists. */
   environmentGroupId: string;
   machineId: string;
   databaseVersion: string;

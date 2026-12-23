@@ -1,5 +1,5 @@
-// The dashboard once results are loaded: the summary, the search, and one of two pages, the four figure
-// cards or (at `?view=environments`) the software environments, each recomputed from the filtered data
+// The dashboard once results are loaded: the summary, the search, and the page the URL names (pages.ts), the
+// four figure cards, the machines or the software environments, each recomputed from the filtered data
 // whenever the search or its own controls change. The manuscript's figures are a search like any other,
 // which the header's toggle sets (and the old `?manuscript` link leads to); while the search is that one,
 // the toggle shows as on and the panels are lettered.

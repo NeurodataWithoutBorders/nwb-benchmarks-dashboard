@@ -40,7 +40,8 @@ OTHER_MACHINE_ID = "7143ac57434caee3a699fea97be5855842f2e0b7"
 # environment, one file-open and one slicing run of the two older
 # environments (for the performance-over-versions figure), one round of the 2026-10-07
 # environment that carries a curated exclusion and the incremental slicing benchmark, and one
-# incremental slicing run recorded under that environment's re-hashed ID (EQUIVALENT_ENVIRONMENT_IDS).
+# incremental slicing run recorded under that environment's re-hashed ID, which counts as the same
+# environment (src/lib/environments.ts).
 FIXTURE_RESULT_TIMESTAMPS = {
     "052cb4d925793bbbc270d9384a60bc24023025b7": None,
     "9e225115ea6c99b60d419454a9457bb5db93c7b7": ["2025-11-20-19-31-41", "2025-11-21-10-03-37"],

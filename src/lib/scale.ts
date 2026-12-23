@@ -80,7 +80,7 @@ export function logScale(domain: [number, number], range: [number, number]): Sca
   return scale;
 }
 
-/** The [min, max] of the finite (and, for a log axis, positive) values, padded by `factor`. */
+/** The [min, max] of the finite (and, for a log axis, positive) values, padded by `pad`. */
 export function extent(values: readonly number[], { log = false, pad = 0.05 } = {}): [number, number] | null {
   const kept = values.filter((value) => Number.isFinite(value) && (!log || value > 0));
   if (kept.length === 0) return null;
