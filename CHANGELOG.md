@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.4
+
+#### 🏠 Internal
+
+- Made the build check the lists of line styles, markers, file formats, modalities and result families for missing entries, with no change to the page ([#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32))
+
 ## 0.7.3
 
 #### 🏠 Internal

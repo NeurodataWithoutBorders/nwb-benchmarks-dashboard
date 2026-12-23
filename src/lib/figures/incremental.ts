@@ -11,6 +11,7 @@ import {
   methodLabel,
   methodLineStyle,
   orderMethods,
+  type FormatFamily,
   type LineStyle,
 } from "../methods";
 import { groupBy, mean, median } from "../stats";
@@ -29,7 +30,7 @@ interface IncrementalCurve {
   label: string;
   method: string;
   accessMode: "local" | "remote";
-  formatFamily: string;
+  formatFamily: FormatFamily;
   color: string;
   lineStyle: LineStyle;
   /** The mean download time added to every point (0 for streaming without one). */
@@ -79,6 +80,7 @@ export function incrementalSlicing(dataset: Dataset): IncrementalPanel[] {
         ? "local"
         : "remote";
       const method = row.clean.replace("hdf5 pynwb lindi", "lindi pynwb");
+      const formatFamily: FormatFamily = method.startsWith("zarr") ? "zarr" : "hdf5";
       // Local reads need the whole file downloaded first; LINDI downloads its JSON reference file
       // outside the timed region. Other streaming methods need no download.
       const match = accessMode === "local" ? method : method === "lindi pynwb" ? method : null;
@@ -89,7 +91,7 @@ export function incrementalSlicing(dataset: Dataset): IncrementalPanel[] {
         {
           modality: row.modality as Modality,
           accessMode,
-          formatFamily: method.startsWith("zarr") ? "zarr" : "hdf5",
+          formatFamily,
           method,
           sliceIndex: row.valueIndex,
           value: row.value,
@@ -132,7 +134,7 @@ export function incrementalSlicing(dataset: Dataset): IncrementalPanel[] {
           rows.filter((row) => row.modality === modality && row.accessMode === "local" && row.formatFamily === key[2]),
         );
         return {
-          label: `${FORMAT_FAMILY_LABELS[key[2]] ?? key[2]} download + local`,
+          label: `${FORMAT_FAMILY_LABELS[key[2]]} download + local`,
           method: key[3],
           accessMode: "local",
           formatFamily: key[2],
@@ -178,7 +180,7 @@ export interface IncrementalOverview {
   label: string;
   method: string;
   accessMode: "local" | "remote";
-  formatFamily: string;
+  formatFamily: FormatFamily;
   runs: number;
   slices: number;
   downloadTime: number;

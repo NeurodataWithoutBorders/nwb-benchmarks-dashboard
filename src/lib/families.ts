@@ -4,20 +4,21 @@
 
 import { writeParams } from "./url";
 
-export type Family = "backend" | "pynwb";
-export type FamilyView = "all" | Family;
+/** Every family, in the order the figures show them. */
+export const FAMILIES = ["backend", "pynwb"] as const;
 
-const FAMILY_VIEWS: [FamilyView, string][] = [
-  ["all", "All"],
-  ["backend", "Backend"],
-  ["pynwb", "PyNWB"],
-];
+export type Family = (typeof FAMILIES)[number];
+
+/** The switch's choices: every family together, or one. */
+export const FAMILY_VIEWS = ["all", ...FAMILIES] as const;
+
+export type FamilyView = (typeof FAMILY_VIEWS)[number];
 
 /** `?family=backend` or `?family=pynwb`; absent means all. */
 const FAMILY_PARAM = "family";
 
 export function isFamilyView(value: string | null): value is FamilyView {
-  return FAMILY_VIEWS.some(([view]) => view === value);
+  return FAMILY_VIEWS.some((view) => view === value);
 }
 
 export function familyFromSearch(search: string): FamilyView {

@@ -37,7 +37,6 @@
   /* Download + local read, by file format. */
   --download-hdf5: #006d2c;
   --download-zarr: #a50f15;
-  --download-other: #08519c;
 
   /* The heatmap's sequential ramp, low to high runtime. */
   --heat-0: #fff7ec;
@@ -80,7 +79,6 @@
     --method-other-6: #a8dc85;
     --download-hdf5: #41ab5d;
     --download-zarr: #ef3b2c;
-    --download-other: #4292c6;
     --heat-0: #2a2320;
     --heat-1: #6e3416;
     --heat-2: #b4471c;
@@ -115,7 +113,6 @@
   --method-other-6: #a8dc85;
   --download-hdf5: #41ab5d;
   --download-zarr: #ef3b2c;
-  --download-other: #4292c6;
   --heat-0: #2a2320;
   --heat-1: #6e3416;
   --heat-2: #b4471c;

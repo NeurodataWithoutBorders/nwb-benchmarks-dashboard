@@ -5,8 +5,10 @@
 
 import type { PyDict } from "./pyLiteral";
 
-export type Modality = "Ecephys" | "Ophys" | "Icephys";
-export const MODALITY_ORDER: Modality[] = ["Ecephys", "Ophys", "Icephys"];
+/** Every modality, in the order the figures show them. */
+export const MODALITY_ORDER = ["Ecephys", "Ophys", "Icephys"] as const;
+
+export type Modality = (typeof MODALITY_ORDER)[number];
 
 /** The name-derived fields of one benchmark, independent of its parameter case. */
 interface BenchmarkNameParts {
@@ -74,9 +76,7 @@ export function benchmarkNameParts(benchmarkName: string): BenchmarkNameParts {
 
 /** The modality a parameter case name starts with, or null. */
 export function modalityOf(parameterCaseName: string | null): Modality | null {
-  if (parameterCaseName === null) return null;
-  const match = /^(Ophys|Ecephys|Icephys)/.exec(parameterCaseName);
-  return match ? (match[1] as Modality) : null;
+  return MODALITY_ORDER.find((modality) => parameterCaseName?.startsWith(modality)) ?? null;
 }
 
 /** The stop of the first slice of a case's `slice_range`, which ranks its slice size. */
