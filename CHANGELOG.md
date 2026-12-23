@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.11
+
+#### 🏠 Internal
+
+- Updated the development tools, which clears 17 of their 19 security advisories, with no change to the page ([#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39))
+
 ## 0.7.10
 
 #### 🏠 Internal
