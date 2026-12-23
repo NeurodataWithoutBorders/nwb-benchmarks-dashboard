@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.8
+
+#### 🏠 Internal
+
+- Split the benchmarks page's code out of the dashboard's, with no change to the page ([#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36))
+
 ## 0.7.7
 
 #### 🏠 Internal

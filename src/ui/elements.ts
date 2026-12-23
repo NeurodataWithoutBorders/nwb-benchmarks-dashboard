@@ -2,6 +2,7 @@
 // registered here, so a renamed or dropped element fails on import (and in the boot smoke test)
 // rather than as a null dereference somewhere down the page.
 import { getShellElements, required } from "@brain-bbqs/ui";
+import type { FigureId } from "../lib/filters";
 
 /** The shell's theme toggle and version stamp, looked up by @brain-bbqs/ui (no account menu here). */
 export function getShell() {
@@ -114,5 +115,6 @@ export function getElements() {
 }
 
 export type AppElements = ReturnType<typeof getElements>;
+export type BenchmarksElements = Pick<AppElements, FigureId>;
 export type EnvironmentsElements = AppElements["environments"];
 export type MachinesElements = AppElements["machines"];

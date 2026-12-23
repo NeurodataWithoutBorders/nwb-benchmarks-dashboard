@@ -239,13 +239,13 @@ describe("main.ts boot", () => {
     expect(el("versions-changes-view").hidden).toBe(true);
   });
 
-  it("redraws a figure when its width changes", () => {
-    const observer = resizeObservers.instances[0] as unknown as { callback: ResizeObserverCallback };
-    const plot = el("rankings-plot");
+  it.each(["rankings", "traffic", "versions", "incremental"])("redraws the %s figure when its width changes", (id) => {
+    const [observer] = resizeObservers.instances;
+    const plot = el(`${id}-plot`);
+    // As in a browser, only an element the page observes is reported.
     const resize = (width: number): void =>
-      observer.callback(
-        [{ target: plot, contentRect: { width } } as unknown as ResizeObserverEntry],
-        observer as never,
+      observer.fire(
+        observer.observed.filter((each) => each === plot).map((target) => ({ target, contentRect: { width } })),
       );
     resize(500);
     const before = plotCount(plot);
