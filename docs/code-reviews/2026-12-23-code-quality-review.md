@@ -20,8 +20,8 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38), and part of [NV-4](#nv-4) in [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40) and [#41](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/41).
-The seven items still open are under [Needs verification](#needs-verification).
+The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38), [NV-3](#nv-3) in [#44](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/44), and part of [NV-4](#nv-4) in [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40) and [#41](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/41).
+The six items still open are under [Needs verification](#needs-verification).
 
 No security-sensitive findings were withheld.
 
@@ -669,10 +669,10 @@ None: this is the first review of this repository.
 
 </details>
 
-#### NV-3: 55 TypeScript files are outside every tsconfig <a id="nv-3"></a>
+#### NV-3: 55 TypeScript files are outside every tsconfig (`APPLIED`) <a id="nv-3"></a>
 
 <details>
-<summary>Decide: type-check tests and stories (4 errors today)</summary>
+<summary>Decided: type-check tests and stories with the app</summary>
 
 - **Location**: `configs/tsconfig.json:6-14` (`include`); by design in the shared ESLint configuration, whose type-aware rules cover `src/**` and `configs/**` only.
 - **Observation**: `tsc --listFilesOnly -p configs/tsconfig.json` lists 45 files of `src/` and 6 of `configs/`.
@@ -683,6 +683,8 @@ None: this is the first review of this repository.
 - **Why it is not a quality change**: including them widens what `npm run typecheck` and CI enforce.
 - **What a maintainer would need to decide**: add a second tsconfig for tests and stories (with `types: ["vite/client", "node"]`, which keeps Node's types out of `src/`), fix the four errors, and ideally do it in the template.
   Until then a rename in `src/` reaches the tests unchecked, which is why the findings above say what the tests pin.
+- **Applied** by adding `../tests` and `../stories` to the `include` of `configs/tsconfig.json`, which editors read as well, and fixing the four errors.
+  A second tsconfig would not have kept Node's types out of `src/`: the build configs, checked together with it, import Vite, which brings them in already.
 
 </details>
 
@@ -834,7 +836,7 @@ All six are applied, which leaves 828 unit tests in 48 files, coverage of 99.56%
 
 Independent of the order (applied): [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story, and the type of the loader it now calls).
 
-Not scheduled: the seven items still open under [Needs verification](#needs-verification), which need a decision first.
+Not scheduled: the six items still open under [Needs verification](#needs-verification), which need a decision first.
 [NV-4](#nv-4) is the one with a clock on it.
 
 </details>
