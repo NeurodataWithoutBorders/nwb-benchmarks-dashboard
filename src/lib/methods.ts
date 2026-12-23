@@ -4,18 +4,40 @@
 
 import type { Modality } from "./benchmarkNames";
 
-const DEFAULT_BENCHMARK_LABELS: [string, string][] = [
-  ["hdf5 h5py remfile no cache", "HDF5 remfile"],
-  ["hdf5 h5py remfile with cache", "HDF5 remfile cache"],
-  ["hdf5 h5py fsspec https no cache", "HDF5 fsspec HTTPS"],
-  ["hdf5 h5py fsspec https with cache", "HDF5 fsspec HTTPS cache"],
-  ["hdf5 h5py fsspec s3 no cache", "HDF5 fsspec S3"],
-  ["hdf5 h5py fsspec s3 with cache", "HDF5 fsspec S3 cache"],
-  ["hdf5 h5py ros3", "HDF5 ROS3"],
-  ["lindi h5py", "LINDI"],
-  ["zarr s3", "Zarr"],
-  ["zarr s3 force no consolidated", "Zarr unconsol."],
-];
+export type LineStyle = "solid" | "dashdot" | "dashed";
+export type MarkerShape = "circle" | "square" | "triangle";
+
+interface AccessMethod {
+  /** What the results call opening a file with its backend library (h5py or zarr-python). */
+  name: string;
+  label: string;
+  /** The token its color is declared under. */
+  token: string;
+  /** Solid if left out. */
+  lineStyle?: LineStyle;
+}
+
+/** Every access method, in the figures' fixed order. */
+const METHODS = [
+  { name: "hdf5 h5py remfile no cache", label: "HDF5 remfile", token: "--method-remfile" },
+  { name: "hdf5 h5py remfile with cache", label: "HDF5 remfile cache", token: "--method-remfile-cache" },
+  { name: "hdf5 h5py fsspec https no cache", label: "HDF5 fsspec HTTPS", token: "--method-fsspec-https" },
+  { name: "hdf5 h5py fsspec https with cache", label: "HDF5 fsspec HTTPS cache", token: "--method-fsspec-https-cache" },
+  { name: "hdf5 h5py fsspec s3 no cache", label: "HDF5 fsspec S3", token: "--method-fsspec-s3" },
+  { name: "hdf5 h5py fsspec s3 with cache", label: "HDF5 fsspec S3 cache", token: "--method-fsspec-s3-cache" },
+  { name: "hdf5 h5py ros3", label: "HDF5 ROS3", token: "--method-ros3" },
+  { name: "lindi h5py", label: "LINDI", token: "--method-lindi" },
+  { name: "zarr s3", label: "Zarr", token: "--method-zarr" },
+  {
+    name: "zarr s3 force no consolidated",
+    label: "Zarr unconsol.",
+    token: "--method-zarr-unconsolidated",
+    lineStyle: "dashdot",
+  },
+] as const satisfies readonly AccessMethod[];
+
+/** The backend name of an access method. */
+export type BackendMethod = (typeof METHODS)[number]["name"];
 
 /** `method.replace("h5py", "pynwb").replace("zarr", "zarr pynwb")`: the PyNWB form of a method. */
 export function toPynwbMethod(method: string): string {
@@ -23,33 +45,21 @@ export function toPynwbMethod(method: string): string {
 }
 
 /** Backend (h5py and zarr-python) file opening, in the figures' fixed order. */
-export const FILE_OPEN_ORDER = DEFAULT_BENCHMARK_LABELS.map(([method]) => method);
+export const FILE_OPEN_ORDER: string[] = METHODS.map(({ name }) => name);
 /** PyNWB file reading and slicing, in the same order. */
 export const PYNWB_READ_ORDER = FILE_OPEN_ORDER.map(toPynwbMethod);
 
-const LABELS = new Map<string, string>([
-  ...DEFAULT_BENCHMARK_LABELS,
-  ...DEFAULT_BENCHMARK_LABELS.map(([method, label]): [string, string] => [toPynwbMethod(method), label]),
-]);
+/** Each method by its name, the backend's and PyNWB's both. */
+const BY_NAME = new Map<string, AccessMethod>(
+  METHODS.flatMap((method) => [
+    [method.name, method],
+    [toPynwbMethod(method.name), method],
+  ]),
+);
 
 export function methodLabel(method: string): string {
-  return LABELS.get(method) ?? method;
+  return BY_NAME.get(method)?.label ?? method;
 }
-
-/** The token each backend method's color is declared under; its PyNWB form shares it. */
-const COLOR_TOKENS: Record<string, string> = {
-  "hdf5 h5py remfile no cache": "--method-remfile",
-  "hdf5 h5py remfile with cache": "--method-remfile-cache",
-  "hdf5 h5py fsspec https no cache": "--method-fsspec-https",
-  "hdf5 h5py fsspec https with cache": "--method-fsspec-https-cache",
-  "hdf5 h5py fsspec s3 no cache": "--method-fsspec-s3",
-  "hdf5 h5py fsspec s3 with cache": "--method-fsspec-s3-cache",
-  "hdf5 h5py ros3": "--method-ros3",
-  "lindi h5py": "--method-lindi",
-  "zarr s3": "--method-zarr",
-  "zarr s3 force no consolidated": "--method-zarr-unconsolidated",
-};
-for (const [method, token] of Object.entries(COLOR_TOKENS)) COLOR_TOKENS[toPynwbMethod(method)] = token;
 
 /** Methods outside the fixed palette take one of these, by a hash of their name, as the Python
  * code takes a fallback hue by `zlib.crc32`, so a method keeps its color whatever else is shown. */
@@ -76,7 +86,7 @@ export function crc32(text: string): number {
 }
 
 export function methodColorToken(method: string): string {
-  return COLOR_TOKENS[method] ?? FALLBACK_COLOR_TOKENS[crc32(method) % FALLBACK_COLOR_TOKENS.length];
+  return BY_NAME.get(method)?.token ?? FALLBACK_COLOR_TOKENS[crc32(method) % FALLBACK_COLOR_TOKENS.length];
 }
 
 /** `var(--token)` for a method's color, ready for a `stroke` or `fill`. */
@@ -84,14 +94,9 @@ export function methodColor(method: string): string {
   return `var(${methodColorToken(method)})`;
 }
 
-export type LineStyle = "solid" | "dashdot" | "dashed";
-export type MarkerShape = "circle" | "square" | "triangle";
-
 /** Variants of the same method are told apart by line style and marker as well as color. */
 export function methodLineStyle(method: string): LineStyle {
-  return method === "zarr s3 force no consolidated" || method === toPynwbMethod("zarr s3 force no consolidated")
-    ? "dashdot"
-    : "solid";
+  return BY_NAME.get(method)?.lineStyle ?? "solid";
 }
 
 export function methodMarker(method: string): MarkerShape {

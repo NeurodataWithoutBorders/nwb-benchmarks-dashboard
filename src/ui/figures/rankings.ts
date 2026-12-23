@@ -165,7 +165,7 @@ export function rankingsFigure(
         yanchor: "middle",
         len: domain.y[1] - domain.y[0],
         thickness: compact ? 8 : 10,
-        nticks: panel.methods.length < 6 ? 3 : 6,
+        nticks: 6,
         outlinewidth: 0,
         tickfont: { color: theme.muted, size: compact ? 9 : 10 },
         title: { text: "Mean (s)", side: "right", font: { color: theme.muted, size: compact ? 10 : 11 } },

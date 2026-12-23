@@ -20,7 +20,7 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; steps 1 to 4 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3) and [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), then [CON-2](#con-2) and [CON-1](#con-1) of step 5 in [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32) and [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), and the findings they closed are tagged `APPLIED`.
+The review itself changed nothing; steps 1 to 5 of the [recommended order](#recommended-order-of-changes) were applied afterwards, in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), and [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), with [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), and the findings they closed are tagged `APPLIED`.
 
 No security-sensitive findings were withheld.
 
@@ -173,7 +173,7 @@ None: this is the first review of this repository.
 
 </details>
 
-#### ARC-3: The access methods are listed in two maps and five positional arrays <a id="arc-3"></a>
+#### ARC-3: The access methods are listed in two maps and five positional arrays (`APPLIED`) <a id="arc-3"></a>
 
 <details>
 <summary>Medium confidence it's safe; src/lib/methods.ts, src/lib/mockBundle.ts, src/style.css</summary>
@@ -191,6 +191,9 @@ None: this is the first review of this repository.
   Not applied during this review.
 - **Verification**: before and after, hash `JSON.stringify(synthesizeMockBundle())` in a scratch test and compare; then `npm run typecheck && npm run test:coverage`.
   Chromatic's mock-data snapshots on the pull request must show no change.
+- **Applied**, with the unconsolidated Zarr's line style in the table too, and one lookup by name in place of the label and color maps.
+  The mock bundle's text has the same SHA-256 before and after, and `tests/unit/styleTokens.test.ts` also checks that the two dark blocks are identical.
+  The heat map's case for fewer than six methods went as well (`src/ui/figures/rankings.ts:168`): every panel lists all ten, so it never ran, and branch coverage would otherwise have ended 0.01 points under its floor.
 
 </details>
 
@@ -792,7 +795,7 @@ None: this is the first review of this repository.
 
 Each pull request that touches `src/` bumps the version once and adds one changelog entry (`AGENTS.md:58-61`).
 Measured in a throwaway copy at `9172fc5`: groups 2 and 3 plus [ARC-2](#arc-2) and [CL-2](#cl-2) applied together give 793 passing tests in 45 files, coverage of 99.53% statements, 94.33% branches, 100% functions and 100% lines, and 14 passing Playwright tests.
-Steps 1 to 4, [CON-2](#con-2) and [CON-1](#con-1) are applied, which makes the baseline for [ARC-3](#arc-3): 804 unit tests in 47 files, coverage of 99.56% statements, 94.50% branches, 100% functions and 100% lines (floors 99.5, 94.5, 99.9 and 99.9), and 15 Playwright tests.
+Steps 1 to 5 are applied, which makes the baseline for [ARC-1](#arc-1): 824 unit tests in 48 files, coverage of 99.56% statements, 94.55% branches, 100% functions and 100% lines (floors 99.5, 94.5, 99.9 and 99.9), and 15 Playwright tests.
 
 1. **Words only** (applied): [CL-1](#cl-1).
    Verify with `npm run format:check` and `pre-commit run --all-files`.
@@ -804,7 +807,7 @@ Steps 1 to 4, [CON-2](#con-2) and [CON-1](#con-1) are applied, which makes the b
    Raise the thresholds in `configs/vitest.config.ts` to the new figures afterwards, as the ratchet asks.
 4. **Types and registries** (applied): [ARC-2](#arc-2), [CL-2](#cl-2), [CL-3](#cl-3), [CL-4](#cl-4), [CL-7](#cl-7), [ARC-4](#arc-4), [CON-3](#con-3).
    The type check is the main verification: `npm run typecheck && npm run test:coverage`.
-5. **Consolidations, one per pull request**: [CON-2](#con-2) (applied), [CON-1](#con-1) (applied), [ARC-3](#arc-3).
+5. **Consolidations, one per pull request** (applied): [CON-2](#con-2), [CON-1](#con-1), [ARC-3](#arc-3).
    Each removes covered branches or adds one, so check `npm run test:coverage` on its own.
 6. **The extraction**: [ARC-1](#arc-1), last, when CON-1 and ARC-2 have shrunk what moves.
    Verify with the full list in `AGENTS.md:113-123` and Chromatic.

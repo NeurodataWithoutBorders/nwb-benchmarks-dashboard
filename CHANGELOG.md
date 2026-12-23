@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.7
+
+#### 🏠 Internal
+
+- Defined each access method's name, label, color and line style in one place, with no change to the page ([#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35))
+
 ## 0.7.6
 
 #### 🐛 Bug Fix
