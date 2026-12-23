@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.16
+
+#### 🚀 Enhancement
+
+- A line under the totals says how many test cases are left out as outliers, and how to include them ([#47](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/47))
+
 ## 0.7.15
 
 #### 🐛 Bug Fix
