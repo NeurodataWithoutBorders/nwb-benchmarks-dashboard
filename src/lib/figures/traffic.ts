@@ -8,6 +8,7 @@ import type { Family } from "../families";
 import type { Dataset, Row } from "../filters";
 import { FILE_OPEN_ORDER, PYNWB_READ_ORDER, isByteMetric, orderMethods } from "../methods";
 import { groupBy, summarize, type Summary } from "../stats";
+import { FILE_OPENING_TITLES } from "./tasks";
 
 export const DEFAULT_NETWORK_METRIC = "total_transfer_in_bytes";
 
@@ -67,7 +68,7 @@ export function fileOpenTraffic(dataset: Dataset, family: Family, metric = DEFAU
       network,
     }));
   return {
-    title: family === "pynwb" ? "Remote File Opening - PyNWB" : "Remote File Opening",
+    title: FILE_OPENING_TITLES[family],
     metric,
     methods: order.filter((method) => points.some((point) => point.method === method)),
     points,

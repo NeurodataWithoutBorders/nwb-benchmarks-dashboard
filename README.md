@@ -17,5 +17,3 @@ In-browser figures of the [NWB Benchmarks](https://github.com/NeurodataWithoutBo
 ---
 
 Built & maintained by the [Center for Open Neuroscience](https://centerforopenneuroscience.org).
-
-Funded by the [National Institutes of Health (NIH)](https://www.nih.gov/brain/research/data-knowledge-resources) grant [R24 MH136632](https://reporter.nih.gov/search/kDbcoCvju0ymZz0fI3zvhA/project-details/10888659) as a part of the [Brain Behavior Quantification and Synchronization (BBQS)](https://brain-bbqs.org/) consortium.
