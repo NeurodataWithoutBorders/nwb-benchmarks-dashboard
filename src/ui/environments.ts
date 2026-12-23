@@ -18,7 +18,7 @@ import {
 import { packageLabel } from "../lib/environments";
 import type { Dataset } from "../lib/filters";
 import type { EnvironmentsElements } from "./elements";
-import { setNote } from "./notes";
+import { NO_MATCHES, setNote } from "./notes";
 import { fillSelect } from "./select";
 import { downloadTsv, fillTable } from "./table";
 
@@ -44,8 +44,7 @@ const CHANGE_MARKS: Record<PackageDifference["change"], string> = {
 
 /** How the comparison writes a package: Python and the primary ones as the table of environments heads them. */
 function packageName(row: PackageDifference): string {
-  if (!row.primary) return row.name;
-  return row.name === "python" ? "Python" : packageLabel(row.name);
+  return row.primary ? packageLabel(row.name) : row.name;
 }
 
 /** A package's versions as old → new, the arrow coloured by the change; one version where it did not change. */
@@ -158,7 +157,7 @@ export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsP
     fillTable(els.table, columns, environments);
     els.tsvBtn.disabled = environments.length === 0;
     els.tsvBtn.onclick = () => downloadTsv("software-environments.tsv", columns, environments);
-    setNote(els.note, environments.length ? null : "No records match the search.");
+    setNote(els.note, environments.length ? null : NO_MATCHES);
     // Keep the pair being compared while the search still holds it; otherwise compare the latest two.
     const latest = comparable.at(-1)?.id ?? "";
     fillChoices(els.compareFrom, comparable, comparable.at(-2)?.id ?? latest);

@@ -15,6 +15,9 @@ export function resultsFolderUrl(folder: string): string {
   return `${RESULTS_REPOSITORY_URL}/tree/HEAD/${folder}`;
 }
 
+/** The records every figure is drawn from, where the modebar's "View source data on GitHub" button goes. */
+export const SOURCE_DATA_URL = resultsFolderUrl("results");
+
 export interface SourceLink {
   url: string;
   title: string;
@@ -23,5 +26,5 @@ export interface SourceLink {
 /** Where the selection's records live: the one file when it holds exactly one, else the folder of them all. */
 export function recordsSourceLink(runs: readonly Run[]): SourceLink {
   if (runs.length === 1) return { url: resultsFileUrl(runs[0].key), title: "This record on GitHub" };
-  return { url: resultsFolderUrl("results"), title: "All records on GitHub" };
+  return { url: SOURCE_DATA_URL, title: "All records on GitHub" };
 }

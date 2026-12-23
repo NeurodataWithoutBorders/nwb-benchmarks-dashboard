@@ -35,21 +35,23 @@ export interface EnvironmentGroup {
   label: string;
 }
 
-/** How a primary package is written in a label, where not as its name. */
+/** How Python and the primary packages are written in a label, where not as their names. */
 const PACKAGE_LABELS: Record<string, string> = {
+  python: "Python",
   pynwb: "PyNWB",
   hdmf: "HDMF",
   "hdmf-zarr": "HDMF-Zarr",
   lindi: "LINDI",
 };
 
-/** How a primary package is written for a reader: PyNWB for pynwb. */
+/** How Python or a primary package is written for a reader: PyNWB for pynwb. */
 export function packageLabel(name: string): string {
   return PACKAGE_LABELS[name] ?? name;
 }
 
-/** The packages every label names; the others are named only where they tell two groups apart. */
-const HEADLINE_PACKAGES = ["pynwb", "hdmf"];
+/** The packages the paper names an environment by. A label names the other primary ones only where they tell
+ * two groups apart, and the environments' table puts these first. */
+export const HEADLINE_PACKAGES = ["pynwb", "hdmf"];
 
 /** The one ID a set of equivalent IDs goes by: the paper's earliest dated one among them, else the first. */
 function representative(ids: readonly string[]): string {

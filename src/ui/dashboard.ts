@@ -32,7 +32,7 @@ import {
 import { NETWORK_METRIC_LABELS } from "../lib/methods";
 import { PAGES, pageFromSearch, pageSearch, pageTitle, type Page } from "../lib/pages";
 import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery, type SearchIndex } from "../lib/search";
-import { recordsSourceLink, resultsFolderUrl } from "../lib/sourceLinks";
+import { SOURCE_DATA_URL, recordsSourceLink } from "../lib/sourceLinks";
 import { clearFigure, drawFigure, emptyFigure, type FigureOptions, type FigureSpec } from "./charts/plot";
 import { readTheme } from "./charts/theme";
 import type { AppElements, FigureCardElements } from "./elements";
@@ -53,9 +53,6 @@ import { initSearch } from "./search";
 import { fillSelect } from "./select";
 import { initSettings } from "./settings";
 import { downloadTsv, fillTable } from "./table";
-
-/** Where the modebar's "View source data on GitHub" button goes: the records every figure is drawn from. */
-export const SOURCE_DATA_URL = resultsFolderUrl("results");
 
 const TOTALS: [keyof Totals, string][] = [
   ["runs", "Records"],

@@ -1,5 +1,7 @@
 // Number formatting the figures share.
 
+import { isByteMetric } from "./methods";
+
 /** Python's `format(value, ".<precision>g")`: the way the paper's heatmap annotates its cells. */
 export function formatG(value: number, precision = 3): string {
   if (!Number.isFinite(value)) return Number.isNaN(value) ? "nan" : value > 0 ? "inf" : "-inf";
@@ -35,7 +37,7 @@ export function formatDecimalBytes(value: number): string {
 
 /** A metric value, as bytes when the metric counts bytes and as a plain number otherwise. */
 export function formatMetric(metric: string, value: number): string {
-  if (metric.endsWith("_in_bytes")) return formatDecimalBytes(value);
+  if (isByteMetric(metric)) return formatDecimalBytes(value);
   if (metric.endsWith("_in_seconds") || metric === "mean_time_per_web_packet") return formatSeconds(value);
   return Number.isFinite(value) ? formatG(value, 4) : "–";
 }

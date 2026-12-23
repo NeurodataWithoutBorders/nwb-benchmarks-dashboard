@@ -13,6 +13,12 @@ import { numericVersion } from "./versions";
 /** One JSON file per key, as nwb-benchmarks-results' `dist` branch publishes them. */
 export type Bundle = Record<string, unknown>;
 
+/** What stands for a value the results do not record, such as the machine of a run that names none. */
+export const UNKNOWN = "unknown";
+
+/** What stands for the version of a package an environment does not have. */
+export const NOT_INSTALLED = "not installed";
+
 export interface Machine {
   id: string;
   name: string;
@@ -207,8 +213,6 @@ function fromKey(key: string, field: "timestamp" | "machine" | "environment"): s
   return new RegExp(`${field}-([^_/]+)`).exec(key)?.[1] ?? null;
 }
 
-const UNKNOWN_ID = "unknown";
-
 /** A results file of any format: the current one, or the older ones (before 3.0.0) that name the machine
  * and environment by hash, and leave out the format version or the IDs altogether. */
 function readRun(key: string, data: unknown): { run: Run; results: Record<string, unknown> } | null {
@@ -224,10 +228,10 @@ function readRun(key: string, data: unknown): { run: Run; results: Record<string
       key,
       timestamp,
       commitHash: asString(record.commit_hash) ?? "",
-      environmentId: environmentId ?? UNKNOWN_ID,
-      environmentGroupId: environmentId ?? UNKNOWN_ID,
-      machineId: machineId ?? UNKNOWN_ID,
-      databaseVersion: asString(record.database_version) ?? UNKNOWN_ID,
+      environmentId: environmentId ?? UNKNOWN,
+      environmentGroupId: environmentId ?? UNKNOWN,
+      machineId: machineId ?? UNKNOWN,
+      databaseVersion: asString(record.database_version) ?? UNKNOWN,
     },
     results: asRecord(record.results),
   };

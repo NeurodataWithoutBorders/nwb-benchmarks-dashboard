@@ -14,7 +14,7 @@ import {
   PAPER_REFERENCE_TIMEPOINT,
   isExcludedSample,
 } from "./curation";
-import { machineLabel, type Database, type Run, type Sample } from "./database";
+import { NOT_INSTALLED, UNKNOWN, machineLabel, type Database, type Run, type Sample } from "./database";
 import { environmentGroupLabel } from "./environments";
 import { writeParams } from "./url";
 import { compareVersions, isAtLeast } from "./versions";
@@ -32,7 +32,6 @@ export interface FacetDefinition {
   aliasesOf?: (value: string, db: Database) => string[];
 }
 
-const UNKNOWN = "unknown";
 const byText = (a: string, b: string): number => a.localeCompare(b);
 const byVersion = (a: string, b: string): number => {
   if (a === UNKNOWN || b === UNKNOWN) return a === b ? 0 : a === UNKNOWN ? 1 : -1;
@@ -90,7 +89,7 @@ export const FACETS: FacetDefinition[] = [
     valueOf: (run, db) => {
       const environment = db.environments.get(run.environmentId);
       if (!environment) return UNKNOWN;
-      return environment.packagesOfInterest[name] ?? "not installed";
+      return environment.packagesOfInterest[name] ?? NOT_INSTALLED;
     },
     labelOf: asIs,
     compare: byVersion,
