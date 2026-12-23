@@ -163,6 +163,8 @@ test.describe("the dashboard", () => {
   test("shows the manuscript's figures from the header, and leaves them for a search", async ({ page }) => {
     await serveParityBundle(page);
     await page.goto("/");
+    // The header is up before the results are, and a click on it until then is lost.
+    await expect(page.locator("#dashboard")).toBeVisible();
     const toggle = page.locator("#manuscript-toggle");
     const tooltip = page.locator("#manuscript-tooltip");
     await expect(tooltip).toBeHidden();
