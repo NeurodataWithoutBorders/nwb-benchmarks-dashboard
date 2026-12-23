@@ -125,8 +125,9 @@ export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsP
     const to = comparable.find((each) => each.id === els.compareTo.value);
     const all = !els.compareHideSame.checked;
     const rows = db && from && to ? packageDifferences(db, from, to, { all }) : [];
-    const columns = differenceColumns(from?.name ?? "From", to?.name ?? "To");
-    if (rows.length) fillComparison(els.compareTable, rows, from?.name ?? "From", to?.name ?? "To");
+    const [fromName, toName] = [from?.name ?? "From", to?.name ?? "To"];
+    const columns = differenceColumns(fromName, toName);
+    if (rows.length) fillComparison(els.compareTable, rows, fromName, toName);
     else els.compareTable.replaceChildren();
     els.compareTable.hidden = rows.length === 0;
     fillSummary(els.compareSummary, rows);

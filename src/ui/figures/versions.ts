@@ -52,7 +52,7 @@ export function versionsFigure(
   { width, theme, letters }: FigureOptions,
 ): FigureSpec {
   const labels = new Map(figure.groups.map((group) => [group.key, plotText(group.label)]));
-  const categories = figure.groups.map((group) => labels.get(group.key) as string);
+  const categories = figure.groups.map((group) => plotText(group.label));
   const columns = gridColumns(width, figure.panels.length, MIN_PANEL_WIDTH);
   const longest = Math.max(...figure.groups.map((group) => group.label.length));
   // Long labels (environment labels; package versions are short) turn to fit.
@@ -72,7 +72,7 @@ export function versionsFigure(
     bottom: legendHeight(figure.methods.length, width),
   });
   const layout = baseLayout(theme, grid, true);
-  const annotations = layout.annotations as Record<string, unknown>[];
+  const { annotations } = layout;
   const shown = new Set<string>();
   const data: Trace[] = [];
   figure.panels.forEach((panel, index) => {

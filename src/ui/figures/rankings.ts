@@ -65,18 +65,16 @@ export function rankingsFigure(
     bottom: 30,
     left: Math.min(cellWidth * 0.42, longest * fontSize * 0.6 + 10),
   };
-  const cellHeight = CELL_HEIGHT;
   const plotWidth = cellWidth - padding.left - padding.right;
   const grid = gridLayout({
     width,
-    panelHeights: panels.map((panel) => panel.methods.length * cellHeight),
+    panelHeights: panels.map((panel) => panel.methods.length * CELL_HEIGHT),
     minPanelWidth: MIN_PANEL_WIDTH,
     padding,
     bottom: 4,
   });
   const layout = baseLayout(theme, grid, false);
-  const annotations = layout.annotations as Record<string, unknown>[];
-  const shapes = layout.shapes as Record<string, unknown>[];
+  const { annotations, shapes } = layout;
   const colorscale = theme.heat.map((color, stop) => [stop / (theme.heat.length - 1), color]);
   const data: Trace[] = panels.map((panel, index) => {
     const names = axisNames(index);

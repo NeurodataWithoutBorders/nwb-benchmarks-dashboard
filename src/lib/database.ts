@@ -268,7 +268,7 @@ function readSamples(run: Run, results: Record<string, unknown>, caseCache: Map<
 export function modalityOfObject(objectName: string): Modality | null {
   if (/ElectricalSeries|LFP|Units|Spike/i.test(objectName)) return "Ecephys";
   if (/Photon|Imaging|Plane|Roi|Fluorescence|Segmentation/i.test(objectName)) return "Ophys";
-  if (/Clamp|Icephys|Intracellular|CurrentClamp|VoltageClamp/i.test(objectName)) return "Icephys";
+  if (/Clamp|Icephys|Intracellular/i.test(objectName)) return "Icephys";
   return null;
 }
 

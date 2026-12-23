@@ -33,6 +33,7 @@ import {
   panelLetter,
   plotlyDash,
   plotlySymbol,
+  type BaseLayout,
   type FigureOptions,
   type FigureSpec,
   type Layout,
@@ -197,7 +198,7 @@ function zeroTrafficInset(
   index: number,
   grid: GridLayout,
   theme: ChartTheme,
-  layout: Layout,
+  layout: BaseLayout,
   legend: LegendTracker,
 ): Trace[] {
   const names = axisNames(index);
@@ -226,7 +227,7 @@ function zeroTrafficInset(
     showgrid: false,
     fixedrange: true,
   });
-  (layout.annotations as Record<string, unknown>[]).push({
+  layout.annotations.push({
     text: "no traffic measured",
     xref: "paper",
     yref: "paper",
@@ -283,7 +284,7 @@ export function trafficFigure(
   const layout = baseLayout(theme, grid, true);
   if (beside) {
     layout.legend = {
-      ...(layout.legend as object),
+      ...layout.legend,
       orientation: "v",
       x: 1 + grid.fx(SIDE_LEGEND_GAP),
       xanchor: "left",
@@ -292,7 +293,7 @@ export function trafficFigure(
       tracegroupgap: 4,
     };
   }
-  const annotations = layout.annotations as Record<string, unknown>[];
+  const { annotations } = layout;
   const legend = new LegendTracker();
   const data: Trace[] = [];
   let nextAxis = titles.length;

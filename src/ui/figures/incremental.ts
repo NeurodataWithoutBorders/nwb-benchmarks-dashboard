@@ -42,7 +42,7 @@ export function incrementalFigure(
     bottom: legendHeight(curveLabels.size, width),
   });
   const layout = baseLayout(theme, grid, true);
-  const annotations = layout.annotations as Record<string, unknown>[];
+  const { annotations } = layout;
   const shown = new Set<string>();
   const data: Trace[] = [];
   // A logarithmic axis cannot show zero: those values are left out of the line.

@@ -358,10 +358,9 @@ export function createDashboard(
 
   function renderSummary(shown: Dataset): void {
     const totals = datasetTotals(shown);
-    const row = h("tr");
     els.summary.totals.tBodies[0].replaceChildren(
       ...TOTALS.map(([key, label]) => {
-        const item = row.cloneNode() as HTMLTableRowElement;
+        const item = h("tr");
         const count = totals[key].toLocaleString("en-US");
         const cell = h("td");
         const page = TOTAL_PAGES[key];

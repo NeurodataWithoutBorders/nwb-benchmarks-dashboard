@@ -28,7 +28,7 @@ export interface EnvironmentSummary {
 }
 
 /** A software environment as its first selected run finds it, before counting its runs. */
-function summarize(db: Database, id: string, timestamp: string): EnvironmentSummary {
+function summaryOf(db: Database, id: string, timestamp: string): EnvironmentSummary {
   const group = db.environmentGroups.get(id);
   if (!group) {
     const date = timestamp.slice(0, 10);
@@ -63,7 +63,7 @@ export function selectedEnvironments(dataset: Dataset): EnvironmentSummary[] {
   for (const run of dataset.runs) {
     let summary = byId.get(run.environmentGroupId);
     if (!summary)
-      byId.set(run.environmentGroupId, (summary = summarize(dataset.db, run.environmentGroupId, run.timestamp)));
+      byId.set(run.environmentGroupId, (summary = summaryOf(dataset.db, run.environmentGroupId, run.timestamp)));
     summary.records++;
     const system = dataset.db.machines.get(run.machineId)?.system ?? UNKNOWN;
     if (!summary.systems.includes(system)) summary.systems = [...summary.systems, system].sort();

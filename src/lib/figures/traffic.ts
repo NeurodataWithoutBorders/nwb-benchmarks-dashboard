@@ -20,8 +20,6 @@ export interface TrafficPoint {
   network: Summary;
 }
 
-export type FileOpenFamily = Family;
-
 export interface FileOpenTraffic {
   title: string;
   metric: string;
@@ -31,11 +29,11 @@ export interface FileOpenTraffic {
   throughputRates: number[];
 }
 
-function pair(
+function pair<K extends readonly unknown[]>(
   runtimeRows: Row[],
   networkRows: Row[],
-  key: (row: Row) => readonly unknown[],
-): { key: readonly unknown[]; runtime: Summary; network: Summary }[] {
+  key: (row: Row) => K,
+): { key: K; runtime: Summary; network: Summary }[] {
   const runtimeGroups = groupBy(runtimeRows, key);
   const networkGroups = groupBy(networkRows, key);
   const pairs = [];
@@ -51,11 +49,7 @@ function pair(
   return pairs;
 }
 
-export function fileOpenTraffic(
-  dataset: Dataset,
-  family: FileOpenFamily,
-  metric = DEFAULT_NETWORK_METRIC,
-): FileOpenTraffic {
+export function fileOpenTraffic(dataset: Dataset, family: Family, metric = DEFAULT_NETWORK_METRIC): FileOpenTraffic {
   const order = family === "pynwb" ? PYNWB_READ_ORDER : FILE_OPEN_ORDER;
   const runtimeRows = dataset
     .rows("time_remote_file_reading")
@@ -63,10 +57,10 @@ export function fileOpenTraffic(
   const networkRows = dataset
     .rows("network_tracking_remote_file_reading")
     .filter((row) => order.includes(row.clean) && row.variable === metric);
-  const points = pair(runtimeRows, networkRows, (row) => [row.clean, row.modality])
+  const points = pair(runtimeRows, networkRows, (row) => [row.clean, row.modality] as const)
     .filter(({ runtime, network }) => runtime.mean > 0 && network.mean > 0)
     .map(({ key, runtime, network }) => ({
-      method: key[0] as string,
+      method: key[0],
       modality: key[1] as Modality,
       sliceNumber: null,
       runtime,
@@ -102,12 +96,16 @@ export function slicingTraffic(dataset: Dataset, preloaded: boolean, metric = DE
   const networkRows = dataset
     .rows("network_tracking_remote_slicing")
     .filter((row) => row.isPreloaded === preloaded && row.variable === metric);
-  const points: TrafficPoint[] = pair(runtimeRows, networkRows, (row) => [row.sliceNumber, row.clean, row.modality])
+  const points: TrafficPoint[] = pair(
+    runtimeRows,
+    networkRows,
+    (row) => [row.sliceNumber, row.clean, row.modality] as const,
+  )
     .filter(({ runtime }) => runtime.mean > 0)
     .map(({ key, runtime, network }) => ({
-      method: key[1] as string,
+      method: key[1],
       modality: key[2] as Modality,
-      sliceNumber: key[0] as number | null,
+      sliceNumber: key[0],
       runtime,
       network,
     }));

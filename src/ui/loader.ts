@@ -42,7 +42,6 @@ export function createLoader(els: AppElements): Loader {
       els.loadStatus.textContent = "The results could not be loaded.";
       els.loadError.textContent = message;
       els.loadError.hidden = false;
-      els.retryLoadBtn.textContent = "Try again";
       els.retryLoadBtn.hidden = false;
       setProgress(null);
     },

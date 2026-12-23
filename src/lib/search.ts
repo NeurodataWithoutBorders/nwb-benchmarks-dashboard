@@ -351,8 +351,7 @@ function bothDates(first: Term, term: Term): string {
   return from && to ? `${from}..${to}` : from ? `>=${from}` : `<=${to}`;
 }
 
-function repeatNote(first: Term, term: Term, query: string): string {
-  const key = first.key as string;
+function repeatNote(key: string, first: Term, term: Term, query: string): string {
   const kind = FILTER_BY_KEY.get(key)?.kind;
   let instead = "";
   if (kind === "facet") {
@@ -388,12 +387,14 @@ export function compileQuery(query: string, index: SearchIndex): CompiledQuery {
   const given = new Map<string, Term>();
   for (const term of parseTerms(query)) {
     const key = onceKey(term);
-    const first = key === null ? undefined : given.get(key);
-    if (first) {
-      problems.add(repeatNote(first, term, query));
-      continue;
+    if (key !== null) {
+      const first = given.get(key);
+      if (first) {
+        problems.add(repeatNote(key, first, term, query));
+        continue;
+      }
+      given.set(key, term);
     }
-    if (key !== null) given.set(key, term);
     applyTerm(term, state, facetValues, problems);
   }
   for (const [key, values] of facetValues) {
