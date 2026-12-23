@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.10
+
+#### 🏠 Internal
+
+- Moved the build and its checks from Node.js 20 to Node.js 26, with no change to the page ([#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38))
+
 ## 0.7.9
 
 #### 🏠 Internal
