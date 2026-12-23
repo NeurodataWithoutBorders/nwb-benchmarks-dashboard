@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.5
+
+#### 🏠 Internal
+
+- Gave each figure setting's options and starting value one definition, which the manuscript button now reads too, with no change to the page ([#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33))
+
 ## 0.7.4
 
 #### 🏠 Internal
