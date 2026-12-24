@@ -739,15 +739,15 @@ None: this is the first review of this repository.
 #### NV-5: Two counts are computed and tested but never shown (`APPLIED`) <a id="nv-5"></a>
 
 <details>
-<summary>Decided: show both under the totals</summary>
+<summary>Decided: a button for the outliers, and a line for unreadable files</summary>
 
 - **Location**: `src/lib/database.ts:86-87`, `:296`, `:309` (`skipped.unreadable`); `src/lib/filters.ts:242`, `:252-264`, `:374`, `:385` (`excluded`); `src/ui/dashboard.ts:57-63` (`TOTALS` lists five of the six totals).
 - **Observation**: on the published bundle all 7 curated exclusions apply and no file is unreadable, and neither number reaches the page.
   `exclusions:off` in the search is the only sign that samples are left out.
 - **Why it is not a quality change**: showing them changes the page, and dropping them removes fields the tests assert (`tests/unit/database.test.ts:150`, `:186`; `tests/unit/filters.test.ts:104-107`).
 - **What a maintainer would need to decide**: say them, for example in the summary's note, or remove them.
-- **Applied**: a line under the totals says how many test cases are left out as outliers and that `exclusions:off` includes them, and how many results files could not be read (`leftOutNote` in `src/lib/filters.ts`).
-  It is hidden where there is nothing to say.
+- **Applied**: a button at the end of the results' switch says how many outliers the selected records hold, and includes them by adding `exclusions:off` to the search (`src/ui/outliersToggle.ts`).
+  A line under the totals says how many results files could not be read, where there are any.
 
 </details>
 
