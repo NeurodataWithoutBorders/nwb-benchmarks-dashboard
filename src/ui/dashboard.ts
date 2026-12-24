@@ -82,9 +82,8 @@ export function createDashboard(
   let outliersIncluded = false;
   const familyRadios = FAMILY_VIEWS.map((view) => els.family[view]);
 
-  /** The Backend / PyNWB switch's choice; the manuscript's search hides it and shows every panel. */
+  /** The Backend / PyNWB switch's choice. */
   function familyView(): FamilyView {
-    if (manuscript) return "all";
     const value = familyRadios.find((radio) => radio.checked)?.value ?? "all";
     return isFamilyView(value) ? value : "all";
   }
@@ -174,11 +173,15 @@ export function createDashboard(
     );
   }
 
-  /** The switch follows the URL, and is hidden while the search is the manuscript's or the page has no figures. */
+  /** The switch follows the URL, and is hidden where the page has no figures. While the search is the
+   * manuscript's, which shows every panel, it is greyed out at All; the URL keeps its choice for after. */
   function describeFamilySwitch(page: Page): void {
-    const view = familyFromSearch(location.search);
-    for (const radio of familyRadios) radio.checked = radio.value === view;
-    els.family.switch.hidden = manuscript || page !== "benchmarks";
+    const view = manuscript ? "all" : familyFromSearch(location.search);
+    for (const radio of familyRadios) {
+      radio.checked = radio.value === view;
+      radio.disabled = manuscript;
+    }
+    els.family.switch.hidden = page !== "benchmarks";
   }
 
   function renderAll(): void {

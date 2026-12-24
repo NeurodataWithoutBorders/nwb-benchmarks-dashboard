@@ -195,7 +195,9 @@ test.describe("the dashboard", () => {
     await toggle.click();
     await expect(page).toHaveURL(/\?manuscript=true&q=machine%3A87fee77.*environment%3A2026-10-07$/);
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#family-switch")).toBeHidden();
+    await expect(page.locator("#family-switch")).toBeVisible();
+    await expect(page.locator("#family-all")).toBeChecked();
+    await expect(page.locator("#family-switch input:disabled")).toHaveCount(3);
     await expect(tooltip).toHaveText(
       "The search selects the records the manuscript draws its figures from, panels lettered.",
     );
@@ -209,7 +211,7 @@ test.describe("the dashboard", () => {
     await page.locator("#search-input").press("Enter");
     await expect(page).toHaveURL(/\?q=pynwb%3A3$/);
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator("#family-switch")).toBeVisible();
+    await expect(page.locator("#family-switch input:disabled")).toHaveCount(0);
     await expect(page.locator("#rankings-plot")).not.toContainText("a)");
 
     // The old bare link leads to the same search.
