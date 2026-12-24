@@ -39,7 +39,7 @@ export function initSettings(button: HTMLButtonElement, panel: HTMLElement): voi
     panel.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
   };
-  button.addEventListener("click", () => setOpen(panel.hidden));
+  button.addEventListener("click", () => setOpen(Boolean(panel.hidden)));
   document.addEventListener("click", (event) => {
     const { target } = event;
     const inside = target instanceof Node && (panel.contains(target) || button.contains(target));
