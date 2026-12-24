@@ -8,9 +8,9 @@ import { methodRankings } from "../../src/lib/figures/rankings";
 import { fileOpenTraffic, slicingTraffic } from "../../src/lib/figures/traffic";
 import { performanceAcrossVersions } from "../../src/lib/figures/versions";
 import { PYNWB_READ_ORDER } from "../../src/lib/methods";
-import { MOCK_ENVIRONMENT_IDS, synthesizeMockBundle } from "../../src/lib/mockBundle";
+import { MOCK_ENVIRONMENT_IDS, readMockDatabase, synthesizeMockBundle } from "../../src/lib/mockBundle";
 
-const db = readDatabase(synthesizeMockBundle());
+const db = readMockDatabase();
 const everything = applyFilters(db, ALL_DATA);
 const nothing = applyFilters(db, { ...ALL_DATA, selected: { machine: ["nobody"] } });
 

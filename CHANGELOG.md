@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.16
+
+#### 🚀 Enhancement
+
+- A button beside the results says how many outliers are left out, and includes them ([#47](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/47))
+
 ## 0.7.15
 
 #### 🐛 Bug Fix

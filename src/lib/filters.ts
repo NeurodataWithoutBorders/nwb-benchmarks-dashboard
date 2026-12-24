@@ -11,7 +11,6 @@ import {
   PAPER_EXCLUDE_NEWER,
   PAPER_EXCLUDE_OLDER,
   PAPER_REFERENCE_TIMEPOINT,
-  isExcludedSample,
 } from "./curation";
 import { NOT_INSTALLED, UNKNOWN, machineLabel, type Database, type Run, type Sample } from "./database";
 import { environmentGroupLabel } from "./environments";
@@ -215,7 +214,8 @@ export interface Row {
 export class Dataset {
   readonly runs: Run[];
   readonly samples: Sample[];
-  readonly excluded: number;
+  /** How many of the selected runs' samples are outliers, left out or not. */
+  readonly outliers: number;
   private readonly sliceNumbers = new Map<Sample, number | null>();
   private readonly rowsByType = new Map<string, Row[]>();
 
@@ -225,19 +225,9 @@ export class Dataset {
   ) {
     this.runs = matchingRuns(db, state);
     const kept = new Set(this.runs);
-    let excluded = 0;
-    this.samples = db.samples.filter((sample) => {
-      if (!kept.has(sample.run)) return false;
-      if (
-        state.applyExclusions &&
-        isExcludedSample(sample.run.machineId, sample.run.timestamp, sample.benchmarkName, sample.parameterCaseName)
-      ) {
-        excluded++;
-        return false;
-      }
-      return true;
-    });
-    this.excluded = excluded;
+    const samples = db.samples.filter((sample) => kept.has(sample.run));
+    this.outliers = samples.filter((sample) => sample.outlier).length;
+    this.samples = state.applyExclusions ? samples.filter((sample) => !sample.outlier) : samples;
     this.rankSliceSizes();
   }
 
@@ -341,7 +331,12 @@ export interface Totals {
   environments: number;
   benchmarks: number;
   cases: number;
-  excluded: number;
+}
+
+/** Says how many results files the records are missing, as they could not be read; null where every one could. */
+export function unreadableNote(unreadable: number): string | null {
+  if (unreadable === 0) return null;
+  return `${unreadable} results ${unreadable === 1 ? "file" : "files"} could not be read.`;
 }
 
 /** What a selection holds, for the summary's totals. */
@@ -352,6 +347,5 @@ export function datasetTotals(dataset: Dataset): Totals {
     environments: dataset.environmentGroupIds().length,
     benchmarks: new Set(dataset.samples.map((sample) => sample.benchmarkName)).size,
     cases: dataset.samples.length,
-    excluded: dataset.excluded,
   };
 }

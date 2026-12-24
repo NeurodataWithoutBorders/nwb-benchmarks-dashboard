@@ -20,8 +20,8 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38), [NV-3](#nv-3) in [#44](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/44), [NV-8](#nv-8) in [#46](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/46), and part of [NV-4](#nv-4) in [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40) and [#41](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/41).
-The five items still open are under [Needs verification](#needs-verification).
+The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38), [NV-3](#nv-3) in [#44](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/44), [NV-5](#nv-5) in [#47](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/47), [NV-8](#nv-8) in [#46](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/46), and part of [NV-4](#nv-4) in [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40) and [#41](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/41).
+The four items still open are under [Needs verification](#needs-verification).
 
 No security-sensitive findings were withheld.
 
@@ -736,16 +736,18 @@ None: this is the first review of this repository.
 
 </details>
 
-#### NV-5: Two counts are computed and tested but never shown <a id="nv-5"></a>
+#### NV-5: Two counts are computed and tested but never shown (`APPLIED`) <a id="nv-5"></a>
 
 <details>
-<summary>Decide: show the excluded and unreadable counts, or drop them</summary>
+<summary>Decided: a button for the outliers, and a line for unreadable files</summary>
 
 - **Location**: `src/lib/database.ts:86-87`, `:296`, `:309` (`skipped.unreadable`); `src/lib/filters.ts:242`, `:252-264`, `:374`, `:385` (`excluded`); `src/ui/dashboard.ts:57-63` (`TOTALS` lists five of the six totals).
 - **Observation**: on the published bundle all 7 curated exclusions apply and no file is unreadable, and neither number reaches the page.
   `exclusions:off` in the search is the only sign that samples are left out.
 - **Why it is not a quality change**: showing them changes the page, and dropping them removes fields the tests assert (`tests/unit/database.test.ts:150`, `:186`; `tests/unit/filters.test.ts:104-107`).
 - **What a maintainer would need to decide**: say them, for example in the summary's note, or remove them.
+- **Applied**: a button at the end of the results' switch says how many outliers the selected records hold, and includes them by adding `exclusions:off` to the search (`src/ui/outliersToggle.ts`).
+  A line under the totals says how many results files could not be read, where there are any.
 
 </details>
 
@@ -838,7 +840,7 @@ All six are applied, which leaves 828 unit tests in 48 files, coverage of 99.56%
 
 Independent of the order (applied): [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story, and the type of the loader it now calls).
 
-Not scheduled: the five items still open under [Needs verification](#needs-verification), which need a decision first.
+Not scheduled: the four items still open under [Needs verification](#needs-verification), which need a decision first.
 [NV-4](#nv-4) is the one with a clock on it.
 
 </details>

@@ -80,6 +80,35 @@ describe("main.ts boot", () => {
     expect([machines.target, environments.target]).toEqual(["", ""]);
   });
 
+  it("includes the outliers through the search at the button beside the results' switch", () => {
+    const toggle = el<HTMLButtonElement>("outliers-toggle");
+    const shown = () => ({
+      label: toggle.textContent,
+      pressed: toggle.getAttribute("aria-pressed"),
+      search: el<HTMLTextAreaElement>("search-input").value,
+      address: new URLSearchParams(window.location.search).get("q"),
+    });
+    const cases = (): number => Number(totals()["Test cases"].replace(",", ""));
+    const [label, query, included] = ["Include 2 outliers", "machine:a853f2f", "exclusions:off machine:a853f2f"];
+    search(query);
+    const without = cases();
+    expect(shown()).toEqual({ label, pressed: "false", search: query, address: query });
+    toggle.click();
+    expect(shown()).toEqual({ label, pressed: "true", search: included, address: included });
+    expect(cases() - without).toBe(2);
+    toggle.click();
+    expect(shown()).toEqual({ label, pressed: "false", search: query, address: query });
+    expect(cases()).toBe(without);
+  });
+
+  it("offers no outliers where the search selects none", () => {
+    search("date:2025-11");
+    expect(el("outliers-toggle").hidden).toBe(true);
+    search("");
+    expect(el("outliers-toggle").hidden).toBe(false);
+    expect(el("summary-unreadable").hidden).toBe(true);
+  });
+
   it("draws every figure with Plotly, unlettered outside the manuscript's search", () => {
     expect(lastPlot(el("rankings-plot"))?.data.filter((trace) => trace.type === "heatmap")).toHaveLength(4);
     expect(lastPlot(el("traffic-plot"))?.config.modeBarButtonsToRemove).toEqual(["toImage", "sendChartToCloud"]);

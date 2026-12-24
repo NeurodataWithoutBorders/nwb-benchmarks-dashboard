@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EXCLUDED_SAMPLES, ENVIRONMENT_TIMEPOINTS, PACKAGES_OF_INTEREST } from "../../src/lib/curation";
 import { readDatabase } from "../../src/lib/database";
 import { applyFilters, matchingRuns } from "../../src/lib/filters";
-import { synthesizeMockBundle } from "../../src/lib/mockBundle";
+import { readMockDatabase } from "../../src/lib/mockBundle";
 import {
   MAX_VALUE_SUGGESTIONS,
   PACKAGE_VERSIONS,
@@ -19,6 +19,7 @@ import {
   suggestionGroups,
   termAtCaret,
   valueMatches,
+  withOutliers,
 } from "../../src/lib/search";
 import { readParityBundle } from "./helpers/parity";
 
@@ -211,6 +212,20 @@ describe("compiling a search", () => {
   });
 });
 
+describe("including the outliers in a search", () => {
+  it.each([
+    ["", true, "exclusions:off"],
+    ['machine:"LBNL Mac"  hdf5', true, 'exclusions:off machine:"LBNL Mac" hdf5'],
+    ["date:2025 Exclusions:on", true, "exclusions:off date:2025"],
+    ['hdf5 python:"3.1', true, 'exclusions:off hdf5 python:"3.1'],
+    ["exclusions:off date:2025", false, "date:2025"],
+    ["exclusions:off", false, ""],
+  ])("turns %j, included %s, into %j", (query, included, written) => {
+    expect(withOutliers(query, included)).toBe(written);
+    expect(compileQuery(written, index).state.applyExclusions).toBe(!included);
+  });
+});
+
 describe("suggestions", () => {
   const term = (query: string) => termAtCaret(query, query.length);
 
@@ -323,6 +338,6 @@ describe("suggestions given the rest of the search", () => {
 });
 
 it("counts the curated exclusions on the exclusions: filter", () => {
-  const mock = buildSearchIndex(readDatabase(synthesizeMockBundle()));
+  const mock = buildSearchIndex(readMockDatabase());
   expect(mock.get("exclusions")?.[0].count).toBe(EXCLUDED_SAMPLES.length);
 });

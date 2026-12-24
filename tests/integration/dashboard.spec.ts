@@ -80,6 +80,25 @@ test.describe("the dashboard", () => {
     await expect(page).toHaveURL(/\?test&mock_data$/);
   });
 
+  test("includes the outliers at the button beside the results' switch, and leaves them out again", async ({
+    page,
+  }) => {
+    await page.goto("/?test&mock_data");
+    const button = page.getByRole("button", { name: "Include 3 outliers" });
+    const cases = page.locator("#summary-totals td").last();
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    const without = Number((await cases.innerText()).replace(",", ""));
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(cases).toHaveText((without + 3).toLocaleString("en-US"));
+    await expect(page.locator("#search-input")).toHaveValue("exclusions:off");
+    await expect(page).toHaveURL(/q=exclusions%3Aoff/);
+    await button.press("Space");
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await expect(cases).toHaveText(without.toLocaleString("en-US"));
+    await expect(page).not.toHaveURL(/exclusions/);
+  });
+
   test("redraws a figure for the settings behind its gear, and switches it to a table", async ({ page }) => {
     await page.goto("/?test&mock_data");
     await expect(page.locator("#versions-benchmark")).toBeHidden();

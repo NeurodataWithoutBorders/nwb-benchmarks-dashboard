@@ -4,7 +4,8 @@
 // bundle in the published format and goes through the same reading and processing code.
 
 import { MODALITY_ORDER, type Modality } from "./benchmarkNames";
-import type { Bundle } from "./database";
+import type { ExcludedSample } from "./curation";
+import { readDatabase, type Bundle, type Database } from "./database";
 import { toPynwbMethod, type BackendMethod } from "./methods";
 import { seededRandom } from "./stats";
 
@@ -12,6 +13,18 @@ export const MOCK_MACHINE_ID = "test-injection-machine";
 const MOCK_MACHINE_NAME = "TestInjectionMachine";
 export const MOCK_ENVIRONMENT_IDS = ["test-a-environment", "test-b-environment"];
 const MOCK_URL = "https://test-injection.invalid/asset.nwb";
+
+/** Extra test cases that a stalled network held up, as it did most of the curated outliers. A search leaves them
+ * out unless told otherwise, so the figures are as they would be without them. */
+export const MOCK_OUTLIERS: ExcludedSample[] = MODALITY_ORDER.map((modality) => ({
+  machineId: MOCK_MACHINE_ID,
+  timestamp: "2026-01-10-00-37-00",
+  benchmarkName: "time_remote_file_reading.HDF5H5pyFileReadBenchmark.time_read_hdf5_h5py_fsspec_s3_no_cache",
+  parameterCaseName: `${modality}TestCase2`,
+  reason: "Test injection: a network stall.",
+}));
+const MOCK_STALL_SECONDS = 90;
+
 const MODALITY_FACTOR: Record<Modality, number> = { Ecephys: 1, Ophys: 0.8, Icephys: 1.6 };
 const SLICE_STOPS: Record<Modality, number> = { Ecephys: 262144, Ophys: 20, Icephys: 16384 };
 
@@ -219,6 +232,10 @@ export function synthesizeMockBundle(): Bundle {
     const day = 10 + environmentIndex * 10 + Math.floor(minute / 1440);
     const time = `${String(Math.floor((minute % 1440) / 60)).padStart(2, "0")}-${String(minute % 60).padStart(2, "0")}-00`;
     const timestamp = `2026-01-${String(day).padStart(2, "0")}-${time}`;
+    for (const outlier of MOCK_OUTLIERS.filter((each) => each.timestamp === timestamp)) {
+      const key = pyCase({ name: outlier.parameterCaseName, https_url: MOCK_URL });
+      results[outlier.benchmarkName][key] = [MOCK_STALL_SECONDS];
+    }
     const environmentId = MOCK_ENVIRONMENT_IDS[environmentIndex];
     bundle[`results/timestamp-${timestamp}_environment-${environmentId}_machine-${MOCK_MACHINE_ID}_results.json`] = {
       database_version: "4.0.0",
@@ -328,4 +345,9 @@ export function synthesizeMockBundle(): Bundle {
     }
   });
   return bundle;
+}
+
+/** The mock bundle, read as the published one is. */
+export function readMockDatabase(): Database {
+  return readDatabase(synthesizeMockBundle(), MOCK_OUTLIERS);
 }

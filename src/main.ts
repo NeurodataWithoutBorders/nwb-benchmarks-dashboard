@@ -4,7 +4,7 @@ import { errorMessage } from "@brain-bbqs/utils";
 import { BundleError, RESULTS_BUNDLE_URL, decodeBundle, fetchBundleBytes } from "./lib/bundle";
 import { digestOf, readStoredBundle, storeBundle, type StoredBundle } from "./lib/bundleCache";
 import { readDatabase, type Bundle, type Database } from "./lib/database";
-import { synthesizeMockBundle } from "./lib/mockBundle";
+import { readMockDatabase } from "./lib/mockBundle";
 import { THEME_KEY } from "./lib/settings";
 import { FROZEN_PROGRESS, INJECTED_LOAD_ERROR, readTestInjection } from "./lib/testInjection";
 import type { Dashboard } from "./ui/dashboard";
@@ -45,12 +45,12 @@ function loadErrorMessage(error: unknown): string {
   return errorMessage(error);
 }
 
-/** Under a `?test` injection, its stand-in for the published bundle, at this one point. */
-async function fakeBundle(): Promise<Bundle> {
-  if (injection?.mockData) return synthesizeMockBundle();
+/** Under a `?test` injection, its stand-in for the published results, at this one point. */
+async function fakeDatabase(): Promise<Database> {
+  if (injection?.mockData) return readMockDatabase();
   if (injection?.freezeLoading) {
     loader.downloading(FROZEN_PROGRESS);
-    return new Promise<Bundle>(() => {});
+    return new Promise<Database>(() => {});
   }
   throw new BundleError(INJECTED_LOAD_ERROR);
 }
@@ -86,7 +86,7 @@ async function readKept(): Promise<{ bundle: Bundle; kept: StoredBundle } | null
 /** Downloads the results again in place, for the refresh button. */
 async function refresh(): Promise<Database> {
   try {
-    if (faked) return readDatabase(await fakeBundle());
+    if (faked) return await fakeDatabase();
     return readDatabase(await download({ fresh: true }));
   } catch (error) {
     throw new Error(loadErrorMessage(error), { cause: error });
@@ -140,7 +140,7 @@ async function load(): Promise<void> {
   try {
     if (faked) {
       showLoading();
-      await show(readDatabase(await fakeBundle()));
+      await show(await fakeDatabase());
       return;
     }
     const kept = await readKept();

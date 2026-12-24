@@ -42,6 +42,7 @@ export function getElements() {
     dashboard: required<HTMLDivElement>("dashboard"),
     summary: {
       totals: required<HTMLTableElement>("summary-totals"),
+      unreadable: required<HTMLParagraphElement>("summary-unreadable"),
       note: required<HTMLParagraphElement>("summary-note"),
       updated: required<HTMLParagraphElement>("summary-updated"),
       refreshBtn: required<HTMLButtonElement>("refresh-btn"),
@@ -57,6 +58,7 @@ export function getElements() {
       backend: required<HTMLInputElement>("family-backend"),
       pynwb: required<HTMLInputElement>("family-pynwb"),
     },
+    outliersToggle: required<HTMLButtonElement>("outliers-toggle"),
 
     rankings: {
       ...figureCard("rankings"),
