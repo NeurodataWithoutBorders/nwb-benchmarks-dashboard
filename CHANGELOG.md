@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.19
+
+#### 🏠 Internal
+
+- Updated Storybook, which shows parts of the page on their own, to version 11, with no change to how they look ([#50](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/50))
+
 ## 0.7.18
 
 #### 🏠 Internal
