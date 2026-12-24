@@ -183,7 +183,7 @@ test.describe("the dashboard", () => {
 
   test("gives every table the theme's slim scrollbar, light and dark", async ({ page }) => {
     // Playwright's headless Chromium draws no scrollbars, so this reads their styles, which hold for a hidden
-    // table too.
+    // table too. It keeps reporting them once a standard property switches them off, so those must stay unset.
     const readBars = () =>
       page.evaluate(() => {
         const probe = document.createElement("div");
@@ -194,7 +194,8 @@ test.describe("the dashboard", () => {
         const bars = [...document.querySelectorAll(".data-table-wrapper")].map((table) => {
           const { width, height } = getComputedStyle(table, "::-webkit-scrollbar");
           const thumb = getComputedStyle(table, "::-webkit-scrollbar-thumb").backgroundColor;
-          return { id: table.id, width, height, thumb };
+          const { scrollbarColor, scrollbarWidth } = getComputedStyle(table);
+          return { id: table.id, width, height, thumb, scrollbarColor, scrollbarWidth };
         });
         return { token, bars };
       });
@@ -206,7 +207,8 @@ test.describe("the dashboard", () => {
     expect(dark.token).not.toBe(light.token);
     for (const { token, bars } of [light, dark]) {
       expect(bars.length).toBeGreaterThan(0);
-      for (const bar of bars) expect(bar).toEqual({ id: bar.id, width: "10px", height: "10px", thumb: token });
+      const drawn = { width: "10px", height: "10px", thumb: token, scrollbarColor: "auto", scrollbarWidth: "auto" };
+      for (const bar of bars) expect(bar).toEqual({ id: bar.id, ...drawn });
     }
   });
 
