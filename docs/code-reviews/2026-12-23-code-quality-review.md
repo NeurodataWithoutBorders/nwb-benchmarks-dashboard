@@ -20,8 +20,8 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38), [NV-3](#nv-3) in [#44](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/44), [NV-5](#nv-5) in [#47](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/47), [NV-8](#nv-8) in [#46](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/46), and part of [NV-4](#nv-4) in [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40), [#41](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/41), [#48](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/48), [#49](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/49) and [#50](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/50).
-The four items still open are under [Needs verification](#needs-verification).
+The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38), [NV-3](#nv-3) in [#44](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/44), [NV-5](#nv-5) in [#47](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/47), [NV-8](#nv-8) in [#46](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/46), and [NV-4](#nv-4) in [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40), [#41](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/41), [#48](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/48), [#49](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/49), [#50](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/50) and [#51](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/51).
+The three items still open are under [Needs verification](#needs-verification).
 
 No security-sensitive findings were withheld.
 
@@ -92,7 +92,7 @@ No security-sensitive findings were withheld.
 </details>
 
 <details>
-<summary>Needs verification, soonest first: NV-2 (applied since), NV-4, NV-1</summary>
+<summary>Needs verification, soonest first: NV-2 and NV-4 (both applied since), NV-1</summary>
 
 - [NV-2](#nv-2): the unit tests, the coverage gate and the production build run on Node 20, end-of-life since 2026-04-30 and outside the range the pinned Vitest supports.
 - [NV-4](#nv-4): the locked ESLint is marked unsupported by the registry, `npm audit` lists 19 packages with published advisories in development tooling, and nothing updates npm dependencies.
@@ -688,10 +688,10 @@ None: this is the first review of this repository.
 
 </details>
 
-#### NV-4: Dependencies: a deprecated major, published advisories and no automation for npm (`PARTLY APPLIED`) <a id="nv-4"></a>
+#### NV-4: Dependencies: a deprecated major, published advisories and no automation for npm (`APPLIED`) <a id="nv-4"></a>
 
 <details>
-<summary>Decide: automate npm updates, and schedule the majors</summary>
+<summary>Decided: npm updates through Dependabot, and the major versions by hand</summary>
 
 - **Location**: `package.json:23-47`, `package-lock.json`, `.github/dependabot.yml:3` (the `github-actions` ecosystem only).
 - **Observation** (npm registry, read 2026-12-23):
@@ -726,7 +726,7 @@ None: this is the first review of this repository.
 
 - **Why it is not a quality change**: version moves change what the tools do (lint rule sets, the DOM the tests run in, snapshots).
 - **What a maintainer would need to decide**: add an `npm` entry to `.github/dependabot.yml` (or Renovate); take the in-range fixes (`npm audit fix` covers vite, vitest, ws, cross-spawn, semver, minimatch and typescript-eslint); schedule ESLint 10, jsdom and the Chromatic packages; and widen the TypeScript and Storybook peers in `@brain-bbqs/config`.
-- **Partly applied**: `npm audit` lists nothing any more.
+- **Applied**: `npm audit` lists nothing any more.
   In [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), the fixes inside the declared ranges, with vitest 5.1 and jsdom 31, clear 17 of the 19 packages.
   jsdom 31 resolves custom properties as a browser does, so two fallbacks that `src/ui/charts/theme.ts` kept for the old one went, and typescript-eslint 8.76 found two casts in `src/ui/charts/plot.ts` needless.
   In [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40), `@chromatic-com/playwright` 1.1 clears the last two, itself and the Storybook 0.14 held inside.
@@ -736,7 +736,8 @@ None: this is the first review of this repository.
   [#49](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/49) takes Chromatic 19, which skips the stories it traces no change to unless told not to.
   The publish job tells it not to, as it has neither the sources nor the stats file that takes.
   [#50](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/50) takes Storybook 11, which `@brain-bbqs/config` accepts since 0.2.2.
-  Still to decide is when to take TypeScript 6 or later.
+  [#51](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/51) takes TypeScript 6, which `@brain-bbqs/config` accepts since 0.2.3.
+  TypeScript 7 waits for typescript-eslint, which does not support it yet.
 
 </details>
 
@@ -844,7 +845,7 @@ All six are applied, which leaves 828 unit tests in 48 files, coverage of 99.56%
 
 Independent of the order (applied): [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story, and the type of the loader it now calls).
 
-Not scheduled: the four items still open under [Needs verification](#needs-verification), which need a decision first.
+Not scheduled: the three items still open under [Needs verification](#needs-verification), which need a decision first.
 
 </details>
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.20
+
+#### 🏠 Internal
+
+- Updated TypeScript, which the code is written in, to version 6, with no change to the page ([#51](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/51))
+
 ## 0.7.19
 
 #### 🏠 Internal
