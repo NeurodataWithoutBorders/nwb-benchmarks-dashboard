@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.18
+
+#### 🏠 Internal
+
+- Updated the tool that uploads the page snapshots to version 19, with every snapshot still taken each time ([#49](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/49))
+
 ## 0.7.17
 
 #### 🏠 Internal
