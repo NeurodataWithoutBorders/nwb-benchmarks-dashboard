@@ -2,13 +2,13 @@
 // every value a hover shows) and as a TSV download.
 
 import { h } from "@brain-bbqs/ui";
-import { toTsv, type CellValue, type Column } from "../lib/tsv";
+import { isMissing, toTsv, type CellValue, type Column } from "../lib/tsv";
 import { formatG } from "../lib/format";
+import { makeSortable } from "./sortable";
 
 function display(value: CellValue): string {
-  if (value === null || value === undefined) return "–";
-  if (typeof value === "number")
-    return Number.isNaN(value) ? "–" : Number.isInteger(value) ? String(value) : formatG(value, 4);
+  if (isMissing(value)) return "–";
+  if (typeof value === "number") return Number.isInteger(value) ? String(value) : formatG(value, 4);
   if (typeof value === "boolean") return value ? "yes" : "no";
   return value;
 }
@@ -34,7 +34,7 @@ function groupRow<T>(columns: readonly Column<T>[]): HTMLTableRowElement {
   return row;
 }
 
-/** Puts the rows into a table inside `container`, replacing what it held. */
+/** Puts the rows into a table inside `container`, replacing what it held, sorted by the column it was sorted by. */
 export function fillTable<T>(container: HTMLElement, columns: readonly Column<T>[], rows: readonly T[]): void {
   const grouped = columns.some((column) => column.group);
   const numeric = columns.map((column) => isNumeric(column, rows));
@@ -42,11 +42,12 @@ export function fillTable<T>(container: HTMLElement, columns: readonly Column<T>
   const head = h("tr");
   const classesOf = (column: Column<T>, index: number, ...more: string[]): string | null =>
     [numeric[index] ? "num" : "", column.className ?? "", ...more].filter(Boolean).join(" ") || null;
-  columns.forEach((column, index) => head.append(h("th", classesOf(column, index), column.label)));
+  const headings = columns.map((column, index) => h("th", classesOf(column, index), column.label));
+  head.append(...headings);
   table.append(h("thead"), h("tbody"));
   if (grouped) table.tHead?.append(groupRow(columns));
   table.tHead?.append(head);
-  for (const row of rows) {
+  const lines = rows.map((row) => {
     const tr = h("tr");
     for (const [index, column] of columns.entries()) {
       const value = column.value(row);
@@ -70,8 +71,15 @@ export function fillTable<T>(container: HTMLElement, columns: readonly Column<T>
       } else cell.textContent = text;
       tr.append(cell);
     }
-    table.tBodies[0].append(tr);
-  }
+    return { row, tr };
+  });
+  makeSortable(
+    container,
+    table,
+    headings,
+    columns.map((column) => column.value),
+    [{ lines }],
+  );
   container.replaceChildren(table);
 }
 

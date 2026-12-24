@@ -17,9 +17,11 @@ import {
 } from "../lib/environmentDetails";
 import { packageLabel } from "../lib/environments";
 import type { Dataset } from "../lib/filters";
+import type { CellValue } from "../lib/tsv";
 import type { EnvironmentsElements } from "./elements";
 import { NO_MATCHES, setNote } from "./notes";
 import { fillSelect } from "./select";
+import { makeSortable, type Section } from "./sortable";
 import { downloadTsv, fillTable } from "./table";
 
 /** Fills a select with the environments, newest first, keeping its choice where it is still among them. */
@@ -62,33 +64,44 @@ function versionsCell(row: PackageDifference): HTMLTableCellElement {
   return cell;
 }
 
-/** The comparison: a section for the primary packages and one for the rest, each package's versions in one column. */
+/** What each of the comparison's columns sorts by: the versions by the older one, which an added package has none of. */
+const COMPARISON_VALUES: ((row: PackageDifference) => CellValue)[] = [
+  packageName,
+  (row) => row.from,
+  (row) => row.change,
+];
+
+/** The comparison: a section for the primary packages and one for the rest, each package's versions in one column.
+ * Each section sorts by itself. */
 function fillComparison(container: HTMLElement, rows: readonly PackageDifference[], from: string, to: string): void {
   const table = h("table", "data-table comparison-table");
   const head = h("tr");
-  head.append(h("th", null, "Package"), h("th", null, `${from} → ${to}`), h("th", null, "Change"));
+  const headings = ["Package", `${from} → ${to}`, "Change"].map((label) => h("th", null, label));
+  head.append(...headings);
   table.append(h("thead"), h("tbody"));
   table.tHead?.append(head);
-  const sections: [string, PackageDifference[]][] = [
+  const kinds: [string, PackageDifference[]][] = [
     ["Primary packages", rows.filter((row) => row.primary)],
     ["Other packages", rows.filter((row) => !row.primary)],
   ];
-  for (const [title, members] of sections) {
+  const sections: Section<PackageDifference>[] = [];
+  for (const [title, members] of kinds) {
     if (members.length === 0) continue;
     const heading = h("th", null, title);
     heading.colSpan = 3;
     heading.append(h("span", "comparison-count", String(members.length)));
     const section = h("tr", "comparison-section");
     section.append(heading);
-    table.tBodies[0].append(section);
-    for (const row of members) {
+    const lines = members.map((row) => {
       const tr = h("tr", row.change === "same" ? "comparison-same" : null);
       const change = h("td", "comparison-change");
       change.append(h("span", `change-badge change-${row.change}`, `${CHANGE_MARKS[row.change]} ${row.change}`.trim()));
       tr.append(h("td", "comparison-package", packageName(row)), versionsCell(row), change);
-      table.tBodies[0].append(tr);
-    }
+      return { row, tr };
+    });
+    sections.push({ heading: section, lines });
   }
+  makeSortable(container, table, headings, COMPARISON_VALUES, sections);
   container.replaceChildren(table);
 }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.22
+
+#### 🚀 Enhancement
+
+- Clicking a column's heading in any table sorts by it: ascending, then descending, then back to the table's own order
+
 ## 0.7.21
 
 #### 🏠 Internal

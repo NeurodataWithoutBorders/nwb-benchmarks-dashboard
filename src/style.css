@@ -763,6 +763,70 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A column's heading is a button that sorts by it, filling the cell so all of it takes the click. */
+.data-table th:has(> .sort-btn) {
+  padding: 0;
+}
+
+.sort-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.3rem 0.55rem;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-align: inherit;
+}
+
+.sort-btn:hover {
+  background: var(--accent-soft);
+}
+
+/* Inside its cell, which the table's scrolling box would clip a ring around. */
+.sort-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Ahead of a heading set against the right edge, which stays over its numbers. */
+.data-table th.num .sort-btn {
+  flex-direction: row-reverse;
+}
+
+.sort-icon {
+  flex-shrink: 0;
+  width: 0.65em;
+  height: 0.9em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.4;
+}
+
+/* The sorted column shows its own direction alone, heavier and in the middle. */
+.data-table th[aria-sort] .sort-icon {
+  color: var(--accent);
+  stroke-width: 2.4;
+  opacity: 1;
+}
+
+.data-table th[aria-sort="ascending"] .sort-down,
+.data-table th[aria-sort="descending"] .sort-up {
+  display: none;
+}
+
+.data-table th[aria-sort="ascending"] .sort-up {
+  transform: translateY(3px);
+}
+
+.data-table th[aria-sort="descending"] .sort-down {
+  transform: translateY(-3px);
+}
+
 /* With a row of group headings over the column headings, the head sticks as one so neither row slides
    under the other. Its lines are inset shadows: a collapsed border stays where the table drew it, so it
    would leave a gap that the rows scrolled beneath show through. */
@@ -794,8 +858,9 @@
   text-transform: uppercase;
 }
 
-/* A value that changed from the one before it, as a package's version from one environment to the next. */
-.data-table td.changed {
+/* A value that changed from the one before it, as a package's version from one environment to the next, while the
+   rows are in the order that says so. */
+.data-table:not(.sorted) td.changed {
   background: var(--accent-soft);
   font-weight: 600;
 }
@@ -823,7 +888,16 @@ body[data-page="environments"] {
   text-align: left;
 }
 
-/* Each row keeps its name in view as the table scrolls across. */
+.details-table .data-table th.num .sort-btn {
+  flex-direction: row;
+}
+
+/* Each row keeps its name in view as the table scrolls across, and a heading the keyboard moves back to scrolls out
+   from under it: 18rem is a little wider than the longest environment name. */
+.details-table {
+  scroll-padding-left: 18rem;
+}
+
 .details-table .data-table th:first-child,
 .details-table .data-table td:first-child {
   position: sticky;
