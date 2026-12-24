@@ -4,7 +4,7 @@
 
 #### 🚀 Enhancement
 
-- Tables that scroll now have a slim, rounded scrollbar in the theme's accent color, in light and dark
+- Tables that scroll now have a slim, rounded scrollbar in the theme's accent color, in light and dark ([#53](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/53))
 
 ## 0.7.21
 
