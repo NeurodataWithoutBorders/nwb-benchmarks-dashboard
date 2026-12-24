@@ -30,10 +30,16 @@ export interface FileOpenTraffic {
   throughputRates: number[];
 }
 
-function pair<K extends readonly unknown[]>(
-  runtimeRows: Row[],
-  networkRows: Row[],
-  key: (row: Row) => K,
+/** The rows of one benchmark type whose modality is known: some of the oldest results do not say, and no panel
+ * could hold them. */
+function rowsWithModality(dataset: Dataset, type: string): (Row & { modality: Modality })[] {
+  return dataset.rows(type).filter((row): row is Row & { modality: Modality } => row.modality !== null);
+}
+
+function pair<R extends Row, K extends readonly unknown[]>(
+  runtimeRows: R[],
+  networkRows: R[],
+  key: (row: R) => K,
 ): { key: K; runtime: Summary; network: Summary }[] {
   const runtimeGroups = groupBy(runtimeRows, key);
   const networkGroups = groupBy(networkRows, key);
@@ -52,17 +58,15 @@ function pair<K extends readonly unknown[]>(
 
 export function fileOpenTraffic(dataset: Dataset, family: Family, metric = DEFAULT_NETWORK_METRIC): FileOpenTraffic {
   const order = family === "pynwb" ? PYNWB_READ_ORDER : FILE_OPEN_ORDER;
-  const runtimeRows = dataset
-    .rows("time_remote_file_reading")
-    .filter((row) => order.includes(row.clean) && row.modality !== null);
-  const networkRows = dataset
-    .rows("network_tracking_remote_file_reading")
-    .filter((row) => order.includes(row.clean) && row.variable === metric);
+  const runtimeRows = rowsWithModality(dataset, "time_remote_file_reading").filter((row) => order.includes(row.clean));
+  const networkRows = rowsWithModality(dataset, "network_tracking_remote_file_reading").filter(
+    (row) => order.includes(row.clean) && row.variable === metric,
+  );
   const points = pair(runtimeRows, networkRows, (row) => [row.clean, row.modality] as const)
     .filter(({ runtime, network }) => runtime.mean > 0 && network.mean > 0)
     .map(({ key, runtime, network }) => ({
       method: key[0],
-      modality: key[1] as Modality,
+      modality: key[1],
       sliceNumber: null,
       runtime,
       network,
@@ -93,10 +97,10 @@ export interface SlicingTraffic {
 }
 
 export function slicingTraffic(dataset: Dataset, preloaded: boolean, metric = DEFAULT_NETWORK_METRIC): SlicingTraffic {
-  const runtimeRows = dataset.rows("time_remote_slicing").filter((row) => row.isPreloaded === preloaded);
-  const networkRows = dataset
-    .rows("network_tracking_remote_slicing")
-    .filter((row) => row.isPreloaded === preloaded && row.variable === metric);
+  const runtimeRows = rowsWithModality(dataset, "time_remote_slicing").filter((row) => row.isPreloaded === preloaded);
+  const networkRows = rowsWithModality(dataset, "network_tracking_remote_slicing").filter(
+    (row) => row.isPreloaded === preloaded && row.variable === metric,
+  );
   const points: TrafficPoint[] = pair(
     runtimeRows,
     networkRows,
@@ -105,7 +109,7 @@ export function slicingTraffic(dataset: Dataset, preloaded: boolean, metric = DE
     .filter(({ runtime }) => runtime.mean > 0)
     .map(({ key, runtime, network }) => ({
       method: key[1],
-      modality: key[2] as Modality,
+      modality: key[2],
       sliceNumber: key[0],
       runtime,
       network,
