@@ -1,3 +1,17 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#     "matplotlib",
+#     "numpy",
+#     "packaging",
+#     "pandas",
+#     # nwb-benchmarks' figure code uses arguments polars 2 removed.
+#     "polars>=1,<2",
+#     "pyarrow",
+#     "seaborn",
+#     "typing_extensions",
+# ]
+# ///
 """Regenerate the parity fixture and the figure values the dashboard must reproduce from it.
 
 The dashboard ports the figure code of nwb-benchmarks (``nwb_benchmarks.database``) to TypeScript.
@@ -9,13 +23,13 @@ plotting code on it, and writes what that code computed into ``tests/fixtures/pa
 It is developer tooling only; the app never runs Python. Rerun it whenever the analysis code in
 nwb-benchmarks changes:
 
-    python -I tests/parity/generate_expected.py \
+    uv run tests/parity/generate_expected.py \
         --bundle path/to/bundle.json.gz \
         --nwb-benchmarks path/to/nwb-benchmarks
 
-``bundle.json.gz`` is the file on the ``dist`` branch of nwb-benchmarks-results. The script needs
-polars 1.x (its figure code uses arguments polars 2 removed), pandas, numpy, matplotlib,
-seaborn, packaging and typing_extensions, but not an installed nwb-benchmarks.
+`uv <https://docs.astral.sh/uv/>`_ installs the packages listed above for the run. ``bundle.json.gz``
+is the file on the ``dist`` branch of nwb-benchmarks-results; nwb-benchmarks itself is read from a
+clone and need not be installed.
 """
 
 import argparse
