@@ -180,9 +180,10 @@ test.describe("the dashboard", () => {
     await page.goto("/?test&mock_data&view=environments");
     const table = page.locator("#environments-table");
     const headings = table.locator(".sort-btn");
-    const view = await table.boundingBox();
+    // First, since it waits for the table, whose box is null until its page shows.
     const held = await headings.first().boundingBox();
-    if (!view || !held) throw new Error("the table has no first column");
+    const view = await table.boundingBox();
+    if (!held || !view) throw new Error("the table has no first column");
     await headings.first().focus();
     for (let index = 1; index < (await headings.count()); index++) {
       await page.keyboard.press("Tab");
