@@ -4,7 +4,7 @@
 
 #### 🚀 Enhancement
 
-- A copied link now reopens the same tables, figure settings and environment comparison, and Back and Forward step through each figure's views
+- A copied link now reopens the same tables, figure settings and environment comparison, and Back and Forward step through each figure's views ([#55](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/55))
 
 ## 0.7.21
 
