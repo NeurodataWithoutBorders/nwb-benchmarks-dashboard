@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.22
+
+#### 🚀 Enhancement
+
+- Tables that scroll now have a slim, rounded scrollbar in the theme's accent color, in light and dark
+
 ## 0.7.21
 
 #### 🏠 Internal

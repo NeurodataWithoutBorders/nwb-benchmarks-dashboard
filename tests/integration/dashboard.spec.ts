@@ -181,6 +181,54 @@ test.describe("the dashboard", () => {
     await expect(page.locator("#rankings-plot.js-plotly-plot .main-svg").first()).toBeVisible();
   });
 
+  test("gives every table the theme's slim scrollbar, light and dark", async ({ page }) => {
+    // Playwright's headless Chromium draws no scrollbars, so this reads their styles, which hold for a hidden
+    // table too.
+    const readBars = () =>
+      page.evaluate(() => {
+        const probe = document.createElement("div");
+        probe.style.color = "var(--scrollbar-thumb)";
+        document.body.append(probe);
+        const token = getComputedStyle(probe).color;
+        probe.remove();
+        const bars = [...document.querySelectorAll(".data-table-wrapper")].map((table) => {
+          const { width, height } = getComputedStyle(table, "::-webkit-scrollbar");
+          const thumb = getComputedStyle(table, "::-webkit-scrollbar-thumb").backgroundColor;
+          return { id: table.id, width, height, thumb };
+        });
+        return { token, bars };
+      });
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/?test&mock_data");
+    const light = await readBars();
+    await page.emulateMedia({ colorScheme: "dark" });
+    const dark = await readBars();
+    expect(dark.token).not.toBe(light.token);
+    for (const { token, bars } of [light, dark]) {
+      expect(bars.length).toBeGreaterThan(0);
+      for (const bar of bars) expect(bar).toEqual({ id: bar.id, width: "10px", height: "10px", thumb: token });
+    }
+  });
+
+  test("keeps the standard scrollbar properties for browsers without the WebKit ones", async ({ page }) => {
+    await page.goto("/?test&mock_data");
+    // Chromium never applies this rule, so check that it reached the built stylesheet.
+    const fallback = await page.evaluate(() =>
+      [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .filter((rule) => rule instanceof CSSSupportsRule)
+        .filter((rule) => rule.conditionText === "not selector(::-webkit-scrollbar)")
+        .flatMap((rule) => [...rule.cssRules])
+        .filter((rule) => rule instanceof CSSStyleRule)
+        .map((rule) => [
+          rule.selectorText,
+          rule.style.getPropertyValue("scrollbar-width"),
+          rule.style.getPropertyValue("scrollbar-color"),
+        ]),
+    );
+    expect(fallback).toEqual([[".data-table-wrapper", "thin", "var(--scrollbar-thumb) transparent"]]);
+  });
+
   test("shows the manuscript's figures from the header, and leaves them for a search", async ({ page }) => {
     await serveParityBundle(page);
     await page.goto("/");
