@@ -1,6 +1,7 @@
 // The Benchmarks page: the four figure cards, each a plot or a table of what the search selects, with settings
 // of its own.
 
+import { currentTheme } from "@brain-bbqs/ui";
 import { errorMessage } from "@brain-bbqs/utils";
 import type { Column } from "../lib/tsv";
 import type { Database } from "../lib/database";
@@ -114,6 +115,10 @@ export function createBenchmarksPage(
   let dataset: Dataset | null = null;
   /** The search's selection across the paper's dated environments, computed when a card first asks. */
   let dated: Dataset | null = null;
+  /** Counts the selections shown, so a card can tell the one it drew from the one it is asked to draw. */
+  let selection = 0;
+  /** What each card last drew from (drawnFrom), so that showing it again unchanged draws nothing. */
+  const drawn = new Map<FigureCardElements, string>();
   const settings = createFigureSettings(els);
 
   /** Draws a card's figure and fills its table, or says why there is nothing to show. */
@@ -239,16 +244,38 @@ export function createBenchmarksPage(
     [els.incremental, renderIncrementalCard, "incremental"],
   ];
 
+  /** Everything a card's plot and tables are drawn from: the selection, the card's settings, whether its
+   * plot shows and how wide, the theme's colors, the panels' letters and, for a card with a panel the
+   * Backend / PyNWB switch can leave out, the switch. */
+  function drawnFrom(card: FigureCardElements, figure: FigureId): string {
+    return JSON.stringify([
+      selection,
+      [...card.card.querySelectorAll("select")].map((control) => control.value),
+      card.viewPlot.checked,
+      figureWidth(card),
+      currentTheme(),
+      lettered(),
+      pynwbOnly.has(figure) ? null : familyView(),
+    ]);
+  }
+
+  /** Draws a card, unless it already shows what it would draw: drawing a figure is most of what a switch
+   * costs, and one that comes back into view (from its table, another page or the other family) is as it
+   * was left. */
   function renderFigure(card: FigureCardElements, render: (data: Dataset) => void, figure: FigureId): void {
     const data = figureData(figure);
     if (!data) return;
     card.card.hidden = pynwbOnly.has(figure) && !showsFamily(familyView(), "pynwb");
     if (card.card.hidden) return;
+    const from = drawnFrom(card, figure);
+    if (drawn.get(card) === from) return;
     try {
       render(data);
       if (card.note.hidden && fallsBack(figure))
         setNote(card.note, "None of the paper's dated environments match the search, so this draws the search's own.");
+      drawn.set(card, from);
     } catch (error) {
+      drawn.delete(card);
       console.error(error);
       clearFigure(card.plot);
       setNote(card.note, `This figure could not be drawn: ${errorMessage(error)}`);
@@ -277,24 +304,23 @@ export function createBenchmarksPage(
     for (const [radio] of views) radio.addEventListener("change", showView);
   }
 
-  // Redraws a figure when its width changes, so its layout follows the card.
-  const widths = new Map<Element, number>();
+  // Redraws a figure when its width changes, so its layout follows the card. A hidden plot has no width,
+  // and one back in view at the width it was drawn at is drawn already.
   if (typeof ResizeObserver !== "undefined") {
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        const width = Math.round(entry.contentRect.width);
-        const previous = widths.get(entry.target);
-        widths.set(entry.target, width);
-        if (previous === undefined || previous === width || width === 0) continue;
         const match = renderers.find(([card]) => card.plot === entry.target);
-        if (match) renderFigure(...match);
+        if (match && entry.contentRect.width > 0) renderFigure(...match);
       }
     });
     for (const [card] of renderers) observer.observe(card.plot);
   }
 
   function render(loaded: Database, selected: Dataset): void {
-    if (selected !== dataset) dated = null;
+    if (selected !== dataset || loaded !== db) {
+      dated = null;
+      selection++;
+    }
     db = loaded;
     dataset = selected;
     for (const renderer of renderers) renderFigure(...renderer);

@@ -2,6 +2,7 @@
 // Boots under `?test&mock_data&view=machines`: the Machines page, reached too from the header's count.
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { bootMain, dashboardShown, el, search } from "./helpers/mainHarness";
+import { plotCount } from "./helpers/plotly";
 
 const rows = (id: string): string[][] =>
   [...el(id).querySelectorAll("tbody tr")].map((row) => [...row.children].map((cell) => cell.textContent));
@@ -78,5 +79,26 @@ describe("main.ts boot with ?view=machines", () => {
     countLink("Show these machines").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
     expect(window.location.search).toBe("?test&mock_data&view=machines");
     expect(el("machines-page").hidden).toBe(false);
+  });
+
+  it("draws the figures when their page opens, and again on coming back only for another search", () => {
+    const open = (page: string): void => {
+      el(`page-link-${page}`).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    };
+    const counts = (): number[] =>
+      ["rankings", "traffic", "versions", "incremental"].map((id) => plotCount(el(`${id}-plot`)));
+    expect(counts()).toEqual([0, 0, 0, 0]);
+    open("benchmarks");
+    expect(el("benchmarks-page").hidden).toBe(false);
+    expect(counts()).toEqual([1, 1, 1, 1]);
+    open("machines");
+    open("benchmarks");
+    expect(counts()).toEqual([1, 1, 1, 1]);
+    open("machines");
+    search("environment:test-a");
+    open("benchmarks");
+    expect(counts()).toEqual([2, 2, 2, 2]);
+    search("");
+    open("machines");
   });
 });
