@@ -81,7 +81,7 @@ describe("main.ts boot with ?view=machines", () => {
     expect(el("machines-page").hidden).toBe(false);
   });
 
-  it("draws the figures when their page opens, and again on coming back only for another search", () => {
+  it("draws the figures when their page opens, and again on coming back only for another search or theme", () => {
     const open = (page: string): void => {
       el(`page-link-${page}`).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
     };
@@ -98,7 +98,13 @@ describe("main.ts boot with ?view=machines", () => {
     search("environment:test-a");
     open("benchmarks");
     expect(counts()).toEqual([2, 2, 2, 2]);
-    search("");
+    // So are the theme's colors, changed while another page showed.
     open("machines");
+    el("theme-toggle").click();
+    open("benchmarks");
+    expect(counts()).toEqual([3, 3, 3, 3]);
+    open("machines");
+    el("theme-toggle").click();
+    search("");
   });
 });
