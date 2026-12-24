@@ -5,7 +5,13 @@
 // as one is environments.ts's to say.
 
 import { benchmarkNameParts, modalityOf, scalingValueOf, type Modality } from "./benchmarkNames";
-import { PACKAGES_OF_INTEREST, TIMEPOINT_BY_ENVIRONMENT } from "./curation";
+import {
+  EXCLUDED_SAMPLES,
+  PACKAGES_OF_INTEREST,
+  TIMEPOINT_BY_ENVIRONMENT,
+  outlierTest,
+  type ExcludedSample,
+} from "./curation";
 import { canonicalEnvironmentIds, groupEnvironments, type EnvironmentGroup } from "./environments";
 import { parseParameterCase, type PyDict } from "./pyLiteral";
 import { numericVersion } from "./versions";
@@ -75,6 +81,8 @@ export interface Sample {
   clean: string;
   isPreloaded: boolean;
   isLocal: boolean;
+  /** Whether it is on the list of outliers, which a search leaves out unless told otherwise. */
+  outlier: boolean;
   scalingValue: number | null;
   /** Each recorded variable (`time` for a timing benchmark) and its values in order. */
   variables: [string, number[]][];
@@ -238,7 +246,12 @@ function readRun(key: string, data: unknown): { run: Run; results: Record<string
 }
 
 /** One sample per benchmark and parameter case of a results file. */
-function readSamples(run: Run, results: Record<string, unknown>, caseCache: Map<string, PyDict>): Sample[] {
+function readSamples(
+  run: Run,
+  results: Record<string, unknown>,
+  isOutlier: ReturnType<typeof outlierTest>,
+  caseCache: Map<string, PyDict>,
+): Sample[] {
   const samples: Sample[] = [];
   for (const [benchmarkName, cases] of Object.entries(results)) {
     const parts = benchmarkNameParts(benchmarkName);
@@ -256,6 +269,7 @@ function readSamples(run: Run, results: Record<string, unknown>, caseCache: Map<
         parameterCaseName,
         modality: modalityOf(parameterCaseName),
         ...parts,
+        outlier: isOutlier({ ...run, benchmarkName, parameterCaseName }),
         scalingValue: scalingValueOf(parameterCase),
         variables: normalizeResults(caseResults),
       });
@@ -288,14 +302,16 @@ function inferModalities(samples: Sample[]): void {
   }
 }
 
-/** Reads every machine, environment and results file of a bundle, whatever format it was written in. */
-export function readDatabase(bundle: Bundle): Database {
+/** Reads every machine, environment and results file of a bundle, whatever format it was written in, marking the
+ * samples on the list of outliers. */
+export function readDatabase(bundle: Bundle, outliers: readonly ExcludedSample[] = EXCLUDED_SAMPLES): Database {
   const machines = new Map<string, Machine>();
   const environments = new Map<string, Environment>();
   const runs: Run[] = [];
   const samples: Sample[] = [];
   const skipped = { unreadable: 0 };
   const caseCache = new Map<string, PyDict>();
+  const isOutlier = outlierTest(outliers);
 
   for (const [key, data] of Object.entries(bundle)) {
     if (key.startsWith("machines/")) {
@@ -311,7 +327,7 @@ export function readDatabase(bundle: Bundle): Database {
         continue;
       }
       runs.push(read.run);
-      samples.push(...readSamples(read.run, read.results, caseCache));
+      samples.push(...readSamples(read.run, read.results, isOutlier, caseCache));
     }
   }
   inferModalities(samples);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EXCLUDED_SAMPLES, ENVIRONMENT_TIMEPOINTS, PACKAGES_OF_INTEREST } from "../../src/lib/curation";
 import { readDatabase } from "../../src/lib/database";
 import { applyFilters, matchingRuns } from "../../src/lib/filters";
-import { synthesizeMockBundle } from "../../src/lib/mockBundle";
+import { readMockDatabase } from "../../src/lib/mockBundle";
 import {
   MAX_VALUE_SUGGESTIONS,
   PACKAGE_VERSIONS,
@@ -338,6 +338,6 @@ describe("suggestions given the rest of the search", () => {
 });
 
 it("counts the curated exclusions on the exclusions: filter", () => {
-  const mock = buildSearchIndex(readDatabase(synthesizeMockBundle()));
+  const mock = buildSearchIndex(readMockDatabase());
   expect(mock.get("exclusions")?.[0].count).toBe(EXCLUDED_SAMPLES.length);
 });

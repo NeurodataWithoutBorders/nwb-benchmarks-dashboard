@@ -1,13 +1,12 @@
 // Each figure's Plotly spec, built from the synthesized bundle: its panels, traces, legend entries and
 // table rows. How Plotly draws a spec is the Chromatic snapshots' to check.
 import { describe, expect, it } from "vitest";
-import { readDatabase } from "../../src/lib/database";
 import { ALL_DATA, applyFilters } from "../../src/lib/filters";
 import { incrementalSlicing } from "../../src/lib/figures/incremental";
 import { methodRankings } from "../../src/lib/figures/rankings";
 import { fileOpenTraffic, slicingTraffic } from "../../src/lib/figures/traffic";
 import { performanceAcrossVersions } from "../../src/lib/figures/versions";
-import { synthesizeMockBundle } from "../../src/lib/mockBundle";
+import { readMockDatabase } from "../../src/lib/mockBundle";
 import type { FigureOptions, FigureSpec, Trace } from "../../src/ui/charts/plot";
 import type { ChartTheme } from "../../src/ui/charts/theme";
 import { INCREMENTAL_COLUMNS, incrementalFigure, incrementalRows } from "../../src/ui/figures/incremental";
@@ -21,8 +20,8 @@ import {
   versionsRows,
 } from "../../src/ui/figures/versions";
 
-const dataset = applyFilters(readDatabase(synthesizeMockBundle()), ALL_DATA);
-const empty = applyFilters(readDatabase(synthesizeMockBundle()), { ...ALL_DATA, selected: { machine: ["nobody"] } });
+const dataset = applyFilters(readMockDatabase(), ALL_DATA);
+const empty = applyFilters(readMockDatabase(), { ...ALL_DATA, selected: { machine: ["nobody"] } });
 
 const theme: ChartTheme = {
   text: "rgb(1, 1, 1)",

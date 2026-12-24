@@ -58,11 +58,16 @@ export const PACKAGES_OF_INTEREST = [
  * dashboard reads older files too; their slice sizes are ranked apart from the current suite's. */
 export const CURRENT_RESULTS_FORMAT = "3.0.0";
 
-interface ExcludedSample {
+/** What names one sample: its results file's machine and timestamp, its benchmark and its test case. */
+interface SampleName {
   machineId: string;
   /** As in the results file name, `YYYY-MM-DD-HH-MM-SS`. */
   timestamp: string;
   benchmarkName: string;
+  parameterCaseName: string | null;
+}
+
+export interface ExcludedSample extends SampleName {
   parameterCaseName: string;
   reason: string;
 }
@@ -126,18 +131,12 @@ export const EXCLUDED_SAMPLES: ExcludedSample[] = [
   },
 ];
 
-const excludedKeys = new Set(
-  EXCLUDED_SAMPLES.map((sample) =>
-    [sample.machineId, sample.timestamp, sample.benchmarkName, sample.parameterCaseName].join("\u0000"),
-  ),
-);
+function sampleKey({ machineId, timestamp, benchmarkName, parameterCaseName }: SampleName): string {
+  return [machineId, timestamp, benchmarkName, parameterCaseName ?? ""].join("\u0000");
+}
 
-/** Whether one sample is on the curated exclusion list. */
-export function isExcludedSample(
-  machineId: string,
-  timestamp: string,
-  benchmarkName: string,
-  parameterCaseName: string | null,
-): boolean {
-  return excludedKeys.has([machineId, timestamp, benchmarkName, parameterCaseName ?? ""].join("\u0000"));
+/** Tells the samples on a list of outliers from the rest. */
+export function outlierTest(list: readonly ExcludedSample[]): (sample: SampleName) => boolean {
+  const listed = new Set(list.map(sampleKey));
+  return (sample) => listed.has(sampleKey(sample));
 }

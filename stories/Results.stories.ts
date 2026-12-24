@@ -1,5 +1,5 @@
 // The row between the search and the figures, from index.html's own markup, with its outliers' button in both
-// states: `?test&mock_data` holds no outliers, so no page snapshot shows the button.
+// states and both themes; the page snapshots show it off, in light.
 import indexHtml from "../index.html?raw";
 import { describeOutliersToggle } from "../src/ui/outliersToggle";
 import { withCard, withTheme } from "./utils";

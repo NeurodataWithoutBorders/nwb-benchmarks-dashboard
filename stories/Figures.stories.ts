@@ -3,13 +3,12 @@
 // story's card is in the page (Plotly measures what it draws into), at a fixed width so every
 // snapshot comes out alike; Chromatic waits for `play` before it takes the snapshot.
 import Plotly from "plotly.js-cartesian-dist-min";
-import { readDatabase } from "../src/lib/database";
 import { ALL_DATA, applyFilters } from "../src/lib/filters";
 import { incrementalSlicing } from "../src/lib/figures/incremental";
 import { methodRankings } from "../src/lib/figures/rankings";
 import { fileOpenTraffic, slicingTraffic } from "../src/lib/figures/traffic";
 import { performanceAcrossVersions } from "../src/lib/figures/versions";
-import { synthesizeMockBundle } from "../src/lib/mockBundle";
+import { readMockDatabase } from "../src/lib/mockBundle";
 import { SOURCE_DATA_URL } from "../src/lib/sourceLinks";
 import { plotConfig, type FigureOptions, type FigureSpec } from "../src/ui/charts/plot";
 import { readTheme } from "../src/ui/charts/theme";
@@ -19,7 +18,7 @@ import { trafficFigure } from "../src/ui/figures/traffic";
 import { versionsFigure } from "../src/ui/figures/versions";
 import { withTheme } from "./utils";
 
-const dataset = applyFilters(readDatabase(synthesizeMockBundle()), ALL_DATA);
+const dataset = applyFilters(readMockDatabase(), ALL_DATA);
 const WIDTH = 1050;
 
 type Build = (options: FigureOptions) => FigureSpec;

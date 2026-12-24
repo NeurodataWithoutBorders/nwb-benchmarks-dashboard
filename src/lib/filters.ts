@@ -11,7 +11,6 @@ import {
   PAPER_EXCLUDE_NEWER,
   PAPER_EXCLUDE_OLDER,
   PAPER_REFERENCE_TIMEPOINT,
-  isExcludedSample,
 } from "./curation";
 import { NOT_INSTALLED, UNKNOWN, machineLabel, type Database, type Run, type Sample } from "./database";
 import { environmentGroupLabel } from "./environments";
@@ -215,7 +214,7 @@ export interface Row {
 export class Dataset {
   readonly runs: Run[];
   readonly samples: Sample[];
-  /** The samples of the selected runs on the curated list of outliers, left out or not. */
+  /** How many of the selected runs' samples are outliers, left out or not. */
   readonly outliers: number;
   private readonly sliceNumbers = new Map<Sample, number | null>();
   private readonly rowsByType = new Map<string, Row[]>();
@@ -226,14 +225,9 @@ export class Dataset {
   ) {
     this.runs = matchingRuns(db, state);
     const kept = new Set(this.runs);
-    let outliers = 0;
-    this.samples = db.samples.filter(({ run, benchmarkName, parameterCaseName }) => {
-      if (!kept.has(run)) return false;
-      if (!isExcludedSample(run.machineId, run.timestamp, benchmarkName, parameterCaseName)) return true;
-      outliers++;
-      return !state.applyExclusions;
-    });
-    this.outliers = outliers;
+    const samples = db.samples.filter((sample) => kept.has(sample.run));
+    this.outliers = samples.filter((sample) => sample.outlier).length;
+    this.samples = state.applyExclusions ? samples.filter((sample) => !sample.outlier) : samples;
     this.rankSliceSizes();
   }
 

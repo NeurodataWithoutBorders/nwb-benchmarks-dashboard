@@ -2,6 +2,7 @@
 // Boots under `?test&mock_data`: the synthesized bundle stands in for the published one at the
 // fetch, and, holding none of the paper's machine, the dashboard starts from every result.
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { MOCK_OUTLIERS } from "../../src/lib/mockBundle";
 import { bootMain, dashboardShown, el } from "./helpers/mainHarness";
 import { lastPlot } from "./helpers/plotly";
 
@@ -30,6 +31,12 @@ describe("main.ts boot with ?test&mock_data", () => {
     }
     expect(el("rankings-note").hidden).toBe(true);
     expect(el("traffic-note").hidden).toBe(true);
+  });
+
+  it("offers its outliers, left out to start with", () => {
+    const toggle = el("outliers-toggle");
+    expect([toggle.hidden, toggle.textContent]).toEqual([false, `Include ${MOCK_OUTLIERS.length} outliers`]);
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
   });
 
   it("draws the search's environments where it holds none of the paper's dated ones, and says so", () => {

@@ -3,7 +3,7 @@ import {
   ENVIRONMENT_TIMEPOINTS,
   EXCLUDED_SAMPLES,
   TIMEPOINT_BY_ENVIRONMENT,
-  isExcludedSample,
+  outlierTest,
 } from "../../src/lib/curation";
 
 describe("curation", () => {
@@ -12,11 +12,11 @@ describe("curation", () => {
   });
 
   it("recognizes exactly the listed samples", () => {
-    const sample = EXCLUDED_SAMPLES[0];
-    expect(isExcludedSample(sample.machineId, sample.timestamp, sample.benchmarkName, sample.parameterCaseName)).toBe(
-      true,
-    );
-    expect(isExcludedSample(sample.machineId, sample.timestamp, sample.benchmarkName, "OtherCase")).toBe(false);
-    expect(isExcludedSample(sample.machineId, sample.timestamp, sample.benchmarkName, null)).toBe(false);
+    const isOutlier = outlierTest(EXCLUDED_SAMPLES);
+    const [sample] = EXCLUDED_SAMPLES;
+    expect(isOutlier(sample)).toBe(true);
+    expect(isOutlier({ ...sample, parameterCaseName: "OtherCase" })).toBe(false);
+    expect(isOutlier({ ...sample, parameterCaseName: null })).toBe(false);
+    expect(outlierTest([])(sample)).toBe(false);
   });
 });
