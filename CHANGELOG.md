@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.17
+
+#### 🏠 Internal
+
+- Updated ESLint, which checks the code for mistakes, to version 10, with no change to the page ([#48](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/48))
+
 ## 0.7.16
 
 #### 🚀 Enhancement
