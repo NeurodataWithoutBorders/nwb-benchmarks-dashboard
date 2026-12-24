@@ -20,8 +20,8 @@
 
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
-The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38), [NV-3](#nv-3) in [#44](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/44), [NV-5](#nv-5) in [#47](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/47), [NV-8](#nv-8) in [#46](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/46), and [NV-4](#nv-4) in [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40), [#41](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/41), [#48](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/48), [#49](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/49), [#50](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/50) and [#51](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/51).
-The three items still open are under [Needs verification](#needs-verification).
+The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38), [NV-3](#nv-3) in [#44](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/44), [NV-5](#nv-5) in [#47](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/47), [NV-6](#nv-6) and [NV-7](#nv-7) in [#52](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/52), [NV-8](#nv-8) in [#46](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/46), and [NV-4](#nv-4) in [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40), [#41](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/41), [#48](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/48), [#49](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/49), [#50](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/50) and [#51](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/51).
+The one item still open is [NV-1](#nv-1).
 
 No security-sensitive findings were withheld.
 
@@ -756,10 +756,10 @@ None: this is the first review of this repository.
 
 </details>
 
-#### NV-6: Slicing samples without a modality pass through a cast <a id="nv-6"></a>
+#### NV-6: Slicing samples without a modality pass through a cast (`APPLIED`) <a id="nv-6"></a>
 
 <details>
-<summary>Decide: filter them as file opening does, or type the point's modality as nullable</summary>
+<summary>Decided: leave them out, as file opening does</summary>
 
 - **Location**: `src/lib/figures/traffic.ts:103-115` (no `row.modality !== null` filter, unlike `:61-63`; `modality: key[2] as Modality` at `:111`), `:117-124`, `:128`.
 - **Observation**: the published bundle holds 5 slicing samples with no modality (3 timing and 2 network, from older result formats).
@@ -767,13 +767,15 @@ None: this is the first review of this repository.
   Today every such method also has points with a modality: no method is listed without a drawn point.
 - **Why it is not a quality change**: filtering them out can change `methods`.
 - **What a maintainer would need to decide**: filter at `:103`, or keep them and let the type say the modality can be missing.
+- **Applied**: `src/lib/figures/traffic.ts` reads only rows that say their modality (`rowsWithModality`), so the casts are gone.
+  The figure is the same for each of the 86 days in the published results.
 
 </details>
 
-#### NV-7: The parity script's requirements exist only as prose <a id="nv-7"></a>
+#### NV-7: The parity script's requirements exist only as prose (`APPLIED`) <a id="nv-7"></a>
 
 <details>
-<summary>Decide: how to declare the script's Python and packages</summary>
+<summary>Decided: inline script metadata, for `uv run`</summary>
 
 - **Location**: `tests/parity/generate_expected.py:16-18`.
 - **Observation**: the docstring names polars 1.x, pandas, numpy, matplotlib, seaborn, packaging and typing_extensions.
@@ -781,6 +783,9 @@ None: this is the first review of this repository.
   The fixtures every parity test depends on can be regenerated only by rebuilding that environment by hand.
 - **Why it is not a quality change**: which tool declares them is the maintainers' choice.
 - **What a maintainer would need to decide**: inline script metadata (PEP 723, a comment block that `uv run` and `pipx run` read), or a pixi manifest (see the house recommendation in the [Summary](#summary)).
+- **Applied**: the script declares its Python and packages at its head, and `uv run` installs them for the run.
+  They include `pyarrow`, which the prose left out.
+  Run on the results published on 2026-12-18, it computes the same figure values as the fixture holds.
 
 </details>
 
@@ -845,7 +850,7 @@ All six are applied, which leaves 828 unit tests in 48 files, coverage of 99.56%
 
 Independent of the order (applied): [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story, and the type of the loader it now calls).
 
-Not scheduled: the three items still open under [Needs verification](#needs-verification), which need a decision first.
+Not scheduled: [NV-1](#nv-1), which needs a decision first.
 
 </details>
 

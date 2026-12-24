@@ -24,6 +24,25 @@ describe("with nothing selected", () => {
   });
 });
 
+describe("the slicing traffic", () => {
+  it("leaves out results that do not say their modality, as some of the oldest do not", () => {
+    const unnamed = "{'name': 'Unnamed', 'https_url': 'https://x'}";
+    const older = readDatabase({
+      "results/timestamp-2024-01-01-00-00-00_machine-m_environment-e_results.json": {
+        results: {
+          "time_remote_slicing.ZarrPyNWBS3ContinuousSliceBenchmark.time_slice": { [unnamed]: [1] },
+          "network_tracking_remote_slicing.ZarrPyNWBS3ContinuousSliceBenchmark.track_network_during_slice": {
+            [unnamed]: { total_transfer_in_bytes: 100 },
+          },
+        },
+      },
+    });
+    const { methods, panels } = slicingTraffic(applyFilters(older, ALL_DATA), false);
+    expect(methods).toEqual([]);
+    expect(panels.flatMap((panel) => [...panel.points, ...panel.zeroTraffic])).toEqual([]);
+  });
+});
+
 describe("performanceAcrossVersions", () => {
   it("splits slicing by preload state", () => {
     const figure = performanceAcrossVersions(everything, "time_remote_slicing");
