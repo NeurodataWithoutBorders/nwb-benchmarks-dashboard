@@ -52,6 +52,11 @@ function totals(): Record<string, string> {
   );
 }
 
+/** The address once the suite has chosen its figure settings. */
+const SETTINGS_CHOSEN =
+  "?rankings-scale=data&traffic-metric=total_transfer_in_number_of_packets&traffic-preload=true" +
+  "&versions-benchmark=time_remote_slicing&versions-axis=h5py&incremental-scale=linear";
+
 describe("main.ts boot", () => {
   it("renders the shell, and the dashboard in place of the loading card", () => {
     expect(el("version-indicator").textContent).toMatch(/^v\d+\.\d+\.\d+$/);
@@ -129,11 +134,12 @@ describe("main.ts boot", () => {
     expect((lastPlot(el("incremental-plot"))?.layout.yaxis as { type: string }).type).toBe("log");
     select("incremental-scale", "linear");
     expect((lastPlot(el("incremental-plot"))?.layout.yaxis as { type: string }).type).toBe("linear");
+    expect(window.location.search).toBe(SETTINGS_CHOSEN);
   });
 
   it("narrows the results from the search, and says what it could not use", () => {
     search("environment:2026-10-07 machin:");
-    expect(window.location.search).toBe("?q=environment%3A2026-10-07+machin%3A");
+    expect(window.location.search).toBe(`${SETTINGS_CHOSEN}&q=environment%3A2026-10-07+machin%3A`);
     el("search-input").dispatchEvent(new Event("focus"));
     expect(document.querySelector(".search-note")?.textContent).toBe(
       "There is no machin: filter. Did you mean machine:?",
@@ -154,7 +160,7 @@ describe("main.ts boot", () => {
     expect(annotations("versions-plot")).toEqual(["No PyNWB timing results match the search."]);
 
     search("");
-    expect(window.location.search).toBe("");
+    expect(window.location.search).toBe(SETTINGS_CHOSEN);
   });
 
   it("searches for the manuscript's figures from the header's toggle, and leaves them for any other search", () => {

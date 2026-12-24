@@ -119,7 +119,10 @@ describe("main.ts boot with ?view=environments", () => {
 
   it("switches to the benchmarks in place, and back with the browser's Back", () => {
     el("page-link-benchmarks").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-    expect(window.location.search).toBe("?test&mock_data");
+    // The pair compared stays, for a return to this page.
+    expect(window.location.search).toBe(
+      "?test&mock_data&compare-from=test-a-environment&compare-to=test-b-environment",
+    );
     expect(el("benchmarks-page").hidden).toBe(false);
     expect(el("environments-page").hidden).toBe(true);
     expect(el("family-switch").hidden).toBe(false);

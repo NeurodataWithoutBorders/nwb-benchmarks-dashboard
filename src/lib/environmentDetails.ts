@@ -6,6 +6,7 @@ import { PACKAGES_OF_INTEREST } from "./curation";
 import { UNKNOWN, type Database } from "./database";
 import { HEADLINE_PACKAGES, environmentGroupLabel, packageLabel } from "./environments";
 import type { Dataset } from "./filters";
+import { withParam } from "./url";
 import { compareVersions } from "./versions";
 
 export interface EnvironmentSummary {
@@ -229,4 +230,39 @@ export function comparisonNote(comparable: number, rows: number): string | null 
     return "Only one of the search's software environments has environment files: widen the search to compare two.";
   if (rows === 0) return "These two environments list the same packages at the same versions.";
   return null;
+}
+
+// ----------------------------------------------------------------------------------------------
+// The URL: `?compare-from=<ID>&compare-to=<ID>` for the pair compared, and `?compare-hide-unchanged=false`
+// where the packages that did not change are listed too.
+// ----------------------------------------------------------------------------------------------
+
+const FROM_PARAM = "compare-from";
+const TO_PARAM = "compare-to";
+const HIDE_UNCHANGED_PARAM = "compare-hide-unchanged";
+
+export interface Comparison {
+  /** The environments' IDs, or null where the address names none. */
+  from: string | null;
+  to: string | null;
+  hideUnchanged: boolean;
+}
+
+export function comparisonFromSearch(search: string): Comparison {
+  const params = new URLSearchParams(search);
+  return {
+    from: params.get(FROM_PARAM),
+    to: params.get(TO_PARAM),
+    hideUnchanged: params.get(HIDE_UNCHANGED_PARAM) !== "false",
+  };
+}
+
+/** Writes the pair compared into a copy of `search`. It is written even where it is the latest two, which the page
+ * compares where the address names none: newer results bring another two. */
+export function pairSearch(from: string, to: string, search: string): string {
+  return withParam(TO_PARAM, to, withParam(FROM_PARAM, from, search));
+}
+
+export function hideUnchangedSearch(hide: boolean, search: string): string {
+  return withParam(HIDE_UNCHANGED_PARAM, hide ? null : "false", search);
 }

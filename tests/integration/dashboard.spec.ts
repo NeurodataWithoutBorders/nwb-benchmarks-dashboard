@@ -165,6 +165,63 @@ test.describe("the dashboard", () => {
     await expect(page.locator("#rankings-plot.js-plotly-plot .main-svg").first()).toBeVisible();
   });
 
+  test("opens a copied address at the same tables, and goes back and forward between a card's views", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/?test&mock_data");
+    await page.locator("label[for=traffic-view-table]").click();
+    await page.locator("#traffic-settings-btn").click();
+    await page.locator("#traffic-metric").selectOption("amount_downloaded_in_bytes");
+    await page.keyboard.press("Escape");
+    await page.locator("label[for=versions-view-changes]").click();
+    await page.locator("#versions-settings-btn").click();
+    await page.locator("#versions-axis").selectOption("pynwb");
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(
+      /\?test&mock_data&traffic-view=table&traffic-metric=amount_downloaded_in_bytes&versions-view=changes&versions-axis=pynwb$/,
+    );
+
+    const copy = await context.newPage();
+    await copy.goto(page.url());
+    for (const id of ["traffic-table", "versions-changes-table"]) {
+      await expect(copy.locator(`#${id}`)).toBeVisible();
+      expect(await copy.locator(`#${id}`).innerText()).toBe(await page.locator(`#${id}`).innerText());
+    }
+    await expect(copy.locator("#traffic-metric")).toHaveValue("amount_downloaded_in_bytes");
+    await expect(copy.locator("#rankings-plot .main-svg").first()).toBeVisible();
+    await copy.close();
+
+    await page.goBack();
+    await expect(page.locator("#versions-plot .main-svg").first()).toBeVisible();
+    await expect(page.locator("#versions-view-plot")).toBeChecked();
+    await expect(page.locator("#traffic-table")).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\?test&mock_data$/);
+    await expect(page.locator("#traffic-plot .main-svg").first()).toBeVisible();
+    await page.goForward();
+    await page.goForward();
+    await expect(page.locator("#versions-changes-table")).toBeVisible();
+    await expect(page.locator("#traffic-table")).toBeVisible();
+    await expect(page.locator("#versions-axis")).toHaveValue("pynwb");
+  });
+
+  test("opens a copied address at the same comparison of environments", async ({ page, context }) => {
+    await page.goto("/?test&mock_data&view=environments");
+    await page.locator("#environments-compare-swap").click();
+    await page.locator("#environments-compare-hide-same").click();
+    await expect(page).toHaveURL(
+      /&view=environments&compare-from=test-b-environment&compare-to=test-a-environment&compare-hide-unchanged=false$/,
+    );
+    const copy = await context.newPage();
+    await copy.goto(page.url());
+    await expect(copy.locator("#environments-compare-table")).toContainText("2026-01-20 → 2026-01-10");
+    expect(await copy.locator("#environments-compare-card").innerText()).toBe(
+      await page.locator("#environments-compare-card").innerText(),
+    );
+    await expect(copy.locator("#environments-compare-hide-same")).not.toBeChecked();
+  });
+
   test("opens the machines page from the header's count, keeping the search", async ({ page }) => {
     await page.goto("/?test&mock_data&q=environment%3A2026-01-20");
     await expect(page.locator("#rankings-plot.js-plotly-plot .main-svg").first()).toBeVisible();

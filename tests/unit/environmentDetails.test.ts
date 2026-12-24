@@ -6,11 +6,14 @@ import {
   changeCounts,
   changeOf,
   changedVersions,
+  comparisonFromSearch,
   comparisonNote,
   comparisonSummary,
   differenceColumns,
   environmentColumns,
+  hideUnchangedSearch,
   packageDifferences,
+  pairSearch,
   selectedEnvironments,
 } from "../../src/lib/environmentDetails";
 import { packageLabel } from "../../src/lib/environments";
@@ -220,5 +223,23 @@ describe("comparisonNote", () => {
     [3, 4, null],
   ])("for %i environments with files and %i rows: %s", (comparable, rows, note) => {
     expect(comparisonNote(comparable, rows)).toBe(note);
+  });
+});
+
+describe("the comparison in the address", () => {
+  it.each([
+    ["?view=environments", { from: null, to: null, hideUnchanged: true }],
+    ["?compare-from=a&compare-to=b&compare-hide-unchanged=false", { from: "a", to: "b", hideUnchanged: false }],
+    ["?compare-hide-unchanged=nonsense", { from: null, to: null, hideUnchanged: true }],
+  ])("reads %s", (search, comparison) => {
+    expect(comparisonFromSearch(search)).toEqual(comparison);
+  });
+
+  it("writes the pair, and whether unchanged packages are listed too, keeping the other params", () => {
+    expect(pairSearch("a", "b", "?view=environments&compare-to=c")).toBe(
+      "?view=environments&compare-to=b&compare-from=a",
+    );
+    expect(hideUnchangedSearch(false, "?q=x")).toBe("?q=x&compare-hide-unchanged=false");
+    expect(hideUnchangedSearch(true, "?compare-hide-unchanged=false&q=x")).toBe("?q=x");
   });
 });

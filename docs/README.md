@@ -33,6 +33,28 @@ Free text has to appear in one of a record's values.
 The suggestions explain what the search could not use, with examples drawn from the data.
 The language is `src/lib/search.ts`; the search is kept in the URL as `?q=`.
 
+## The address
+
+A copied address opens the page as it was: every choice that decides what the figures and tables show is a param of the URL, left out while it is as the page starts.
+
+| Param                                                                                      | What it holds                                                                         |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `q`, `manuscript`                                                                          | The search, and whether it is the manuscript's                                        |
+| `view`                                                                                     | The page: `machines` or `environments`                                                |
+| `family`                                                                                   | The results' switch: `backend` or `pynwb`                                             |
+| `rankings-view`, `traffic-view`, `versions-view`, `incremental-view`                       | The view of a figure's card: `table`, or `changes` for the comparison across versions |
+| `rankings-scale`, `incremental-scale`                                                      | A figure's color scale (`data`) or time axis (`linear`)                               |
+| `traffic-metric`, `traffic-preload`                                                        | The network traffic figure's metric, and `true` for its preloaded slicing             |
+| `versions-benchmark`, `versions-axis`, `versions-environments`, `incremental-environments` | What the figures that compare environments draw                                       |
+| `compare-from`, `compare-to`                                                               | The IDs of the two software environments compared, kept once either is chosen         |
+| `compare-hide-unchanged`                                                                   | `false` where the comparison lists the packages that did not change too               |
+
+Going to another page and switching a card's view are steps of the browser's history, which Back and Forward go through.
+Any other choice takes the place of the one before in the current step.
+A value that is not on offer is read as if the param were absent.
+Turning the manuscript button on puts the figures' settings back where they start, and leaves the cards' views.
+The params are each written by the module that owns them, through `src/lib/url.ts`; those of the figures' cards are in `src/lib/figureParams.ts`.
+
 ## Software environments
 
 An environment file is named by a hash of its contents, so the same packages can turn up under several IDs, as when the file gained its `runtime` section.
