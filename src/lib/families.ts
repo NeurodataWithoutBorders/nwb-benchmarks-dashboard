@@ -2,7 +2,7 @@
 // libraries that open a file (h5py and zarr-python); PyNWB reads the NWB file through them, and
 // every slicing, version and incremental figure is PyNWB.
 
-import { writeParams } from "./url";
+import { withParam } from "./url";
 
 /** Every family, in the order the figures show them. */
 export const FAMILIES = ["backend", "pynwb"] as const;
@@ -28,10 +28,7 @@ export function familyFromSearch(search: string): FamilyView {
 
 /** Writes the view into a copy of `search`, keeping every param it does not own. */
 export function familySearch(view: FamilyView, search: string): string {
-  const params = new URLSearchParams(search);
-  if (view === "all") params.delete(FAMILY_PARAM);
-  else params.set(FAMILY_PARAM, view);
-  return writeParams(params);
+  return withParam(FAMILY_PARAM, view === "all" ? null : view, search);
 }
 
 export function showsFamily(view: FamilyView, family: Family): boolean {

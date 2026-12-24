@@ -44,4 +44,22 @@ describe("main.ts boot at ?manuscript", () => {
       "Search for the exact combination of records used in the official manuscript.",
     );
   });
+
+  it("keeps the views and settings an address holds beside the manuscript's search", () => {
+    history.replaceState(null, "", "?manuscript=true&traffic-view=table&versions-axis=pynwb");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(el("manuscript-toggle").getAttribute("aria-pressed")).toBe("true");
+    expect(window.location.search).toMatch(/^\?manuscript=true&traffic-view=table&versions-axis=pynwb&q=machine/);
+    expect(el("traffic-table-view").hidden).toBe(false);
+    expect(el<HTMLSelectElement>("versions-axis").value).toBe("pynwb");
+  });
+
+  it("puts the settings back where they start from the toggle, and leaves the views", () => {
+    el("manuscript-toggle").click();
+    expect(window.location.search).toBe("?traffic-view=table&versions-axis=pynwb");
+    el("manuscript-toggle").click();
+    expect(window.location.search).toMatch(/^\?manuscript=true&traffic-view=table&q=machine/);
+    expect(el<HTMLSelectElement>("versions-axis").value).toBe("environment");
+    expect(el("traffic-table-view").hidden).toBe(false);
+  });
 });
