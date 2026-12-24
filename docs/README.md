@@ -55,7 +55,7 @@ The header's Machines and Environments counts open these two pages, keeping the 
 A click on a column's heading sorts any table by it, ascending; a second click sorts descending, and a third gives back the table's own order, which no column holds (the machines by their hardware, the changes across versions by their size).
 Numbers sort by size and text by letter, with the digits in it as numbers, so version 3.9 comes before 3.13.
 Empty cells come last either way, and rows that tie keep the table's own order (`src/lib/tableSort.ts`).
-The comparison of two environments sorts its primary and other packages apart, and its versions by the older one.
+The comparison of two environments sorts its primary and other packages apart, and its versions by the From environment's.
 The marks on values that changed from the row before are left out of a sorted table, where another row comes before.
 A table stays sorted while the search and settings change, until the page is loaded again; its TSV download keeps the table's own order.
 

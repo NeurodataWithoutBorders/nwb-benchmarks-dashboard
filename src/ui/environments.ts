@@ -64,7 +64,8 @@ function versionsCell(row: PackageDifference): HTMLTableCellElement {
   return cell;
 }
 
-/** What each of the comparison's columns sorts by: the versions by the older one, which an added package has none of. */
+/** What each of the comparison's columns sorts by: the versions by the From environment's, which an added package has
+ * none of. */
 const COMPARISON_VALUES: ((row: PackageDifference) => CellValue)[] = [
   packageName,
   (row) => row.from,
