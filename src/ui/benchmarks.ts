@@ -115,10 +115,9 @@ export function createBenchmarksPage(
   let dataset: Dataset | null = null;
   /** The search's selection across the paper's dated environments, computed when a card first asks. */
   let dated: Dataset | null = null;
-  /** Counts the selections shown, so a card can tell the one it drew from the one it is asked to draw. */
-  let selection = 0;
-  /** What each card last drew from (drawnFrom), so that showing it again unchanged draws nothing. */
-  const drawn = new Map<FigureCardElements, string>();
+  /** What each card last drew the selection with (tablesFrom, plotFrom), so that showing it again unchanged
+   * draws nothing. The plot's is null once the tables were filled anew while it was hidden. */
+  const drawn = new Map<FigureCardElements, { tables: string; plot: string | null }>();
   const settings = createFigureSettings(els);
 
   /** Draws a card's figure and fills its table, or says why there is nothing to show. */
@@ -244,19 +243,18 @@ export function createBenchmarksPage(
     [els.incremental, renderIncrementalCard, "incremental"],
   ];
 
-  /** Everything a card's plot and tables are drawn from: the selection, the card's settings, whether its
-   * plot shows and how wide, the theme's colors, the panels' letters and, for a card with a panel the
-   * Backend / PyNWB switch can leave out, the switch. */
-  function drawnFrom(card: FigureCardElements, figure: FigureId): string {
+  /** What a card's tables, and so its plot, depend on besides the selection. The Backend / PyNWB switch hides
+   * a PyNWB-only card whole, so it changes nothing such a card draws. */
+  function tablesFrom(card: FigureCardElements, figure: FigureId): string {
     return JSON.stringify([
-      selection,
       [...card.card.querySelectorAll("select")].map((control) => control.value),
-      card.viewPlot.checked,
-      figureWidth(card),
-      currentTheme(),
-      lettered(),
       pynwbOnly.has(figure) ? null : familyView(),
     ]);
+  }
+
+  /** What a card's plot depends on besides that, which can change while the plot is hidden. */
+  function plotFrom(card: FigureCardElements): string {
+    return JSON.stringify([figureWidth(card), currentTheme(), lettered()]);
   }
 
   /** Draws a card, unless it already shows what it would draw: drawing a figure is most of what a switch
@@ -267,13 +265,15 @@ export function createBenchmarksPage(
     if (!data) return;
     card.card.hidden = pynwbOnly.has(figure) && !showsFamily(familyView(), "pynwb");
     if (card.card.hidden) return;
-    const from = drawnFrom(card, figure);
-    if (drawn.get(card) === from) return;
+    const last = drawn.get(card);
+    const tables = tablesFrom(card, figure);
+    const plot = card.viewPlot.checked ? plotFrom(card) : null;
+    if (last?.tables === tables && (plot === null || last.plot === plot)) return;
     try {
       render(data);
       if (card.note.hidden && fallsBack(figure))
         setNote(card.note, "None of the paper's dated environments match the search, so this draws the search's own.");
-      drawn.set(card, from);
+      drawn.set(card, { tables, plot });
     } catch (error) {
       drawn.delete(card);
       console.error(error);
@@ -317,9 +317,9 @@ export function createBenchmarksPage(
   }
 
   function render(loaded: Database, selected: Dataset): void {
-    if (selected !== dataset || loaded !== db) {
+    if (selected !== dataset) {
       dated = null;
-      selection++;
+      drawn.clear();
     }
     db = loaded;
     dataset = selected;

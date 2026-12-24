@@ -2,7 +2,7 @@
 // Boots under `?test&mock_data&view=machines`: the Machines page, reached too from the header's count.
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { bootMain, dashboardShown, el, search } from "./helpers/mainHarness";
-import { plotCount } from "./helpers/plotly";
+import { plotCount, plotCounts } from "./helpers/plotly";
 
 const rows = (id: string): string[][] =>
   [...el(id).querySelectorAll("tbody tr")].map((row) => [...row.children].map((cell) => cell.textContent));
@@ -11,6 +11,10 @@ const countLink = (title: string): HTMLAnchorElement => {
   const link = el("summary-totals").querySelector<HTMLAnchorElement>(`a[title="${title}"]`);
   if (!link) throw new Error(`no count links to "${title}"`);
   return link;
+};
+
+const open = (page: string): void => {
+  el(`page-link-${page}`).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 };
 
 beforeAll(async () => {
@@ -82,28 +86,43 @@ describe("main.ts boot with ?view=machines", () => {
   });
 
   it("draws the figures when their page opens, and again on coming back only for another search or theme", () => {
-    const open = (page: string): void => {
-      el(`page-link-${page}`).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-    };
-    const counts = (): number[] =>
-      ["rankings", "traffic", "versions", "incremental"].map((id) => plotCount(el(`${id}-plot`)));
-    expect(counts()).toEqual([0, 0, 0, 0]);
+    expect(plotCounts()).toEqual([0, 0, 0, 0]);
     open("benchmarks");
     expect(el("benchmarks-page").hidden).toBe(false);
-    expect(counts()).toEqual([1, 1, 1, 1]);
+    expect(plotCounts()).toEqual([1, 1, 1, 1]);
     open("machines");
     open("benchmarks");
-    expect(counts()).toEqual([1, 1, 1, 1]);
+    expect(plotCounts()).toEqual([1, 1, 1, 1]);
     open("machines");
     search("environment:test-a");
     open("benchmarks");
-    expect(counts()).toEqual([2, 2, 2, 2]);
+    expect(plotCounts()).toEqual([2, 2, 2, 2]);
     // So are the theme's colors, changed while another page showed.
     open("machines");
     el("theme-toggle").click();
     open("benchmarks");
-    expect(counts()).toEqual([3, 3, 3, 3]);
+    expect(plotCounts()).toEqual([3, 3, 3, 3]);
     open("machines");
+    el("theme-toggle").click();
+    search("");
+  });
+
+  it("keeps the plot behind a table over a visit to another page, unless what it draws from changed", () => {
+    /** Leaves the Benchmarks page with the incremental card's table showing, and comes back to its plot. */
+    const visit = (change: () => void): number => {
+      open("benchmarks");
+      const before = plotCount(el("incremental-plot"));
+      el<HTMLInputElement>("incremental-view-table").click();
+      open("machines");
+      change();
+      open("benchmarks");
+      expect(plotCount(el("incremental-plot"))).toBe(before);
+      el<HTMLInputElement>("incremental-view-plot").click();
+      return plotCount(el("incremental-plot")) - before;
+    };
+    expect(visit(() => {})).toBe(0);
+    expect(visit(() => search("environment:test-a"))).toBe(1);
+    expect(visit(() => el("theme-toggle").click())).toBe(1);
     el("theme-toggle").click();
     search("");
   });

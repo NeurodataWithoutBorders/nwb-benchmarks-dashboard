@@ -227,7 +227,7 @@ describe("main.ts boot", () => {
     expect(el("rankings-table-view").hidden).toBe(false);
     expect(el("rankings-table").querySelectorAll("tbody tr").length).toBeGreaterThan(0);
     const drawn = plotCount(el("rankings-plot"));
-    select("rankings-scale", "paper");
+    select("rankings-scale", "data");
     // A hidden plot is not drawn again until it is shown.
     expect(plotCount(el("rankings-plot"))).toBe(drawn);
 
