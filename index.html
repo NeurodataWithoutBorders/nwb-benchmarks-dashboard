@@ -10,8 +10,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NWB Benchmarks Dashboard</title>
     <link rel="icon" type="image/png" href="./assets/nwb-benchmarks-logo-DrWpPRVA.png" />
-    <script type="module" crossorigin src="./assets/index-VErcInhQ.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-2A0c7-0w.css">
+    <script type="module" crossorigin src="./assets/index-CguKIjxp.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DSw55SBM.css">
   </head>
   <body>
     <main>
@@ -156,6 +156,7 @@
             <tbody></tbody>
           </table>
           <div class="summary-footer">
+            <p id="summary-unreadable" class="summary-note" hidden></p>
             <p id="summary-note" class="summary-note" role="status" hidden></p>
             <p id="summary-updated" class="summary-updated"></p>
             <button
@@ -225,6 +226,14 @@
             <input type="radio" id="family-pynwb" name="family" value="pynwb" />
             <label for="family-pynwb" title="PyNWB reading and slicing a file">PyNWB</label>
           </div>
+          <button
+            type="button"
+            id="outliers-toggle"
+            class="outliers-toggle"
+            aria-pressed="false"
+            title="Test cases marked as outliers in review, such as those a network stall slowed down"
+            hidden
+          ></button>
         </div>
         <div id="benchmarks-page">
           <section class="card figure-card" id="rankings-card" aria-labelledby="rankings-title">
