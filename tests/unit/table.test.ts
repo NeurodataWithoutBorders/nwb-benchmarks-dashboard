@@ -139,6 +139,113 @@ describe("fillTable", () => {
   });
 });
 
+describe("sorting a table by its headings", () => {
+  interface Row {
+    name: string;
+    value: number | null;
+  }
+  const COLUMNS = [
+    { label: "Name", value: (row: Row) => row.name },
+    { label: "Value", value: (row: Row) => row.value, highlight: () => true },
+  ];
+  const ROWS: Row[] = [
+    { name: "b", value: 10 },
+    { name: "a", value: null },
+    { name: "c", value: 9 },
+    { name: "d", value: 10 },
+  ];
+  const names = (container: HTMLElement): (string | null)[] =>
+    [...container.querySelectorAll("tbody tr")].map((row) => row.children[0].textContent);
+  const heading = (container: HTMLElement, label: string): HTMLButtonElement => {
+    const found = [...container.querySelectorAll<HTMLButtonElement>("th > button")].find(
+      (button) => button.textContent === label,
+    );
+    if (!found) throw new Error(`no heading sorts by "${label}"`);
+    return found;
+  };
+  const orders = (container: HTMLElement): (string | null)[] =>
+    [...container.querySelectorAll("th")].map((cell) => cell.getAttribute("aria-sort"));
+
+  it("goes ascending, descending, then back to the table's own order, and says which", () => {
+    const container = document.createElement("div");
+    fillTable(container, COLUMNS, ROWS);
+    expect(orders(container)).toEqual([null, null]);
+    heading(container, "Value").click();
+    expect([names(container), orders(container)]).toEqual([
+      ["c", "b", "d", "a"],
+      [null, "ascending"],
+    ]);
+    heading(container, "Value").click();
+    expect([names(container), orders(container)]).toEqual([
+      ["b", "d", "c", "a"],
+      [null, "descending"],
+    ]);
+    heading(container, "Value").click();
+    expect([names(container), orders(container)]).toEqual([
+      ["b", "a", "c", "d"],
+      [null, null],
+    ]);
+  });
+
+  it("starts ascending on another column, keeping the focus on the heading clicked", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    fillTable(container, COLUMNS, ROWS);
+    heading(container, "Value").click();
+    const name = heading(container, "Name");
+    name.focus();
+    name.click();
+    expect([names(container), orders(container)]).toEqual([
+      ["a", "b", "c", "d"],
+      ["ascending", null],
+    ]);
+    expect(document.activeElement).toBe(name);
+    container.remove();
+  });
+
+  it("stays sorted when filled again, and leaves another table alone", () => {
+    const container = document.createElement("div");
+    const other = document.createElement("div");
+    fillTable(container, COLUMNS, ROWS);
+    heading(container, "Name").click();
+    heading(container, "Name").click();
+    fillTable(container, COLUMNS, [...ROWS, { name: "e", value: 1 }]);
+    fillTable(other, COLUMNS, ROWS);
+    expect([names(container), orders(container)]).toEqual([
+      ["e", "d", "c", "b", "a"],
+      ["descending", null],
+    ]);
+    expect([names(other), orders(other)]).toEqual([
+      ["b", "a", "c", "d"],
+      [null, null],
+    ]);
+  });
+
+  it("calls the table sorted while it is, for the stylesheet to leave out the marks against the row before", () => {
+    const container = document.createElement("div");
+    fillTable(container, COLUMNS, ROWS);
+    const table = container.querySelector("table");
+    const classes = [table?.className];
+    for (let click = 0; click < 3; click++) {
+      heading(container, "Name").click();
+      classes.push(table?.className);
+    }
+    expect(classes).toEqual(["data-table", "data-table sorted", "data-table sorted", "data-table"]);
+  });
+
+  it("leaves the headings of a group of columns as they are", () => {
+    const container = document.createElement("div");
+    fillTable(
+      container,
+      COLUMNS.map((column) => ({ ...column, group: "Both" })),
+      ROWS,
+    );
+    expect([...container.querySelectorAll("thead tr")].map((row) => row.querySelectorAll("button").length)).toEqual([
+      0, 2,
+    ]);
+  });
+});
+
 describe("downloads", () => {
   it("saves text through a temporary link", () => {
     const createObjectURL = vi.fn(() => "blob:x");

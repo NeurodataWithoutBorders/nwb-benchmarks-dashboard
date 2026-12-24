@@ -76,6 +76,14 @@ async function expectNoOverflowBesideScrollingTables(page: Page): Promise<void> 
   expect(scrollWidth, `Page scrolls sideways at ${clientWidth}px`).toBeLessThanOrEqual(clientWidth + 1);
 }
 
+forEachViewport(test, "Main page - sorted table", async ({ page }) => {
+  await page.goto("/?test&mock_data");
+  await page.locator("label[for=rankings-view-table]").click();
+  await page.locator("#rankings-table").getByRole("button", { name: "Mean (s)", exact: true }).click();
+  await expect(page.locator("#rankings-table th[aria-sort=ascending]")).toBeVisible();
+  await expectNoOverflowBesideScrollingTables(page);
+});
+
 forEachViewport(test, "Machines page", async ({ page }) => {
   await page.goto("/?test&mock_data&view=machines");
   await expect(page.locator("#machines-table tbody tr").first()).toBeVisible();

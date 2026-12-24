@@ -7,7 +7,8 @@ export interface Column<T> {
   value: (row: T) => CellValue;
   /** How the on-page table shows the value; the TSV always carries it in full. */
   format?: (value: CellValue) => string;
-  /** Whether the on-page table marks the row's value, as one that changed from the one before it. */
+  /** Whether the on-page table marks the row's value, as one that changed from the one before it. A table sorted by a
+   * column shows no marks, since other rows then come before. */
   highlight?: (row: T) => boolean;
   /** A heading the on-page table spans over this column and its neighbours with the same group. */
   group?: string;
@@ -17,8 +18,13 @@ export interface Column<T> {
   className?: string;
 }
 
+/** Whether a cell has no value to show. */
+export function isMissing(value: CellValue): value is null | undefined {
+  return value === null || value === undefined || (typeof value === "number" && Number.isNaN(value));
+}
+
 function tsvCell(value: CellValue): string {
-  if (value === null || value === undefined || (typeof value === "number" && Number.isNaN(value))) return "";
+  if (isMissing(value)) return "";
   const text = String(value);
   // Quoted as CSV quotes, so pandas' read_csv(sep="\t") reads back a tab or line break inside a value.
   return /["\t\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
