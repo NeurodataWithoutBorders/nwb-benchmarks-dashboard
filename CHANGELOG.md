@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.21
+
+#### 🏠 Internal
+
+- Made the script behind the parity tests' data run with one command, and left results without a modality out of the traffic figure's data ([#52](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/52))
+
 ## 0.7.20
 
 #### 🏠 Internal
