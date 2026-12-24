@@ -2,7 +2,7 @@
 // Boots with `?family=backend`, as a shared link carries it, then flips the Backend / PyNWB switch.
 import { beforeAll, describe, expect, it } from "vitest";
 import { bootMain, dashboardShown, el } from "./helpers/mainHarness";
-import { lastPlot } from "./helpers/plotly";
+import { lastPlot, plotCounts } from "./helpers/plotly";
 
 const heatmaps = (): number =>
   lastPlot(el("rankings-plot"))?.data.filter((trace) => trace.type === "heatmap").length ?? 0;
@@ -34,6 +34,17 @@ describe("main.ts boot with the Backend / PyNWB switch", () => {
     choose("family-all");
     expect(window.location.search).toBe("?test&mock_data");
     expect(heatmaps()).toBe(4);
+  });
+
+  it("draws again only the cards whose panels the switch changes", () => {
+    const [rankings, traffic, versions, incremental] = plotCounts();
+    choose("family-pynwb");
+    expect(plotCounts()).toEqual([rankings + 1, traffic + 1, versions, incremental]);
+    // The PyNWB-only cards come back from being hidden as they were drawn.
+    choose("family-backend");
+    choose("family-all");
+    expect(plotCounts()).toEqual([rankings + 3, traffic + 3, versions, incremental]);
+    expect(el("versions-card").hidden).toBe(false);
   });
 
   it("is hidden while the search is the manuscript's, which shows every panel, and back after", () => {

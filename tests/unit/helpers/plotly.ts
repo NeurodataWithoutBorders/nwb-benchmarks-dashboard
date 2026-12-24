@@ -1,4 +1,5 @@
 // Reads back what the Plotly stand-in (plotlyMock.ts) was asked to draw.
+import { el } from "@brain-bbqs/test-utils/vitest";
 import Plotly from "plotly.js-cartesian-dist-min";
 import { vi } from "vitest";
 import type { FigureSpec } from "../../../src/ui/charts/plot";
@@ -22,4 +23,9 @@ export function lastPlot(target: HTMLElement): Drawn | undefined {
 /** How many times a figure has been drawn into `target`. */
 export function plotCount(target: HTMLElement): number {
   return vi.mocked(Plotly.newPlot).mock.calls.filter(([element]) => element === target).length;
+}
+
+/** How many times each card's figure has been drawn, in the page's order. */
+export function plotCounts(): number[] {
+  return ["rankings", "traffic", "versions", "incremental"].map((id) => plotCount(el(`${id}-plot`)));
 }

@@ -125,7 +125,58 @@ test.describe("the dashboard", () => {
     await expect(page.locator("#rankings-plot .main-svg").first()).toBeVisible();
   });
 
-  test("finishes two draws of one figure begun at once, drawing the later", async ({ page }) => {
+  test("shows a figure again as it was drawn, from its table, the other results or another page", async ({ page }) => {
+    await page.goto("/?test&mock_data");
+    const layers = page.locator("#incremental-plot .main-svg");
+    await expect(layers.first()).toBeVisible();
+    // Plotly gives a figure new layers each time it draws it, so a marked layer still there was not drawn again.
+    const mark = (): Promise<void> => layers.first().evaluate((layer) => layer.setAttribute("data-kept", ""));
+    const kept = page.locator("#incremental-plot .main-svg[data-kept]");
+    await page.emulateMedia({ colorScheme: "light" });
+    await mark();
+    /** Past the frame in which the page hears of the figure's width, the last thing that could draw it. */
+    const settled = (): Promise<void> =>
+      page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+      );
+
+    await page.locator("label[for=incremental-view-table]").click();
+    await expect(page.locator("#incremental-plot")).toBeHidden();
+    await page.locator("label[for=incremental-view-plot]").click();
+    await settled();
+    await expect(kept).toBeVisible();
+
+    await page.locator("label[for=family-backend]").click();
+    await expect(page.locator("#incremental-card")).toBeHidden();
+    await page.locator("label[for=family-all]").click();
+    await settled();
+    await expect(kept).toBeVisible();
+
+    await page.locator("#page-link-machines").click();
+    await expect(page.locator("#benchmarks-page")).toBeHidden();
+    await page.locator("#page-link-benchmarks").click();
+    await settled();
+    await expect(kept).toBeVisible();
+
+    // A new width and the system's new theme are drawn for, as before, also when they changed on another page.
+    await page.setViewportSize({ width: 700, height: 800 });
+    await expect(kept).toHaveCount(0);
+    for (const change of [
+      () => page.setViewportSize({ width: 900, height: 800 }),
+      () => page.emulateMedia({ colorScheme: "dark" }),
+    ]) {
+      await expect(layers.first()).toBeVisible();
+      await mark();
+      await page.locator("#page-link-machines").click();
+      await expect(page.locator("#benchmarks-page")).toBeHidden();
+      await change();
+      await page.locator("#page-link-benchmarks").click();
+      await expect(kept).toHaveCount(0);
+    }
+    await expect(layers.first()).toBeVisible();
+  });
+
+  test("finishes draws of one figure begun at once, drawing the last", async ({ page }) => {
     // A page that freezes never answers, so do not wait out the default half minute for it.
     test.setTimeout(15_000);
     const errors: string[] = [];
@@ -136,7 +187,8 @@ test.describe("the dashboard", () => {
     await page.goto("/?test&mock_data");
     await expect(page.locator("#incremental-plot")).toContainText("log scale");
     await page.locator("#incremental-scale").evaluate((select: HTMLSelectElement) => {
-      for (const scale of ["log", "linear"]) {
+      // Each differs from the one before, the first from the log scale showing, or it would draw nothing.
+      for (const scale of ["linear", "log", "linear"]) {
         select.value = scale;
         select.dispatchEvent(new Event("change"));
       }
