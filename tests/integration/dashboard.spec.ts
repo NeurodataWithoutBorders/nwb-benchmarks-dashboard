@@ -169,8 +169,42 @@ test.describe("the dashboard", () => {
       await page.keyboard.press("Shift+Tab");
       await expect(headings.nth(index)).toBeFocused();
       const box = await headings.nth(index).boundingBox();
-      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeGreaterThan(held.x + held.width + 1);
+      expect(box?.x ?? 0).toBeGreaterThanOrEqual(held.x + held.width - 1);
     }
+  });
+
+  test("shows part of the heading the keyboard is on beside the column held in view, on a narrow page", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto("/?test&mock_data&view=environments");
+    const table = page.locator("#environments-table");
+    const headings = table.locator(".sort-btn");
+    const view = await table.boundingBox();
+    const held = await headings.first().boundingBox();
+    if (!view || !held) throw new Error("the table has no first column");
+    await headings.first().focus();
+    for (let index = 1; index < (await headings.count()); index++) {
+      await page.keyboard.press("Tab");
+      await expect(headings.nth(index)).toBeFocused();
+      const box = await headings.nth(index).boundingBox();
+      if (!box) throw new Error("the heading is not drawn");
+      const shown = Math.min(box.x + box.width, view.x + view.width) - Math.max(box.x, held.x + held.width);
+      expect(shown).toBeGreaterThan(1);
+    }
+  });
+
+  test("leaves a table scrolled across as the keyboard reaches a link in the column held in view", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/?test&mock_data&view=machines");
+    const table = page.locator("#machines-table");
+    const scrolled = (): Promise<number> => table.evaluate((box) => box.scrollLeft);
+    await table.locator(".sort-btn").last().focus();
+    const before = await scrolled();
+    expect(before).toBeGreaterThan(0);
+    await page.keyboard.press("Tab");
+    await expect(table.locator("tbody a").first()).toBeFocused();
+    expect(await scrolled()).toBe(before);
   });
 
   test("finishes two draws of one figure begun at once, drawing the later", async ({ page }) => {

@@ -893,9 +893,11 @@ body[data-page="environments"] {
 }
 
 /* Each row keeps its name in view as the table scrolls across, and a heading the keyboard moves back to scrolls out
-   from under it: 18rem is a little wider than the longest environment name. */
-.details-table {
-  scroll-padding-left: 18rem;
+   from under it: 18rem is a little wider than the longest environment name, less where that would leave a narrow
+   table no room for the heading. Only for those headings, since the links in the column held in view would scroll
+   the table back too. */
+.details-table:has(th:not(:first-child) > .sort-btn:focus) {
+  scroll-padding-left: min(18rem, 100% - 3rem);
 }
 
 .details-table .data-table th:first-child,
