@@ -233,15 +233,15 @@ export function comparisonNote(comparable: number, rows: number): string | null 
 }
 
 // ----------------------------------------------------------------------------------------------
-// The URL: `?compare-from=<ID>&compare-to=<ID>` for the pair compared, and `?compare-hide-unchanged=false`
+// The URL: `?compare-from=<ID>&compare-to=<ID>` for the pair compared, and `?compare-unchanged=true`
 // where the packages that did not change are listed too.
 // ----------------------------------------------------------------------------------------------
 
 const FROM_PARAM = "compare-from";
 const TO_PARAM = "compare-to";
-const HIDE_UNCHANGED_PARAM = "compare-hide-unchanged";
+const UNCHANGED_PARAM = "compare-unchanged";
 
-export interface Comparison {
+interface Comparison {
   /** The environments' IDs, or null where the address names none. */
   from: string | null;
   to: string | null;
@@ -253,7 +253,7 @@ export function comparisonFromSearch(search: string): Comparison {
   return {
     from: params.get(FROM_PARAM),
     to: params.get(TO_PARAM),
-    hideUnchanged: params.get(HIDE_UNCHANGED_PARAM) !== "false",
+    hideUnchanged: params.get(UNCHANGED_PARAM) !== "true",
   };
 }
 
@@ -264,5 +264,5 @@ export function pairSearch(from: string, to: string, search: string): string {
 }
 
 export function hideUnchangedSearch(hide: boolean, search: string): string {
-  return withParam(HIDE_UNCHANGED_PARAM, hide ? null : "false", search);
+  return withParam(UNCHANGED_PARAM, hide ? null : "true", search);
 }

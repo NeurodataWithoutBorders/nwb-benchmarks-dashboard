@@ -211,7 +211,7 @@ test.describe("the dashboard", () => {
     await page.locator("#environments-compare-swap").click();
     await page.locator("#environments-compare-hide-same").click();
     await expect(page).toHaveURL(
-      /&view=environments&compare-from=test-b-environment&compare-to=test-a-environment&compare-hide-unchanged=false$/,
+      /&view=environments&compare-from=test-b-environment&compare-to=test-a-environment&compare-unchanged=true$/,
     );
     const copy = await context.newPage();
     await copy.goto(page.url());

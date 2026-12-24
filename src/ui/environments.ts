@@ -178,11 +178,12 @@ export function createEnvironmentsPage(els: EnvironmentsElements, address: Addre
     els.tsvBtn.disabled = environments.length === 0;
     els.tsvBtn.onclick = () => downloadTsv("software-environments.tsv", columns, environments);
     setNote(els.note, environments.length ? null : NO_MATCHES);
-    // Compare the address's pair while the search holds it; otherwise the latest two.
+    // Compare the address's pair while the search holds both; otherwise the latest two.
     const { from, to, hideUnchanged } = comparisonFromSearch(address.search());
+    const held = [from, to].every((id) => id !== null && comparable.some((each) => each.files.includes(id)));
     const latest = comparable.at(-1)?.id ?? "";
-    fillChoices(els.compareFrom, comparable, from, comparable.at(-2)?.id ?? latest);
-    fillTo(to);
+    fillChoices(els.compareFrom, comparable, held ? from : null, comparable.at(-2)?.id ?? latest);
+    fillTo(held ? to : null);
     els.compareHideSame.checked = hideUnchanged;
     els.compareSwap.disabled = comparable.length < 2;
     renderComparison();

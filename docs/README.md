@@ -47,11 +47,13 @@ A copied address opens the page as it was: every choice that decides what the fi
 | `traffic-metric`, `traffic-preload`                                                        | The network traffic figure's metric, and `true` for its preloaded slicing             |
 | `versions-benchmark`, `versions-axis`, `versions-environments`, `incremental-environments` | What the figures that compare environments draw                                       |
 | `compare-from`, `compare-to`                                                               | The IDs of the two software environments compared, kept once either is chosen         |
-| `compare-hide-unchanged`                                                                   | `false` where the comparison lists the packages that did not change too               |
+| `compare-unchanged`                                                                        | `true` where the comparison lists the packages that did not change too                |
 
 Going to another page and switching a card's view are steps of the browser's history, which Back and Forward go through.
 Any other choice takes the place of the one before in the current step.
 A value that is not on offer is read as if the param were absent.
+Until two software environments are chosen, the latest two are compared, so a copied address without them moves on with new results.
+The latest two also stand in while the search leaves out either of the pair chosen.
 Turning the manuscript button on puts the figures' settings back where they start, and leaves the cards' views.
 The params are each written by the module that owns them, through `src/lib/url.ts`; those of the figures' cards are in `src/lib/figureParams.ts`.
 

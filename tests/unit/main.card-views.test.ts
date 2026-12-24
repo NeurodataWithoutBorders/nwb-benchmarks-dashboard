@@ -2,7 +2,7 @@
 // Boots at a copied address that holds the figure cards' views and settings, then changes them and goes Back and
 // Forward between them.
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { bootMain, dashboardShown, el } from "./helpers/mainHarness";
+import { bootMain, dashboardShown, el, select } from "./helpers/mainHarness";
 import { plotCount } from "./helpers/plotly";
 
 const BOOTED =
@@ -35,12 +35,6 @@ const column = (table: string, label: string): Set<string | null> => {
   const cells = el(table).querySelectorAll(`tbody td:nth-child(${headings.indexOf(label) + 1})`);
   return new Set([...cells].map((cell) => cell.textContent));
 };
-
-function select(id: string, value: string): void {
-  const element = el<HTMLSelectElement>(id);
-  element.value = value;
-  element.dispatchEvent(new Event("change"));
-}
 
 /** Goes through the browser's history, and waits until the page has followed. */
 async function go(steps: number): Promise<void> {

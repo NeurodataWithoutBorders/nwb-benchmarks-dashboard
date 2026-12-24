@@ -229,8 +229,8 @@ describe("comparisonNote", () => {
 describe("the comparison in the address", () => {
   it.each([
     ["?view=environments", { from: null, to: null, hideUnchanged: true }],
-    ["?compare-from=a&compare-to=b&compare-hide-unchanged=false", { from: "a", to: "b", hideUnchanged: false }],
-    ["?compare-hide-unchanged=nonsense", { from: null, to: null, hideUnchanged: true }],
+    ["?compare-from=a&compare-to=b&compare-unchanged=true", { from: "a", to: "b", hideUnchanged: false }],
+    ["?compare-unchanged=nonsense", { from: null, to: null, hideUnchanged: true }],
   ])("reads %s", (search, comparison) => {
     expect(comparisonFromSearch(search)).toEqual(comparison);
   });
@@ -239,7 +239,7 @@ describe("the comparison in the address", () => {
     expect(pairSearch("a", "b", "?view=environments&compare-to=c")).toBe(
       "?view=environments&compare-to=b&compare-from=a",
     );
-    expect(hideUnchangedSearch(false, "?q=x")).toBe("?q=x&compare-hide-unchanged=false");
-    expect(hideUnchangedSearch(true, "?compare-hide-unchanged=false&q=x")).toBe("?q=x");
+    expect(hideUnchangedSearch(false, "?q=x")).toBe("?q=x&compare-unchanged=true");
+    expect(hideUnchangedSearch(true, "?compare-unchanged=true&q=x")).toBe("?q=x");
   });
 });

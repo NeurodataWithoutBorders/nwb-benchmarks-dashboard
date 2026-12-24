@@ -39,3 +39,10 @@ export function search(query: string): void {
   input.value = query;
   (document.getElementById("search-form") as HTMLFormElement).dispatchEvent(new Event("submit", { cancelable: true }));
 }
+
+/** Chooses an option of a select, the way a reader does. */
+export function select(id: string, value: string): void {
+  const element = document.getElementById(id) as HTMLSelectElement;
+  element.value = value;
+  element.dispatchEvent(new Event("change"));
+}

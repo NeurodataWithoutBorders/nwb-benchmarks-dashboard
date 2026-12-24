@@ -3,7 +3,7 @@
 // has four to choose from.
 import { beforeAll, describe, expect, it } from "vitest";
 import { ENVIRONMENT_TIMEPOINTS } from "../../src/lib/curation";
-import { bootMain, dashboardShown, el, publishedBundleFetch, search } from "./helpers/mainHarness";
+import { bootMain, dashboardShown, el, publishedBundleFetch, search, select } from "./helpers/mainHarness";
 
 const [JUNE_2024, JUNE_2025, SEPTEMBER, OCTOBER] = ["2024-06-30", "2025-06-30", "2025-09-01", "2026-10-07"].map(
   (day) => ENVIRONMENT_TIMEPOINTS[day],
@@ -13,7 +13,7 @@ const OCTOBER_TWIN = "e833ef393e1bef9cf9915915b1604a87c7b004dc";
 
 beforeAll(async () => {
   await bootMain({
-    url: `?view=environments&compare-from=${OCTOBER_TWIN}&compare-to=${JUNE_2024}&compare-hide-unchanged=false`,
+    url: `?view=environments&compare-from=${OCTOBER_TWIN}&compare-to=${JUNE_2024}&compare-unchanged=true`,
     fetch: publishedBundleFetch(),
   });
   await dashboardShown();
@@ -31,11 +31,6 @@ function pair(): string[] {
 
 const unchanged = (): number => el("environments-compare-table").querySelectorAll(".comparison-same").length;
 const params = (): URLSearchParams => new URLSearchParams(window.location.search);
-const choose = (id: string, value: string): void => {
-  const select = el<HTMLSelectElement>(id);
-  select.value = value;
-  select.dispatchEvent(new Event("change"));
-};
 
 describe("main.ts boot at an address with a comparison of environments", () => {
   it("compares its pair, either named by any of its files, and lists every package", () => {
@@ -47,21 +42,26 @@ describe("main.ts boot at an address with a comparison of environments", () => {
   it("keeps the pair chosen and the unchanged packages' switch in the address", () => {
     el("environments-compare-hide-same").click();
     expect(unchanged()).toBe(0);
-    expect(params().has("compare-hide-unchanged")).toBe(false);
-    choose("environments-compare-to", JUNE_2025);
+    expect(params().has("compare-unchanged")).toBe(false);
+    select("environments-compare-to", JUNE_2025);
     expect(pair()).toEqual(["2026-10-07", "2025-06-30"]);
     expect([params().get("compare-from"), params().get("compare-to")]).toEqual([OCTOBER, JUNE_2025]);
     el("environments-compare-swap").click();
     expect([params().get("compare-from"), params().get("compare-to")]).toEqual([JUNE_2025, OCTOBER]);
-    choose("environments-compare-from", JUNE_2024);
+    select("environments-compare-from", JUNE_2024);
     expect([params().get("compare-from"), params().get("compare-to")]).toEqual([JUNE_2024, OCTOBER]);
   });
 
-  it("compares the latest two while the search leaves the pair out, and the pair again after", () => {
-    search("environment:2025-06-30,2025-09-01");
-    expect(pair()).toEqual(["2025-06-30", "2025-09-01"]);
+  it.each([
+    ["both", "2025-09-01,2026-10-07"],
+    ["the older", "2025-06-30,2025-09-01,2026-10-07"],
+    ["the newer", "2024-06-30,2025-09-01,2026-10-07"],
+  ])("compares the latest two while the search leaves %s of the pair out, and the pair again after", (_, held) => {
+    select("environments-compare-to", JUNE_2025);
+    search(`environment:${held}`);
+    expect(pair()).toEqual(["2025-09-01", "2026-10-07"]);
     search("");
-    expect(pair()).toEqual(["2024-06-30", "2026-10-07"]);
+    expect(pair()).toEqual(["2024-06-30", "2025-06-30"]);
   });
 
   it("compares the latest two where the address names no pair", () => {

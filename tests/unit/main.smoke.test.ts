@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { RESULTS_BUNDLE_URL } from "../../src/lib/bundle";
 import { MANUSCRIPT_QUERY } from "../../src/lib/search";
 import { THEME_KEY } from "../../src/lib/settings";
-import { bootMain, dashboardShown, el, publishedBundleFetch, search } from "./helpers/mainHarness";
+import { bootMain, dashboardShown, el, publishedBundleFetch, search, select } from "./helpers/mainHarness";
 import { lastPlot, plotCount } from "./helpers/plotly";
 
 let resizeObservers: ReturnType<typeof installObserverStub>;
@@ -32,12 +32,6 @@ beforeAll(async () => {
   });
   await dashboardShown();
 });
-
-function select(id: string, value: string): void {
-  const element = el<HTMLSelectElement>(id);
-  element.value = value;
-  element.dispatchEvent(new Event("change"));
-}
 
 function annotations(id: string): string[] {
   return ((lastPlot(el(id))?.layout.annotations ?? []) as { text: string }[]).map((annotation) => annotation.text);

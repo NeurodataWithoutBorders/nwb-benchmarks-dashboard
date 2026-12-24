@@ -2,16 +2,10 @@
 // Boots under `?test&mock_data&view=environments`: the Software environments page, and the switch back to the
 // benchmarks and forth again.
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { bootMain, dashboardShown, el, search } from "./helpers/mainHarness";
+import { bootMain, dashboardShown, el, search, select } from "./helpers/mainHarness";
 
 const rows = (id: string): string[][] =>
   [...el(id).querySelectorAll("tbody tr")].map((row) => [...row.children].map((cell) => cell.textContent));
-
-const choose = (id: string, value: string): void => {
-  const select = el<HTMLSelectElement>(id);
-  select.value = value;
-  select.dispatchEvent(new Event("change"));
-};
 
 beforeAll(async () => {
   await bootMain("?test&mock_data&view=environments");
@@ -70,7 +64,7 @@ describe("main.ts boot with ?view=environments", () => {
     expect(options("environments-compare-to")).toEqual(["test-a-environment"]);
     expect(packages()[0]).toEqual(["Python", "3.13.5→3.11.7", "↓ downgraded"]);
 
-    choose("environments-compare-from", "test-a-environment");
+    select("environments-compare-from", "test-a-environment");
     expect(packages()[0]).toEqual(["Python", "3.11.7→3.13.5", "↑ upgraded"]);
 
     const differing = packages().length;

@@ -3,7 +3,7 @@
 // fetch, and, holding none of the paper's machine, the dashboard starts from every result.
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { MOCK_OUTLIERS } from "../../src/lib/mockBundle";
-import { bootMain, dashboardShown, el } from "./helpers/mainHarness";
+import { bootMain, dashboardShown, el, select } from "./helpers/mainHarness";
 import { lastPlot } from "./helpers/plotly";
 
 let fetched: { calls: unknown[] } | null = null;
@@ -45,9 +45,7 @@ describe("main.ts boot with ?test&mock_data", () => {
         "None of the paper's dated environments match the search, so this draws the search's own.",
       );
     }
-    const environments = el<HTMLSelectElement>("versions-environments");
-    environments.value = "searched";
-    environments.dispatchEvent(new Event("change"));
+    select("versions-environments", "searched");
     expect(el("versions-note").hidden).toBe(true);
   });
 
