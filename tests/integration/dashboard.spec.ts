@@ -130,8 +130,10 @@ test.describe("the dashboard", () => {
     const layers = page.locator("#incremental-plot .main-svg");
     await expect(layers.first()).toBeVisible();
     // Plotly gives a figure new layers each time it draws it, so a marked layer still there was not drawn again.
-    await layers.first().evaluate((layer) => layer.setAttribute("data-kept", ""));
+    const mark = (): Promise<void> => layers.first().evaluate((layer) => layer.setAttribute("data-kept", ""));
     const kept = page.locator("#incremental-plot .main-svg[data-kept]");
+    await page.emulateMedia({ colorScheme: "light" });
+    await mark();
     /** Past the frame in which the page hears of the figure's width, the last thing that could draw it. */
     const settled = (): Promise<void> =>
       page.evaluate(
@@ -156,8 +158,15 @@ test.describe("the dashboard", () => {
     await settled();
     await expect(kept).toBeVisible();
 
-    // A new width is drawn for, as before.
+    // A new width and the system's new theme are drawn for, as before, also when they changed on another page.
     await page.setViewportSize({ width: 700, height: 800 });
+    await expect(kept).toHaveCount(0);
+    await expect(layers.first()).toBeVisible();
+    await mark();
+    await page.locator("#page-link-machines").click();
+    await expect(page.locator("#benchmarks-page")).toBeHidden();
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.locator("#page-link-benchmarks").click();
     await expect(kept).toHaveCount(0);
     await expect(layers.first()).toBeVisible();
   });

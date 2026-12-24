@@ -309,12 +309,22 @@ describe("main.ts boot", () => {
     select("incremental-scale", "linear");
     expect(el("incremental-note").textContent).toBe("This figure could not be drawn: no room");
     expect(Plotly.purge).toHaveBeenCalledWith(el("incremental-plot"));
-    error.mockRestore();
-    // What failed is tried again, though nothing it draws from has changed since.
+    // The failure cleared the figure, so what it showed before is drawn again though it was the last drawn.
     const before = plotCount(el("incremental-plot"));
-    select("incremental-scale", "linear");
+    select("incremental-scale", "log");
     expect(plotCount(el("incremental-plot"))).toBe(before + 1);
     expect(el("incremental-note").hidden).toBe(true);
+
+    // What failed is tried again, though nothing it draws from has changed since.
+    vi.mocked(Plotly.newPlot).mockImplementationOnce(() => {
+      throw new Error("no room");
+    });
+    select("incremental-scale", "linear");
+    expect(el("incremental-note").hidden).toBe(false);
+    select("incremental-scale", "linear");
+    expect(plotCount(el("incremental-plot"))).toBe(before + 3);
+    expect(el("incremental-note").hidden).toBe(true);
+    error.mockRestore();
     select("incremental-scale", "log");
   });
 
