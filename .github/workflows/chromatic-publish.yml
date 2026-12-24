@@ -103,6 +103,9 @@ jobs:
             --config-file "$RUNNER_TEMP/chromatic.config.json"
             # Changes are reviewed in Chromatic, from its status check, not by failing this run.
             --exit-zero-on-changes
+            # Captures every story every time. The CLI would otherwise skip those it traces no change
+            # to, which takes the sources and a stats file; this job has neither.
+            --no-only-changed
           )
           if [[ "$AUTO_ACCEPT" == true ]]; then
             args+=(--auto-accept-changes)
