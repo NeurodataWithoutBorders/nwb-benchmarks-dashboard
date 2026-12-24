@@ -19,6 +19,7 @@ import {
   suggestionGroups,
   termAtCaret,
   valueMatches,
+  withOutliers,
 } from "../../src/lib/search";
 import { readParityBundle } from "./helpers/parity";
 
@@ -208,6 +209,20 @@ describe("compiling a search", () => {
     expect(compileQuery("exclusions:off", index).state.applyExclusions).toBe(false);
     expect(compileQuery("exclusions:on", index).state.applyExclusions).toBe(true);
     expect(compileQuery("exclusions:maybe", index).problems[0]).toContain("exclusions:off");
+  });
+});
+
+describe("including the outliers in a search", () => {
+  it.each([
+    ["", true, "exclusions:off"],
+    ['machine:"LBNL Mac"  hdf5', true, 'exclusions:off machine:"LBNL Mac" hdf5'],
+    ["date:2025 Exclusions:on", true, "exclusions:off date:2025"],
+    ['hdf5 python:"3.1', true, 'exclusions:off hdf5 python:"3.1'],
+    ["exclusions:off date:2025", false, "date:2025"],
+    ["exclusions:off", false, ""],
+  ])("turns %j, included %s, into %j", (query, included, written) => {
+    expect(withOutliers(query, included)).toBe(written);
+    expect(compileQuery(written, index).state.applyExclusions).toBe(!included);
   });
 });
 

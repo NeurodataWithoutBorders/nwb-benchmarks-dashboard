@@ -13,16 +13,16 @@ import {
   applyFilters,
   datasetTotals,
   isManuscriptSearch,
-  leftOutNote,
   queryFromSearch,
   querySearch,
   sameSelection,
+  unreadableNote,
   type Dataset,
   type FilterState,
   type Totals,
 } from "../lib/filters";
 import { PAGES, pageFromSearch, pageSearch, pageTitle, type Page } from "../lib/pages";
-import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery, type SearchIndex } from "../lib/search";
+import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery, withOutliers, type SearchIndex } from "../lib/search";
 import { recordsSourceLink } from "../lib/sourceLinks";
 import { createBenchmarksPage } from "./benchmarks";
 import type { AppElements } from "./elements";
@@ -30,6 +30,7 @@ import { createEnvironmentsPage } from "./environments";
 import { createMachinesPage } from "./machines";
 import { describeManuscriptToggle } from "./manuscriptToggle";
 import { setNote } from "./notes";
+import { describeOutliersToggle } from "./outliersToggle";
 import { initSearch } from "./search";
 
 const TOTALS: [keyof Totals, string][] = [
@@ -77,6 +78,8 @@ export function createDashboard(
   let manuscriptState: FilterState | null = null;
   /** Whether the search selects what the manuscript's does. */
   let manuscript = false;
+  /** Whether the search includes the curated outliers. */
+  let outliersIncluded = false;
   const familyRadios = FAMILY_VIEWS.map((view) => els.family[view]);
 
   /** The Backend / PyNWB switch's choice; the manuscript's search hides it and shows every panel. */
@@ -140,7 +143,7 @@ export function createDashboard(
 
   function renderSummary(loaded: Database, shown: Dataset): void {
     const totals = datasetTotals(shown);
-    setNote(els.summary.leftOut, leftOutNote(totals.excluded, loaded.skipped.unreadable));
+    setNote(els.summary.unreadable, unreadableNote(loaded.skipped.unreadable));
     els.summary.totals.tBodies[0].replaceChildren(
       ...TOTALS.map(([key, label]) => {
         const item = h("tr");
@@ -183,6 +186,7 @@ export function createDashboard(
     const page = describePages();
     describeManuscriptToggle(els, manuscript);
     describeFamilySwitch(page);
+    describeOutliersToggle(els.outliersToggle, dataset.outliers, outliersIncluded);
     renderSummary(db, dataset);
     pages[page].render(db, dataset);
   }
@@ -197,6 +201,7 @@ export function createDashboard(
     if (!db) return;
     const compiled = compileQuery(query, index);
     dataset = applyFilters(db, compiled.state);
+    outliersIncluded = !compiled.state.applyExclusions;
     manuscript = manuscriptState !== null && sameSelection(compiled.state, manuscriptState);
     search.setNotes(manuscript ? [MANUSCRIPT_DESCRIPTION, ...compiled.problems] : compiled.problems);
     navigate(querySearch(query, location.search, manuscript));
@@ -214,6 +219,12 @@ export function createDashboard(
       if (radio.checked && isFamilyView(radio.value)) navigate(familySearch(radio.value, location.search));
     });
   }
+
+  els.outliersToggle.addEventListener("click", () => {
+    const query = withOutliers(els.search.input.value, !outliersIncluded);
+    search.setQuery(query);
+    setQuery(query);
+  });
 
   els.manuscriptToggle.addEventListener("click", () => {
     // Until there are results, the address keeps the click for them (manuscriptToggle.ts).

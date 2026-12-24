@@ -9,12 +9,12 @@ import {
   applyFilters,
   datasetTotals,
   isManuscriptSearch,
-  leftOutNote,
   normalize,
   queryFromSearch,
   querySearch,
   sameSelection,
   withDatedEnvironments,
+  unreadableNote,
 } from "../../src/lib/filters";
 import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery } from "../../src/lib/search";
 import { MANUSCRIPT_SELECTIONS } from "./helpers/manuscript";
@@ -95,24 +95,16 @@ describe("applyFilters", () => {
     expect(excluded.length).toBeGreaterThan(0);
     const kept = applyFilters(db, { ...ALL_DATA, applyExclusions: false });
     const dropped = applyFilters(db, ALL_DATA);
-    expect(dropped.excluded).toBe(excluded.length);
     expect(kept.samples.length - dropped.samples.length).toBe(excluded.length);
-    expect(datasetTotals(dropped).excluded).toBe(excluded.length);
-    expect(datasetTotals(kept).excluded).toBe(0);
+    expect([dropped.outliers, kept.outliers]).toEqual([excluded.length, excluded.length]);
   });
 
-  it.each<[number, number, string | null]>([
-    [0, 0, null],
-    [1, 0, "1 test case is left out as an outlier. Search exclusions:off to include it."],
-    [7, 0, "7 test cases are left out as outliers. Search exclusions:off to include them."],
-    [0, 1, "1 results file could not be read."],
-    [
-      2,
-      3,
-      "2 test cases are left out as outliers. Search exclusions:off to include them. 3 results files could not be read.",
-    ],
-  ])("says what the totals leave out: %i outliers and %i unreadable files", (outliers, unreadable, text) => {
-    expect(leftOutNote(outliers, unreadable)).toBe(text);
+  it.each([
+    [0, null],
+    [1, "1 results file could not be read."],
+    [3, "3 results files could not be read."],
+  ])("says how many results files could not be read: %i", (unreadable, text) => {
+    expect(unreadableNote(unreadable)).toBe(text);
   });
 
   it("matches free text against every facet of a run, labels and raw values both", () => {
@@ -159,7 +151,6 @@ describe("applyFilters", () => {
       environments: 0,
       benchmarks: 0,
       cases: 0,
-      excluded: 0,
     });
     const everything = datasetTotals(applyFilters(db, ALL_DATA));
     expect(everything.runs).toBe(db.runs.length);

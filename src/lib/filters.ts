@@ -215,7 +215,8 @@ export interface Row {
 export class Dataset {
   readonly runs: Run[];
   readonly samples: Sample[];
-  readonly excluded: number;
+  /** The samples of the selected runs on the curated list of outliers, left out or not. */
+  readonly outliers: number;
   private readonly sliceNumbers = new Map<Sample, number | null>();
   private readonly rowsByType = new Map<string, Row[]>();
 
@@ -225,19 +226,14 @@ export class Dataset {
   ) {
     this.runs = matchingRuns(db, state);
     const kept = new Set(this.runs);
-    let excluded = 0;
-    this.samples = db.samples.filter((sample) => {
-      if (!kept.has(sample.run)) return false;
-      if (
-        state.applyExclusions &&
-        isExcludedSample(sample.run.machineId, sample.run.timestamp, sample.benchmarkName, sample.parameterCaseName)
-      ) {
-        excluded++;
-        return false;
-      }
-      return true;
+    let outliers = 0;
+    this.samples = db.samples.filter(({ run, benchmarkName, parameterCaseName }) => {
+      if (!kept.has(run)) return false;
+      if (!isExcludedSample(run.machineId, run.timestamp, benchmarkName, parameterCaseName)) return true;
+      outliers++;
+      return !state.applyExclusions;
     });
-    this.excluded = excluded;
+    this.outliers = outliers;
     this.rankSliceSizes();
   }
 
@@ -341,18 +337,12 @@ export interface Totals {
   environments: number;
   benchmarks: number;
   cases: number;
-  excluded: number;
 }
 
-/** What the totals leave out: test cases on the curated list of outliers, and results files that do not read.
- * Null where that is nothing. */
-export function leftOutNote(outliers: number, unreadable: number): string | null {
-  const parts: string[] = [];
-  if (outliers === 1) parts.push("1 test case is left out as an outlier. Search exclusions:off to include it.");
-  if (outliers > 1)
-    parts.push(`${outliers} test cases are left out as outliers. Search exclusions:off to include them.`);
-  if (unreadable > 0) parts.push(`${unreadable} results ${unreadable === 1 ? "file" : "files"} could not be read.`);
-  return parts.length ? parts.join(" ") : null;
+/** Says how many results files the records are missing, as they could not be read; null where every one could. */
+export function unreadableNote(unreadable: number): string | null {
+  if (unreadable === 0) return null;
+  return `${unreadable} results ${unreadable === 1 ? "file" : "files"} could not be read.`;
 }
 
 /** What a selection holds, for the summary's totals. */
@@ -363,6 +353,5 @@ export function datasetTotals(dataset: Dataset): Totals {
     environments: dataset.environmentGroupIds().length,
     benchmarks: new Set(dataset.samples.map((sample) => sample.benchmarkName)).size,
     cases: dataset.samples.length,
-    excluded: dataset.excluded,
   };
 }

@@ -405,6 +405,16 @@ export function compileQuery(query: string, index: SearchIndex): CompiledQuery {
   return { state, problems: [...problems], narrowed };
 }
 
+/** The search with the curated outliers included or left out, its other terms as they were. The term for it goes
+ * first, where a last one still being typed cannot take it in. */
+export function withOutliers(query: string, included: boolean): string {
+  const others = parseTerms(query).filter((term) => term.key !== EXCLUSIONS_KEY);
+  return [
+    ...(included ? [formatTerm(EXCLUSIONS_KEY, "off")] : []),
+    ...others.map((term) => query.slice(term.start, term.end)),
+  ].join(" ");
+}
+
 // ----------------------------------------------------------------------------------------------
 // Suggestions: the filters and values a term being typed could become.
 // ----------------------------------------------------------------------------------------------

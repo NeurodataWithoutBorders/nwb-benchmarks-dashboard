@@ -23,7 +23,7 @@ Add a row here for every injection the app grows, and read the `visual-snapshots
 
 The search box grows to fit a long search, wrapping it onto more lines.
 It takes free text and `key:value` filters, after the record search on [CodyCBakerPhD/website](https://github.com/CodyCBakerPhD/website), and suggests keys and values as you type.
-The keys are the run metadata (`machine:`, `os:`, `cpu:`, `environment:`, `python:`, one per package of interest such as `pynwb:`, listed together in one row, and `format:`), plus `date:` (`date:2025-11`, or a range such as `date:2025-11-01..2026-11-10` or `date:>=2025-11-01`) and `exclusions:off`, which keeps the curated outlier samples; a line under the totals says how many are left out.
+The keys are the run metadata (`machine:`, `os:`, `cpu:`, `environment:`, `python:`, one per package of interest such as `pynwb:`, listed together in one row, and `format:`), plus `date:` (`date:2025-11`, or a range such as `date:2025-11-01..2026-11-10` or `date:>=2025-11-01`) and `exclusions:off`, which keeps the curated outlier samples, as the button at the end of the results' switch does.
 A value matches a facet's label anywhere in it, or the start of its ID, and values with spaces are quoted.
 Versions (`python:`, the packages and `format:`) also take a comparison, as in `pynwb:>=3.1.3` or `lindi:<0.4.6`.
 Different keys must all match, and a key is given once, any of several values joined by commas (`machine:a,b`) and a range of dates in one `date:` term; a second term of it is ignored.
