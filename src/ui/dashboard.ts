@@ -27,6 +27,7 @@ import { recordsSourceLink } from "../lib/sourceLinks";
 import { createBenchmarksPage } from "./benchmarks";
 import type { AppElements } from "./elements";
 import { createEnvironmentsPage } from "./environments";
+import { describeFamilyRadios } from "./familySwitch";
 import { createMachinesPage } from "./machines";
 import { describeManuscriptToggle } from "./manuscriptToggle";
 import { setNote } from "./notes";
@@ -173,14 +174,10 @@ export function createDashboard(
     );
   }
 
-  /** The switch follows the URL, and is hidden where the page has no figures. While the search is the
-   * manuscript's, which shows every panel, it is greyed out at All; the URL keeps its choice for after. */
+  /** The switch follows the URL, which keeps its choice through the manuscript's search, and is hidden where the
+   * page has no figures. */
   function describeFamilySwitch(page: Page): void {
-    const view = manuscript ? "all" : familyFromSearch(location.search);
-    for (const radio of familyRadios) {
-      radio.checked = radio.value === view;
-      radio.disabled = manuscript;
-    }
+    describeFamilyRadios(familyRadios, familyFromSearch(location.search), manuscript);
     els.family.switch.hidden = page !== "benchmarks";
   }
 

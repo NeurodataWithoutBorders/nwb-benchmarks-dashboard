@@ -1,7 +1,8 @@
 // The row between the search and the figures, from index.html's own markup, with its outliers' button in both
 // states and its switch greyed out as the manuscript's search leaves it, in both themes; the page snapshots
-// show it off, in light.
+// show the button off, in light.
 import indexHtml from "../index.html?raw";
+import { describeFamilyRadios } from "../src/ui/familySwitch";
 import { describeOutliersToggle } from "../src/ui/outliersToggle";
 import { withCard, withTheme } from "./utils";
 
@@ -15,7 +16,7 @@ function resultsRow(included: boolean): HTMLElement {
 
 function greyedOutRow(): HTMLElement {
   const row = resultsRow(false);
-  for (const radio of row.querySelectorAll("input")) radio.disabled = true;
+  describeFamilyRadios(row.querySelectorAll("input"), "all", true);
   return row;
 }
 
