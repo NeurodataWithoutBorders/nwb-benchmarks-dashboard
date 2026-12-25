@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.22
+
+#### 🚀 Enhancement
+
+- The switch between Backend and PyNWB results stays on the page with the manuscript's figures, greyed out, instead of disappearing ([#57](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/57))
+
 ## 0.7.21
 
 #### 🏠 Internal

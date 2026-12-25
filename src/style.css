@@ -679,6 +679,19 @@
   outline-offset: 2px;
 }
 
+/* As faint as a disabled button, and without the hover's tint. */
+.radio-toggle input[type="radio"]:disabled + label {
+  background: none;
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.radio-toggle input[type="radio"]:disabled:checked + label {
+  background: var(--muted);
+  color: var(--card);
+}
+
 /* At the far end of the row, and as tall and as quiet as the switch it shares it with. */
 .outliers-toggle {
   align-self: stretch;

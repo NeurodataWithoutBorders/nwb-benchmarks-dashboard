@@ -36,6 +36,21 @@ describe("main.ts boot at ?manuscript", () => {
     expect(el("versions-note").hidden).toBe(true);
   });
 
+  it("offers the outliers, whose button leaves the manuscript's search and returns to it on a second click", () => {
+    const outliers = el("outliers-toggle");
+    const manuscriptAndSwitch = () => [
+      el("manuscript-toggle").getAttribute("aria-pressed"),
+      el<HTMLInputElement>("family-all").disabled,
+    ];
+    expect([outliers.hidden, outliers.textContent]).toEqual([false, "Include 2 outliers"]);
+    expect(manuscriptAndSwitch()).toEqual(["true", true]);
+    outliers.click();
+    expect(manuscriptAndSwitch()).toEqual(["false", false]);
+    outliers.click();
+    expect(manuscriptAndSwitch()).toEqual(["true", true]);
+    expect(el<HTMLTextAreaElement>("search-input").value).toBe(MANUSCRIPT_QUERY);
+  });
+
   it("goes back to every result from the toggle", () => {
     el("manuscript-toggle").click();
     expect(window.location.search).toBe("");
