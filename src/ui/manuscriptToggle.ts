@@ -1,5 +1,6 @@
 // The header's manuscript button: what it says about itself, and its answer to a click before the dashboard is up.
 
+import { withoutSettings } from "../lib/figureParams";
 import { isManuscriptSearch, querySearch } from "../lib/filters";
 import type { ManuscriptToggleElements } from "./elements";
 
@@ -22,7 +23,8 @@ export function initManuscriptToggle(els: ManuscriptToggleElements): void {
   els.manuscriptToggle.addEventListener("click", () => {
     if (!els.dashboard.hidden) return;
     const on = !isManuscriptSearch(location.search);
-    history.replaceState(null, "", `${location.pathname}${querySearch("", location.search, on)}${location.hash}`);
+    const kept = on ? withoutSettings(location.search) : location.search;
+    history.replaceState(null, "", `${location.pathname}${querySearch("", kept, on)}${location.hash}`);
     describeManuscriptToggle(els, on);
   });
 }

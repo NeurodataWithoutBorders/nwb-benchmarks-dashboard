@@ -8,6 +8,7 @@ import { h } from "@brain-bbqs/ui";
 import { errorMessage } from "@brain-bbqs/utils";
 import { latestRunDate, type Database } from "../lib/database";
 import { FAMILY_VIEWS, familyFromSearch, familySearch, isFamilyView, type FamilyView } from "../lib/families";
+import { withoutSettings } from "../lib/figureParams";
 import {
   MANUSCRIPT_DESCRIPTION,
   applyFilters,
@@ -24,6 +25,7 @@ import {
 import { PAGES, pageFromSearch, pageSearch, pageTitle, type Page } from "../lib/pages";
 import { MANUSCRIPT_QUERY, buildSearchIndex, compileQuery, withOutliers, type SearchIndex } from "../lib/search";
 import { recordsSourceLink } from "../lib/sourceLinks";
+import type { Address } from "./address";
 import { createBenchmarksPage } from "./benchmarks";
 import type { AppElements } from "./elements";
 import { createEnvironmentsPage } from "./environments";
@@ -91,9 +93,17 @@ export function createDashboard(
 
   const search = initSearch(els.search, (query) => setQuery(query));
 
-  const benchmarksPage = createBenchmarksPage(els, { familyView, lettered: () => manuscript });
+  /** The address for a page's own controls, which redraw what they change themselves. */
+  const address: Address = {
+    search: () => location.search,
+    write: (params, options) => {
+      writeAddress(params, options);
+      if (db && dataset) renderFrame(db, dataset);
+    },
+  };
+  const benchmarksPage = createBenchmarksPage(els, { address, familyView, lettered: () => manuscript });
   const machinesPage = createMachinesPage(els.machines);
-  const environmentsPage = createEnvironmentsPage(els.environments);
+  const environmentsPage = createEnvironmentsPage(els.environments, address);
   const pages: Record<Page, PageView> = {
     benchmarks: {
       div: els.pages.benchmarks,
@@ -181,18 +191,29 @@ export function createDashboard(
     els.family.switch.hidden = manuscript || page !== "benchmarks";
   }
 
-  function renderAll(): void {
-    if (!db || !dataset) return;
+  /** Describes what is around the page's own cards, such as the links to the other pages, and returns the page. */
+  function renderFrame(loaded: Database, shown: Dataset): Page {
     const page = describePages();
     describeManuscriptToggle(els, manuscript);
     describeFamilySwitch(page);
-    describeOutliersToggle(els.outliersToggle, dataset.outliers, outliersIncluded);
-    renderSummary(db, dataset);
-    pages[page].render(db, dataset);
+    describeOutliersToggle(els.outliersToggle, shown.outliers, outliersIncluded);
+    renderSummary(loaded, shown);
+    return page;
+  }
+
+  function renderAll(): void {
+    if (!db || !dataset) return;
+    pages[renderFrame(db, dataset)].render(db, dataset);
+  }
+
+  function writeAddress(params: string, { step = false } = {}): void {
+    const url = `${location.pathname}${params}${location.hash}`;
+    if (step) history.pushState(null, "", url);
+    else history.replaceState(null, "", url);
   }
 
   function navigate(search: string): void {
-    history.replaceState(null, "", `${location.pathname}${search}${location.hash}`);
+    writeAddress(search);
     renderAll();
   }
 
@@ -209,7 +230,7 @@ export function createDashboard(
 
   /** The manuscript's figures: its search, with every figure setting back where it starts. */
   function showManuscript(): void {
-    benchmarksPage.resetSettings();
+    writeAddress(withoutSettings(location.search));
     search.setQuery(MANUSCRIPT_QUERY);
     setQuery(MANUSCRIPT_QUERY);
   }
@@ -235,7 +256,7 @@ export function createDashboard(
     } else showManuscript();
   });
 
-  // Back and Forward return to the page and search their address holds.
+  // Back and Forward return to what their address holds.
   for (const { link } of Object.values(pages)) openInPlace(link);
   window.addEventListener("popstate", () => {
     if (db) showLocation();
@@ -276,14 +297,11 @@ export function createDashboard(
     showLocation();
   }
 
-  /** The page and search the address holds. */
+  /** The page, the search and the controls' choices the address holds. */
   function showLocation(): void {
-    if (isManuscriptSearch(location.search)) showManuscript();
-    else {
-      const query = queryFromSearch(location.search);
-      search.setQuery(query);
-      setQuery(query);
-    }
+    const query = isManuscriptSearch(location.search) ? MANUSCRIPT_QUERY : queryFromSearch(location.search);
+    search.setQuery(query);
+    setQuery(query);
   }
 
   return { show, note: (text) => setNote(els.summary.note, text) };

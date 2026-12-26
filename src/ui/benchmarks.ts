@@ -1,10 +1,11 @@
 // The Benchmarks page: the four figure cards, each a plot or a table of what the search selects, with settings
-// of its own.
+// of its own. The address holds which view each card shows and its settings (figureParams.ts).
 
 import { errorMessage } from "@brain-bbqs/utils";
 import type { Column } from "../lib/tsv";
 import type { Database } from "../lib/database";
 import { FAMILIES, showsFamily, type FamilyView } from "../lib/families";
+import { viewParam } from "../lib/figureParams";
 import { incrementalSlicing } from "../lib/figures/incremental";
 import { methodRankings } from "../lib/figures/rankings";
 import { DEFAULT_NETWORK_METRIC, fileOpenTraffic, slicingTraffic } from "../lib/figures/traffic";
@@ -18,6 +19,8 @@ import {
 } from "../lib/filters";
 import { NETWORK_METRIC_LABELS } from "../lib/methods";
 import { SOURCE_DATA_URL } from "../lib/sourceLinks";
+import { withParam } from "../lib/url";
+import type { Address } from "./address";
 import { clearFigure, drawFigure, emptyFigure, type FigureOptions, type FigureSpec } from "./charts/plot";
 import { readTheme } from "./charts/theme";
 import type { BenchmarksElements, FigureCardElements } from "./elements";
@@ -50,15 +53,22 @@ function createFigureSettings(els: BenchmarksElements) {
   return {
     heatmapScale: createSetting<HeatmapScale>(
       els.rankings.scale,
+      "rankings-scale",
       [
         ["paper", "Fixed"],
         ["data", "Fitted to the data"],
       ],
       "paper",
     ),
-    networkMetric: createSetting(els.traffic.metric, Object.entries(NETWORK_METRIC_LABELS), DEFAULT_NETWORK_METRIC),
+    networkMetric: createSetting(
+      els.traffic.metric,
+      "traffic-metric",
+      Object.entries(NETWORK_METRIC_LABELS),
+      DEFAULT_NETWORK_METRIC,
+    ),
     preloaded: createSetting(
       els.traffic.preload,
+      "traffic-preload",
       [
         [false, "Not preloaded"],
         [true, "Preloaded"],
@@ -67,6 +77,7 @@ function createFigureSettings(els: BenchmarksElements) {
     ),
     versionsBenchmark: createSetting<VersionsBenchmark>(
       els.versions.benchmark,
+      "versions-benchmark",
       [
         ["time_remote_file_reading", "Remote file opening, PyNWB"],
         ["time_remote_slicing", "Remote slicing, PyNWB (largest slice)"],
@@ -75,14 +86,26 @@ function createFigureSettings(els: BenchmarksElements) {
     ),
     versionAxis: createSetting(
       els.versions.axis,
+      "versions-axis",
       VERSION_AXES.map((axis) => [axis, axis.label]),
       VERSION_AXES[0],
       (axis) => axis.id,
     ),
-    versionsEnvironments: createSetting(els.versions.environments, environmentOptions, "dated"),
-    incrementalEnvironments: createSetting(els.incremental.environments, environmentOptions, "dated"),
+    versionsEnvironments: createSetting(
+      els.versions.environments,
+      "versions-environments",
+      environmentOptions,
+      "dated",
+    ),
+    incrementalEnvironments: createSetting(
+      els.incremental.environments,
+      "incremental-environments",
+      environmentOptions,
+      "dated",
+    ),
     timeAxis: createSetting<TimeAxis>(
       els.incremental.scale,
+      "incremental-scale",
       [
         ["log", "Logarithmic"],
         ["linear", "Linear"],
@@ -93,6 +116,7 @@ function createFigureSettings(els: BenchmarksElements) {
 }
 
 interface BenchmarksPageOptions {
+  address: Address;
   /** Which panels the Backend / PyNWB switch shows. */
   familyView: () => FamilyView;
   /** Whether the panels are lettered, as the manuscript's are. */
@@ -100,15 +124,13 @@ interface BenchmarksPageOptions {
 }
 
 interface BenchmarksPage {
-  /** Draws every card from the results a search selects. */
+  /** Draws every card from the results a search selects, in the view and with the settings the address holds. */
   render: (db: Database, selected: Dataset) => void;
-  /** Puts every figure setting back where it starts, without redrawing. */
-  resetSettings: () => void;
 }
 
 export function createBenchmarksPage(
   els: BenchmarksElements,
-  { familyView, lettered }: BenchmarksPageOptions,
+  { address, familyView, lettered }: BenchmarksPageOptions,
 ): BenchmarksPage {
   let db: Database | null = null;
   let dataset: Dataset | null = null;
@@ -260,21 +282,36 @@ export function createBenchmarksPage(
     [els.versions, [[els.versions.viewChanges, els.versions.changesView]]],
   ]);
 
+  function viewsOf(card: FigureCardElements): [HTMLInputElement, HTMLElement][] {
+    return [[card.viewPlot, card.plot], [card.viewTable, card.tableView], ...(extraViews.get(card) ?? [])];
+  }
+
+  /** Shows the view of a card that the address holds, or its plot. */
+  function followView(card: FigureCardElements, figure: FigureId): void {
+    const held = new URLSearchParams(address.search()).get(viewParam(figure));
+    const views = viewsOf(card);
+    const [shown] = views.find(([radio]) => radio.value === held) ?? views[0];
+    for (const [radio, view] of views) {
+      radio.checked = radio === shown;
+      view.hidden = radio !== shown;
+    }
+  }
+
   for (const renderer of renderers) {
-    const [card] = renderer;
+    const [card, , figure] = renderer;
     initSettings(card.settingsBtn, card.settings);
     for (const control of card.card.querySelectorAll("select"))
-      control.addEventListener("change", () => renderFigure(...renderer));
-    const views: [HTMLInputElement, HTMLElement][] = [
-      [card.viewPlot, card.plot],
-      [card.viewTable, card.tableView],
-      ...(extraViews.get(card) ?? []),
-    ];
-    const showView = (): void => {
-      for (const [radio, view] of views) view.hidden = !radio.checked;
-      if (card.viewPlot.checked) renderFigure(...renderer);
-    };
-    for (const [radio] of views) radio.addEventListener("change", showView);
+      control.addEventListener("change", () => {
+        address.write(Object.values(settings).reduce((search, setting) => setting.write(search), address.search()));
+        renderFigure(...renderer);
+      });
+    for (const [radio] of viewsOf(card))
+      radio.addEventListener("change", () => {
+        const view = radio === card.viewPlot ? null : radio.value;
+        address.write(withParam(viewParam(figure), view, address.search()), { step: true });
+        followView(card, figure);
+        if (card.viewPlot.checked) renderFigure(...renderer);
+      });
   }
 
   // Redraws a figure when its width changes, so its layout follows the card.
@@ -297,12 +334,10 @@ export function createBenchmarksPage(
     if (selected !== dataset) dated = null;
     db = loaded;
     dataset = selected;
+    for (const setting of Object.values(settings)) setting.follow(address.search());
+    for (const [card, , figure] of renderers) followView(card, figure);
     for (const renderer of renderers) renderFigure(...renderer);
   }
 
-  function resetSettings(): void {
-    for (const setting of Object.values(settings)) setting.reset();
-  }
-
-  return { render, resetSettings };
+  return { render };
 }

@@ -2,7 +2,7 @@
 // the machines the search selects with their hardware, and `?view=environments`, the software environments
 // it selects with their packages side by side.
 
-import { writeParams } from "./url";
+import { withParam } from "./url";
 
 /** Every page, in the order the header links to them. */
 export const PAGES = ["benchmarks", "machines", "environments"] as const;
@@ -29,10 +29,7 @@ export function pageFromSearch(search: string): Page {
 
 /** Writes the page into a copy of `search`, keeping every param it does not own, the search's included. */
 export function pageSearch(page: Page, search: string): string {
-  const params = new URLSearchParams(search);
-  if (page === "benchmarks") params.delete(PAGE_PARAM);
-  else params.set(PAGE_PARAM, page);
-  return writeParams(params);
+  return withParam(PAGE_PARAM, page === "benchmarks" ? null : page, search);
 }
 
 /** The browser tab's title on a page. */

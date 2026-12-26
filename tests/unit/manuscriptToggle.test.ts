@@ -45,6 +45,19 @@ describe("the manuscript button before the dashboard is up", () => {
     expect(pressed()).toBe("false");
   });
 
+  it.each([
+    [
+      "on, putting the figure settings back where they start",
+      "/?traffic-view=table&traffic-metric=a",
+      "/?manuscript=true&traffic-view=table",
+    ],
+    ["off, leaving them", "/?manuscript=true&traffic-metric=a", "/?traffic-metric=a"],
+  ])("turns %s", (_, before, after) => {
+    start(before);
+    els.manuscriptToggle.click();
+    expect(address()).toBe(after);
+  });
+
   it("leaves a click to the dashboard once that is up", () => {
     start("/?q=machine%3Aa");
     els.dashboard.hidden = false;

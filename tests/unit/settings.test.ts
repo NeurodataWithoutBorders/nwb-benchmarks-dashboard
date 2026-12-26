@@ -18,10 +18,11 @@ beforeEach(() => {
 });
 
 describe("a setting", () => {
-  it("offers its options, reads the one chosen as its own value, and goes back to the first", () => {
+  it("offers its options, reads the one chosen as its own value, and keeps it in the address", () => {
     const select = document.createElement("select");
     const preloaded = createSetting(
       select,
+      "traffic-preload",
       [
         [false, "Not preloaded"],
         [true, "Preloaded"],
@@ -35,9 +36,31 @@ describe("a setting", () => {
     expect(preloaded.read()).toBe(false);
     select.value = "true";
     expect(preloaded.read()).toBe(true);
-    preloaded.reset();
-    expect(select.value).toBe("false");
-    expect(preloaded.read()).toBe(false);
+    expect(preloaded.write("?q=a")).toBe("?q=a&traffic-preload=true");
+    select.value = "false";
+    expect(preloaded.write("?traffic-preload=true&q=a")).toBe("?q=a");
+  });
+
+  it.each([
+    ["?q=a&traffic-preload=true", true],
+    ["?q=a", false],
+    ["?traffic-preload=nonsense", false],
+    ["?traffic-preload", false],
+  ])("goes to the option the address %s holds, or to the one it starts on", (search, value) => {
+    const select = document.createElement("select");
+    const preloaded = createSetting(
+      select,
+      "traffic-preload",
+      [
+        [false, "Not preloaded"],
+        [true, "Preloaded"],
+      ],
+      false,
+    );
+    select.value = String(!value);
+    preloaded.follow(search);
+    expect(select.value).toBe(String(value));
+    expect(preloaded.read()).toBe(value);
   });
 
   it("takes values the markup names by an ID of theirs, and reads as it starts where none is chosen", () => {
@@ -45,6 +68,7 @@ describe("a setting", () => {
     const select = document.createElement("select");
     const axis = createSetting(
       select,
+      "versions-axis",
       axes.map((each) => [each, each.id.toUpperCase()]),
       axes[1],
       (each) => each.id,

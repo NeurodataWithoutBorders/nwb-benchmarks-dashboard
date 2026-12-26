@@ -1,30 +1,40 @@
 // The Software environments page: the search's environments one row each, and two of them compared,
-// package by package.
+// package by package. The address holds the pair compared once a reader has chosen it.
 
 import { h } from "@brain-bbqs/ui";
 import type { Database } from "../lib/database";
 import {
   CHANGES,
   changeCounts,
+  comparisonFromSearch,
   comparisonNote,
   comparisonSummary,
   differenceColumns,
   environmentColumns,
+  hideUnchangedSearch,
   packageDifferences,
+  pairSearch,
   selectedEnvironments,
   type EnvironmentSummary,
   type PackageDifference,
 } from "../lib/environmentDetails";
 import { packageLabel } from "../lib/environments";
 import type { Dataset } from "../lib/filters";
+import type { Address } from "./address";
 import type { EnvironmentsElements } from "./elements";
 import { NO_MATCHES, setNote } from "./notes";
 import { fillSelect } from "./select";
 import { downloadTsv, fillTable } from "./table";
 
-/** Fills a select with the environments, newest first, keeping its choice where it is still among them. */
-function fillChoices(select: HTMLSelectElement, environments: readonly EnvironmentSummary[], fallback: string): void {
-  const keep = environments.some((each) => each.id === select.value) ? select.value : fallback;
+/** Fills a select with the environments, newest first, and chooses the one `wanted` names, where it is among them.
+ * Any of its files' IDs names it, as the one it goes by can change when another file joins it. */
+function fillChoices(
+  select: HTMLSelectElement,
+  environments: readonly EnvironmentSummary[],
+  wanted: string | null,
+  fallback: string,
+): void {
+  const keep = environments.find((each) => wanted !== null && each.files.includes(wanted))?.id ?? fallback;
   const newestFirst = [...environments].reverse();
   fillSelect(
     select,
@@ -109,15 +119,21 @@ interface EnvironmentsPage {
   render: (db: Database, data: Dataset) => void;
 }
 
-export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsPage {
+export function createEnvironmentsPage(els: EnvironmentsElements, address: Address): EnvironmentsPage {
   let db: Database | null = null;
   /** Those of the search's environments whose files the results hold: the others have no packages to compare. */
   let comparable: EnvironmentSummary[] = [];
 
   /** The To list holds every comparable environment but the one chosen as From. */
-  function fillTo(): void {
+  function fillTo(wanted: string | null): void {
     const choices = comparable.filter((each) => each.id !== els.compareFrom.value);
-    fillChoices(els.compareTo, choices, choices.at(-1)?.id ?? "");
+    fillChoices(els.compareTo, choices, wanted, choices.at(-1)?.id ?? "");
+  }
+
+  /** Compares the pair just chosen, and keeps it in the address. */
+  function showPair(): void {
+    address.write(pairSearch(els.compareFrom.value, els.compareTo.value, address.search()));
+    renderComparison();
   }
 
   function renderComparison(): void {
@@ -137,18 +153,21 @@ export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsP
   }
 
   els.compareFrom.addEventListener("change", () => {
-    fillTo();
-    renderComparison();
+    fillTo(els.compareTo.value);
+    showPair();
   });
+  els.compareTo.addEventListener("change", showPair);
   els.compareSwap.addEventListener("click", () => {
     const [from, to] = [els.compareFrom.value, els.compareTo.value];
     if (!from || !to) return;
     els.compareFrom.value = to;
-    fillTo();
-    els.compareTo.value = from;
+    fillTo(from);
+    showPair();
+  });
+  els.compareHideSame.addEventListener("change", () => {
+    address.write(hideUnchangedSearch(els.compareHideSame.checked, address.search()));
     renderComparison();
   });
-  for (const control of [els.compareTo, els.compareHideSame]) control.addEventListener("change", renderComparison);
 
   function render(loaded: Database, data: Dataset): void {
     db = loaded;
@@ -159,10 +178,13 @@ export function createEnvironmentsPage(els: EnvironmentsElements): EnvironmentsP
     els.tsvBtn.disabled = environments.length === 0;
     els.tsvBtn.onclick = () => downloadTsv("software-environments.tsv", columns, environments);
     setNote(els.note, environments.length ? null : NO_MATCHES);
-    // Keep the pair being compared while the search still holds it; otherwise compare the latest two.
+    // Compare the address's pair while the search holds both; otherwise the latest two.
+    const { from, to, hideUnchanged } = comparisonFromSearch(address.search());
+    const held = [from, to].every((id) => id !== null && comparable.some((each) => each.files.includes(id)));
     const latest = comparable.at(-1)?.id ?? "";
-    fillChoices(els.compareFrom, comparable, comparable.at(-2)?.id ?? latest);
-    fillTo();
+    fillChoices(els.compareFrom, comparable, held ? from : null, comparable.at(-2)?.id ?? latest);
+    fillTo(held ? to : null);
+    els.compareHideSame.checked = hideUnchanged;
     els.compareSwap.disabled = comparable.length < 2;
     renderComparison();
   }

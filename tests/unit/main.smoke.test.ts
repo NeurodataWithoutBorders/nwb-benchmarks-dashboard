@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { RESULTS_BUNDLE_URL } from "../../src/lib/bundle";
 import { MANUSCRIPT_QUERY } from "../../src/lib/search";
 import { THEME_KEY } from "../../src/lib/settings";
-import { bootMain, dashboardShown, el, publishedBundleFetch, search } from "./helpers/mainHarness";
+import { bootMain, dashboardShown, el, publishedBundleFetch, search, select } from "./helpers/mainHarness";
 import { lastPlot, plotCount } from "./helpers/plotly";
 
 let resizeObservers: ReturnType<typeof installObserverStub>;
@@ -33,12 +33,6 @@ beforeAll(async () => {
   await dashboardShown();
 });
 
-function select(id: string, value: string): void {
-  const element = el<HTMLSelectElement>(id);
-  element.value = value;
-  element.dispatchEvent(new Event("change"));
-}
-
 function annotations(id: string): string[] {
   return ((lastPlot(el(id))?.layout.annotations ?? []) as { text: string }[]).map((annotation) => annotation.text);
 }
@@ -51,6 +45,11 @@ function totals(): Record<string, string> {
     ]),
   );
 }
+
+/** The address once the suite has chosen its figure settings. */
+const SETTINGS_CHOSEN =
+  "?rankings-scale=data&traffic-metric=total_transfer_in_number_of_packets&traffic-preload=true" +
+  "&versions-benchmark=time_remote_slicing&versions-axis=h5py&incremental-scale=linear";
 
 describe("main.ts boot", () => {
   it("renders the shell, and the dashboard in place of the loading card", () => {
@@ -129,11 +128,12 @@ describe("main.ts boot", () => {
     expect((lastPlot(el("incremental-plot"))?.layout.yaxis as { type: string }).type).toBe("log");
     select("incremental-scale", "linear");
     expect((lastPlot(el("incremental-plot"))?.layout.yaxis as { type: string }).type).toBe("linear");
+    expect(window.location.search).toBe(SETTINGS_CHOSEN);
   });
 
   it("narrows the results from the search, and says what it could not use", () => {
     search("environment:2026-10-07 machin:");
-    expect(window.location.search).toBe("?q=environment%3A2026-10-07+machin%3A");
+    expect(window.location.search).toBe(`${SETTINGS_CHOSEN}&q=environment%3A2026-10-07+machin%3A`);
     el("search-input").dispatchEvent(new Event("focus"));
     expect(document.querySelector(".search-note")?.textContent).toBe(
       "There is no machin: filter. Did you mean machine:?",
@@ -154,7 +154,7 @@ describe("main.ts boot", () => {
     expect(annotations("versions-plot")).toEqual(["No PyNWB timing results match the search."]);
 
     search("");
-    expect(window.location.search).toBe("");
+    expect(window.location.search).toBe(SETTINGS_CHOSEN);
   });
 
   it("searches for the manuscript's figures from the header's toggle, and leaves them for any other search", () => {

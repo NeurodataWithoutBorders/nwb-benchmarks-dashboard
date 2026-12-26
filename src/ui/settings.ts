@@ -1,20 +1,26 @@
-// A figure card's settings: the selects that hold them, and the popup they sit in, after dandi/usage-page's,
-// which the gear button opens and closes and a click elsewhere or Escape closes again.
+// A figure card's settings: the selects that hold them, each with a param of the address, and the popup they sit
+// in, after dandi/usage-page's, which the gear button opens and closes and a click elsewhere or Escape closes again.
 
+import type { SettingParam } from "../lib/figureParams";
+import { withParam } from "../lib/url";
 import { fillSelect } from "./select";
 
 /** One figure setting, chosen from a select. */
 export interface Setting<T> {
   /** The option chosen, or the one it starts on where none is. */
   read: () => T;
-  /** Goes back to the option it starts on, without announcing it: whoever resets several redraws once. */
-  reset: () => void;
+  /** Goes to the option `search` holds, or to the one it starts on, without announcing it: whoever sets several
+   * redraws once. */
+  follow: (search: string) => void;
+  /** Writes the option chosen into a copy of `search`, whose param is left out for the one it starts on. */
+  write: (search: string) => string;
 }
 
 /** Offers a setting's options in its select, each a value and its label, starting on `initial`. A value that is
- * an object needs `idOf`, which names its option in the markup. */
+ * an object needs `idOf`, which names its option in the markup and the address. */
 export function createSetting<T>(
   select: HTMLSelectElement,
+  param: SettingParam,
   options: readonly (readonly [T, string])[],
   initial: T,
   idOf: (value: T) => string = String,
@@ -27,9 +33,11 @@ export function createSetting<T>(
   );
   return {
     read: () => values.get(select.value) ?? initial,
-    reset: () => {
-      select.value = idOf(initial);
+    follow: (search) => {
+      const held = new URLSearchParams(search).get(param);
+      select.value = held !== null && values.has(held) ? held : idOf(initial);
     },
+    write: (search) => withParam(param, select.value === idOf(initial) ? null : select.value, search),
   };
 }
 
