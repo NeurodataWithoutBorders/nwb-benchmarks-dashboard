@@ -125,6 +125,89 @@ test.describe("the dashboard", () => {
     await expect(page.locator("#rankings-plot .main-svg").first()).toBeVisible();
   });
 
+  test("sorts a table by the heading clicked, or reached and pressed with the keyboard", async ({ page }) => {
+    await page.goto("/?test&mock_data");
+    await page.locator("label[for=rankings-view-table]").click();
+    const table = page.locator("#rankings-table");
+    /** The cells of the column under a heading, top to bottom. */
+    const column = (index: number): Promise<string[]> =>
+      table.locator(`tbody td:nth-child(${index + 1})`).allInnerTexts();
+    const labels = await table.locator("thead th").allInnerTexts();
+    const mean = labels.indexOf("Mean (s)");
+    const modality = labels.indexOf("Modality");
+    const own = await column(modality);
+    const bySize = (await column(mean)).map(Number).sort((a, b) => a - b);
+
+    const byMean = table.getByRole("button", { name: "Mean (s)", exact: true });
+    await byMean.click();
+    await expect(table.getByRole("columnheader", { name: "Mean (s)" })).toHaveAttribute("aria-sort", "ascending");
+    expect((await column(mean)).map(Number)).toEqual(bySize);
+    await byMean.press("Enter");
+    await expect(table.getByRole("columnheader", { name: "Mean (s)" })).toHaveAttribute("aria-sort", "descending");
+    expect((await column(mean)).map(Number)).toEqual([...bySize].reverse());
+    await expect(byMean).toBeFocused();
+
+    // Another figure setting draws the card again; the table stays sorted.
+    await page.locator("#rankings-settings-btn").click();
+    await page.locator("#rankings-scale").selectOption({ index: 1 });
+    await expect(table.locator("th[aria-sort]")).toHaveText("Mean (s)");
+    expect((await column(mean)).map(Number)).toEqual([...bySize].reverse());
+
+    await byMean.press("Space");
+    await expect(table.locator("th[aria-sort]")).toHaveCount(0);
+    expect(await column(modality)).toEqual(own);
+  });
+
+  test("keeps the heading the keyboard is on out from under the column held in view", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/?test&mock_data&view=environments");
+    const headings = page.locator("#environments-table .sort-btn");
+    const held = await headings.first().boundingBox();
+    if (!held) throw new Error("the table has no first column");
+    await headings.last().focus();
+    for (let index = (await headings.count()) - 2; index > 0; index--) {
+      await page.keyboard.press("Shift+Tab");
+      await expect(headings.nth(index)).toBeFocused();
+      const box = await headings.nth(index).boundingBox();
+      expect(box?.x ?? 0).toBeGreaterThanOrEqual(held.x + held.width - 1);
+    }
+  });
+
+  test("shows part of the heading the keyboard is on beside the column held in view, on a narrow page", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto("/?test&mock_data&view=environments");
+    const table = page.locator("#environments-table");
+    const headings = table.locator(".sort-btn");
+    // First, since it waits for the table, whose box is null until its page shows.
+    const held = await headings.first().boundingBox();
+    const view = await table.boundingBox();
+    if (!held || !view) throw new Error("the table has no first column");
+    await headings.first().focus();
+    for (let index = 1; index < (await headings.count()); index++) {
+      await page.keyboard.press("Tab");
+      await expect(headings.nth(index)).toBeFocused();
+      const box = await headings.nth(index).boundingBox();
+      if (!box) throw new Error("the heading is not drawn");
+      const shown = Math.min(box.x + box.width, view.x + view.width) - Math.max(box.x, held.x + held.width);
+      expect(shown).toBeGreaterThan(1);
+    }
+  });
+
+  test("leaves a table scrolled across as the keyboard reaches a link in the column held in view", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/?test&mock_data&view=machines");
+    const table = page.locator("#machines-table");
+    const scrolled = (): Promise<number> => table.evaluate((box) => box.scrollLeft);
+    await table.locator(".sort-btn").last().focus();
+    const before = await scrolled();
+    expect(before).toBeGreaterThan(0);
+    await page.keyboard.press("Tab");
+    await expect(table.locator("tbody a").first()).toBeFocused();
+    expect(await scrolled()).toBe(before);
+  });
+
   test("finishes two draws of one figure begun at once, drawing the later", async ({ page }) => {
     // A page that freezes never answers, so do not wait out the default half minute for it.
     test.setTimeout(15_000);

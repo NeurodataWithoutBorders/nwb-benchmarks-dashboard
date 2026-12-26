@@ -2,6 +2,7 @@
 // Boots under `?test&mock_data&view=environments`: the Software environments page, and the switch back to the
 // benchmarks and forth again.
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { compareVersions } from "../../src/lib/versions";
 import { bootMain, dashboardShown, el, search } from "./helpers/mainHarness";
 
 const rows = (id: string): string[][] =>
@@ -80,6 +81,43 @@ describe("main.ts boot with ?view=environments", () => {
     expect(el("environments-compare-summary").textContent).toMatch(/^7 packages, of which 6 differ, 6 of them primary/);
     el("environments-compare-hide-same").click();
     expect(packages().length).toBe(differing);
+  });
+
+  it("sorts the comparison under its section's row, and keeps the order for another pair", () => {
+    const table = el("environments-compare-table");
+    const sortBy = (column: number): void => [...table.querySelectorAll<HTMLElement>("thead button")][column].click();
+    const column = (index: number): string[] =>
+      rows("environments-compare-table")
+        .slice(1)
+        .map((row) => row[index]);
+    el("environments-compare-hide-same").click();
+    const own = rows("environments-compare-table");
+    expect(own[0]).toEqual(["Primary packages7"]);
+
+    sortBy(0);
+    const ascending = column(0);
+    expect(ascending).toEqual([...ascending].sort((a, b) => a.localeCompare(b)));
+    expect(ascending).not.toEqual(own.slice(1).map(([name]) => name));
+    expect(rows("environments-compare-table")[0]).toEqual(own[0]);
+    sortBy(0);
+    el("environments-compare-swap").click();
+    expect(column(0)).toEqual([...ascending].reverse());
+    expect(table.querySelector("th")?.getAttribute("aria-sort")).toBe("descending");
+    el("environments-compare-swap").click();
+    sortBy(0);
+    expect(rows("environments-compare-table")).toEqual(own);
+
+    sortBy(1);
+    const older = column(1).map((versions) => versions.split("→")[0]);
+    expect(older).toEqual([...older].sort(compareVersions));
+    sortBy(2);
+    expect(column(2)).toEqual(
+      [...column(2)].sort((a, b) => a.replace(/^\W+/, "").localeCompare(b.replace(/^\W+/, ""))),
+    );
+    expect([...table.querySelectorAll("th[aria-sort]")].map((cell) => cell.textContent)).toEqual(["Change"]);
+    sortBy(2);
+    sortBy(2);
+    el("environments-compare-hide-same").click();
   });
 
   it("asks for a wider search where only one environment can be compared", () => {
