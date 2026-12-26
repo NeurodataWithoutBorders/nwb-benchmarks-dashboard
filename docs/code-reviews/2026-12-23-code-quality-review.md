@@ -21,7 +21,7 @@
 Scope: the whole repository at `9172fc5`: 45 TypeScript files under `src/` (6,895 lines), 52 under `tests/` (4,657), 3 stories, 8 configuration modules, `index.html` (584), `src/style.css` (1,093), the Python parity script (317) and the shell in 8 GitHub Actions workflows.
 `AGENTS.md`, `SECURITY.md`, `docs/README.md`, the changelog, the shared `@brain-bbqs` packages the app builds on, the two open issues and the CI logs of the reviewed commit were read alongside.
 The review itself changed nothing; its findings were applied afterwards and are tagged `APPLIED`: the six steps of the [recommended order](#recommended-order-of-changes) in [#30](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/30) (1 to 3), [#31](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/31) (4), [#32](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/32), [#33](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/33) and [#35](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/35) (5), and [#36](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/36) (6), [NV-9](#nv-9) in [#34](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/34), [CL-5](#cl-5), [CL-6](#cl-6) and [DUP-5](#dup-5) in [#37](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/37), [NV-2](#nv-2) in [#38](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/38), [NV-3](#nv-3) in [#44](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/44), [NV-5](#nv-5) in [#47](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/47), [NV-6](#nv-6) and [NV-7](#nv-7) in [#52](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/52), [NV-8](#nv-8) in [#46](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/46), and [NV-4](#nv-4) in [#39](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/39), [#40](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/40), [#41](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/41), [#48](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/48), [#49](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/49), [#50](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/50) and [#51](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/51).
-The one item still open is [NV-1](#nv-1).
+The one left as it is, [NV-1](#nv-1), waits for [#26](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/issues/26).
 
 No security-sensitive findings were withheld.
 
@@ -92,7 +92,7 @@ No security-sensitive findings were withheld.
 </details>
 
 <details>
-<summary>Needs verification, soonest first: NV-2 and NV-4 (both applied since), NV-1</summary>
+<summary>Needs verification, soonest first: NV-2 and NV-4 (both applied since), NV-1 (decided since)</summary>
 
 - [NV-2](#nv-2): the unit tests, the coverage gate and the production build run on Node 20, end-of-life since 2026-04-30 and outside the range the pinned Vitest supports.
 - [NV-4](#nv-4): the locked ESLint is marked unsupported by the registry, `npm audit` lists 19 packages with published advisories in development tooling, and nothing updates npm dependencies.
@@ -623,10 +623,10 @@ None: this is the first review of this repository.
 
 ## Needs verification
 
-#### NV-1: Since #28 the environment-group layer reproduces the layer under it <a id="nv-1"></a>
+#### NV-1: Since #28 the environment-group layer reproduces the layer under it (`WONTFIX`) <a id="nv-1"></a>
 
 <details>
-<summary>Decide: keep the grouping seam for issue #26, or collapse to one layer now</summary>
+<summary>Decided: the grouping seam stays for issue #26</summary>
 
 - **Location**: `src/lib/environments.ts:76-84` (`canonicalEnvironmentIds`, keyed by `listing`), `:96-99` (`groupKey`, also `listing`), `:101-154` (`describe`, `distinguishing`, `labelGroups`), `:158-181`; `src/lib/database.ts:53-56`, `:82-83`, `:318-327`; `src/lib/environmentDetails.ts:143-167`.
 - **Observation**: #25 made two layers: files with identical package lists were one environment, and environments with the same Python and primary package versions were one group.
@@ -644,6 +644,7 @@ None: this is the first review of this repository.
 - **What a maintainer would need to decide**: issue #26 is open as "an open question to think through, not a plan".
   Keep the layer for it, or collapse now and reintroduce grouping when #26 is settled.
   Either way items 1 and 2 of [CL-1](#cl-1) are wrong today.
+- **Not changed for now**, by the maintainer's decision on 2026-12-26: the layer stays for [#26](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/issues/26), whose similarity measure would use it.
 
 </details>
 
@@ -850,7 +851,7 @@ All six are applied, which leaves 828 unit tests in 48 files, coverage of 99.56%
 
 Independent of the order (applied): [CL-5](#cl-5) (a workflow), [CL-6](#cl-6) (the Python script) and [DUP-5](#dup-5) (a story, and the type of the loader it now calls).
 
-Not scheduled: [NV-1](#nv-1), which needs a decision first.
+Not scheduled: [NV-1](#nv-1), which waits for issue #26.
 
 </details>
 
