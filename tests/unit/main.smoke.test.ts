@@ -227,7 +227,7 @@ describe("main.ts boot", () => {
     expect(el("rankings-table-view").hidden).toBe(false);
     expect(el("rankings-table").querySelectorAll("tbody tr").length).toBeGreaterThan(0);
     const drawn = plotCount(el("rankings-plot"));
-    select("rankings-scale", "paper");
+    select("rankings-scale", "data");
     // A hidden plot is not drawn again until it is shown.
     expect(plotCount(el("rankings-plot"))).toBe(drawn);
 
@@ -242,6 +242,14 @@ describe("main.ts boot", () => {
     expect(el("rankings-plot").hidden).toBe(false);
     expect(el("rankings-table-view").hidden).toBe(true);
     expect(plotCount(el("rankings-plot"))).toBe(drawn + 1);
+
+    // A plot left as it was drawn comes back from its table as it is.
+    const table = el("rankings-table").firstElementChild;
+    el<HTMLInputElement>("rankings-view-table").click();
+    el<HTMLInputElement>("rankings-view-plot").click();
+    expect(el("rankings-plot").hidden).toBe(false);
+    expect(plotCount(el("rankings-plot"))).toBe(drawn + 1);
+    expect(el("rankings-table").firstElementChild).toBe(table);
   });
 
   it("lists the changes from each environment to the next in their own view, and saves them", () => {
@@ -271,11 +279,13 @@ describe("main.ts boot", () => {
   it.each(["rankings", "traffic", "versions", "incremental"])("redraws the %s figure when its width changes", (id) => {
     const [observer] = resizeObservers.instances;
     const plot = el(`${id}-plot`);
-    // As in a browser, only an element the page observes is reported.
-    const resize = (width: number): void =>
+    // As in a browser, only an element the page observes is reported, and it is as wide as the report says.
+    const resize = (width: number): void => {
+      Object.defineProperty(plot, "clientWidth", { configurable: true, value: width });
       observer.fire(
         observer.observed.filter((each) => each === plot).map((target) => ({ target, contentRect: { width } })),
       );
+    };
     resize(500);
     const before = plotCount(plot);
     resize(500);
@@ -283,6 +293,12 @@ describe("main.ts boot", () => {
     expect(plotCount(plot)).toBe(before);
     resize(640);
     expect(plotCount(plot)).toBe(before + 1);
+    // Hidden, a plot has no width; back in view at the width it had, it is as it was drawn.
+    resize(0);
+    resize(640);
+    expect(plotCount(plot)).toBe(before + 1);
+    resize(500);
+    expect(plotCount(plot)).toBe(before + 2);
   });
 
   it("says so in place of a figure that cannot be drawn", () => {
@@ -290,10 +306,26 @@ describe("main.ts boot", () => {
     vi.mocked(Plotly.newPlot).mockImplementationOnce(() => {
       throw new Error("no room");
     });
-    select("incremental-scale", "log");
+    select("incremental-scale", "linear");
     expect(el("incremental-note").textContent).toBe("This figure could not be drawn: no room");
     expect(Plotly.purge).toHaveBeenCalledWith(el("incremental-plot"));
+    // The failure cleared the figure, so what it showed before is drawn again though it was the last drawn.
+    const before = plotCount(el("incremental-plot"));
+    select("incremental-scale", "log");
+    expect(plotCount(el("incremental-plot"))).toBe(before + 1);
+    expect(el("incremental-note").hidden).toBe(true);
+
+    // What failed is tried again, though nothing it draws from has changed since.
+    vi.mocked(Plotly.newPlot).mockImplementationOnce(() => {
+      throw new Error("no room");
+    });
+    select("incremental-scale", "linear");
+    expect(el("incremental-note").hidden).toBe(false);
+    select("incremental-scale", "linear");
+    expect(plotCount(el("incremental-plot"))).toBe(before + 3);
+    expect(el("incremental-note").hidden).toBe(true);
     error.mockRestore();
+    select("incremental-scale", "log");
   });
 
   it("downloads the results again in place from the refresh button", async () => {

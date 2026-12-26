@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.22
+
+#### 🚀 Enhancement
+
+- Switching between pages, between Backend and PyNWB results, and from a table back to its plot is much faster ([#56](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/56))
+
 ## 0.7.21
 
 #### 🏠 Internal
