@@ -1,10 +1,16 @@
 # Changelog
 
-## 0.7.22
+## 0.7.23
 
 #### 🚀 Enhancement
 
 - The switch between Backend and PyNWB results stays on the page with the manuscript's figures, greyed out, instead of disappearing ([#57](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/57))
+
+## 0.7.22
+
+#### 🚀 Enhancement
+
+- Tables that scroll now have a slim, rounded scrollbar in the theme's accent color, in light and dark ([#53](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/53))
 
 ## 0.7.21
 
