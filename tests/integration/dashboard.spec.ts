@@ -248,6 +248,7 @@ test.describe("the dashboard", () => {
     await expect(page.locator("#family-switch")).toBeVisible();
     await expect(page.locator("#family-all")).toBeChecked();
     await expect(page.locator("#family-switch input:disabled")).toHaveCount(3);
+    await expect(page.locator("#outliers-toggle")).toBeDisabled();
     await expect(tooltip).toHaveText(
       "The search selects the records the manuscript draws its figures from, panels lettered.",
     );
@@ -262,6 +263,7 @@ test.describe("the dashboard", () => {
     await expect(page).toHaveURL(/\?q=pynwb%3A3$/);
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("#family-switch input:disabled")).toHaveCount(0);
+    await expect(page.locator("#outliers-toggle")).toBeEnabled();
     await expect(page.locator("#rankings-plot")).not.toContainText("a)");
 
     // The old bare link leads to the same search.

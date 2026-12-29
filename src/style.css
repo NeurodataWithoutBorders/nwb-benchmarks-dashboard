@@ -702,7 +702,7 @@
   color: var(--muted);
 }
 
-.outliers-toggle:hover {
+.outliers-toggle:hover:not(:disabled) {
   color: var(--text);
   background: var(--accent-soft);
 }

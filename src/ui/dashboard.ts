@@ -186,7 +186,7 @@ export function createDashboard(
     const page = describePages();
     describeManuscriptToggle(els, manuscript);
     describeFamilySwitch(page);
-    describeOutliersToggle(els.outliersToggle, dataset.outliers, outliersIncluded);
+    describeOutliersToggle(els.outliersToggle, dataset.outliers, outliersIncluded, manuscript);
     renderSummary(db, dataset);
     pages[page].render(db, dataset);
   }

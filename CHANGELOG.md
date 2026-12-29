@@ -4,7 +4,7 @@
 
 #### 🚀 Enhancement
 
-- The switch between Backend and PyNWB results stays on the page with the manuscript's figures, greyed out, instead of disappearing ([#57](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/57))
+- The switch between Backend and PyNWB results and the outliers button stay on the page with the manuscript's figures, greyed out, instead of disappearing ([#57](https://github.com/NeurodataWithoutBorders/nwb-benchmarks-dashboard/pull/57))
 
 ## 0.7.22
 
