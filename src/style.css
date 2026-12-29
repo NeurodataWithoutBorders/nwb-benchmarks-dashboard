@@ -737,6 +737,43 @@
   border-radius: 8px;
 }
 
+/* After clip-extractor's browse lists: a slim thumb in the accent on a clear track, so the table's own
+   background runs to its edge in either theme. Chrome ignores these pseudo-elements once the standard
+   properties are set, so only browsers that lack the pseudo-elements (Firefox) get the standard properties. */
+.data-table-wrapper::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.data-table-wrapper::-webkit-scrollbar-track,
+.data-table-wrapper::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* The clear border insets the thumb from the edges of its track. */
+.data-table-wrapper::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+
+.data-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* No stepper arrows at the ends of the track. */
+.data-table-wrapper::-webkit-scrollbar-button {
+  display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .data-table-wrapper {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+
 .data-table {
   border-collapse: collapse;
   font-size: 0.78rem;
