@@ -7,7 +7,10 @@ import { lastPlot } from "./helpers/plotly";
 import { MANUSCRIPT_QUERY } from "../../src/lib/search";
 
 beforeAll(async () => {
-  await bootMain({ url: "?manuscript&q=machine%3Aignored", fetch: publishedBundleFetch() });
+  await bootMain({
+    url: "?manuscript&q=machine%3Aignored",
+    fetch: publishedBundleFetch(),
+  });
   await dashboardShown();
 });
 
@@ -34,6 +37,15 @@ describe("main.ts boot at ?manuscript", () => {
     expect(JSON.stringify(versions?.layout.xaxis)).toContain("2026-10-07");
     expect(JSON.stringify(versions?.layout.xaxis)).toContain("2024-06-30");
     expect(el("versions-note").hidden).toBe(true);
+  });
+
+  it("greys out the outliers' button until the manuscript's search is left", () => {
+    const outliers = el<HTMLButtonElement>("outliers-toggle");
+    expect([outliers.hidden, outliers.disabled, outliers.textContent]).toEqual([false, true, "Include 2 outliers"]);
+    el("manuscript-toggle").click();
+    expect(outliers.disabled).toBe(false);
+    el("manuscript-toggle").click();
+    expect(outliers.disabled).toBe(true);
   });
 
   it("goes back to every result from the toggle", () => {

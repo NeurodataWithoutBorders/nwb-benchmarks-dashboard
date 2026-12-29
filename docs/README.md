@@ -74,5 +74,5 @@ While the search selects exactly that, however it is written, the button shows a
 A click while the results are still downloading is kept in the address, and the page opens with it.
 The comparison across versions and the incremental slicing figure take the same search across all the dated environments, by the "Environments" choice in their figure settings: the paper's dated ones (the default, in place of whichever environment the search names) or as searched.
 Where a search holds none of the dated environments, those two figures draw the search's own and say so.
-While it is on, `manuscript=true` leads the URL and the Backend / PyNWB switch is hidden, since the manuscript shows every panel.
+While it is on, `manuscript=true` leads the URL and the Backend / PyNWB switch is greyed out at All, since the manuscript shows every panel.
 A URL with `?manuscript=true`, or the bare `?manuscript` of older links, sets the search.
